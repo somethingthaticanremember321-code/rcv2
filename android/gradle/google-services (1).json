@@ -1,0 +1,48 @@
+{
+  "project_info": {
+    "project_number": "1036405561504",
+    "project_id": "yuck-5e75e",
+    "storage_bucket": "yuck-5e75e.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1036405561504:android:6a1cad126e47fa3ac191c5",
+        "android_client_info": {
+          "package_name": "com.yuck.zyad"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBSZ8mvyfun9VX46uX27Wpa12md3vIZ9LI"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1036405561504:android:9434ad55d2d02108c191c5",
+        "android_client_info": {
+          "package_name": "com.yuck.zyadthecreator"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBSZ8mvyfun9VX46uX27Wpa12md3vIZ9LI"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

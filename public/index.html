@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Yuck! — Food &amp; Skincare Ingredient Scanner</title>
+  <meta name="description" content="Scan food barcodes, skincare INCI lists, and nutrition labels in seconds. Spot hidden seed oils, Red 40, E-numbers, and harsh irritants with Yuck!." />
+  <link rel="icon" type="image/png" href="/yuck-logo.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/site-v3.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="/">
+        <img src="/yuck-logo.png" alt="Yuck! icon" width="36" height="36" />
+        <span class="brand-name">Yuck!</span>
+      </a>
+      <nav class="nav" aria-label="Main navigation">
+        <a href="/" aria-current="page">Overview &amp; Support</a>
+        <a href="/terms">Terms of Service</a>
+        <a href="/privacy">Privacy Policy</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <div>
+        <div class="hero-badge">
+          <span class="hero-badge-dot" aria-hidden="true"></span>
+          <span>iOS &amp; Android Ingredient Scanner</span>
+        </div>
+        <h1>Know what’s actually inside before it hits your cart.</h1>
+        <p class="hero-sub">
+          Scan any food barcode, skincare INCI list, or printed nutrition label for an instant 0–100 score—spotting hidden seed oils, Red 40, E-numbers, and harsh skin irritants in one tap.
+        </p>
+        <div class="cta-row">
+          <a href="#support" class="btn btn-primary">Support &amp; Subscriptions</a>
+          <a href="/terms" class="btn btn-ghost">Terms of Service</a>
+          <a href="/privacy" class="btn btn-ghost">Privacy Policy</a>
+        </div>
+        <div class="stats-strip">
+          <div class="stat">
+            <strong>5 Free</strong>
+            <span>Initial scans with zero ads or sign-up wall</span>
+          </div>
+          <div class="stat">
+            <strong>4 Languages</strong>
+            <span>English, Arabic (RTL), Spanish &amp; Turkish</span>
+          </div>
+          <div class="stat">
+            <strong>100% Local</strong>
+            <span>Scan history stays privately on your phone</span>
+          </div>
+        </div>
+      </div>
+
+      <aside class="scanner-card tone-bad" data-scanner-preview aria-label="Interactive Yuck scan preview">
+        <div class="pill-tabs" role="group" aria-label="Select sample product">
+          <button type="button" class="pill-tab" data-sample="cereal" aria-pressed="true">Cereal</button>
+          <button type="button" class="pill-tab" data-sample="lotion" aria-pressed="false">Face Cream</button>
+          <button type="button" class="pill-tab" data-sample="yogurt" aria-pressed="false">Greek Yogurt</button>
+        </div>
+
+        <div class="product-top">
+          <div class="product-meta">
+            <h2 data-p-title>Crunchy Honey Flakes</h2>
+            <p data-p-sub>Breakfast Cereal · 100g</p>
+            <div class="verdict-pill" data-p-word>Poor verdict</div>
+          </div>
+          <div class="ring-wrap" aria-label="Product health score">
+            <svg viewBox="0 0 82 82" aria-hidden="true">
+              <circle class="ring-track" cx="41" cy="41" r="34"></circle>
+              <circle class="ring-progress" data-p-ring cx="41" cy="41" r="34"></circle>
+            </svg>
+            <div class="ring-center">
+              <span class="ring-score" data-p-score>24</span>
+              <span class="ring-of">/ 100</span>
+            </div>
+          </div>
+        </div>
+
+        <ul class="fact-list" data-p-rows></ul>
+
+        <div class="swap-banner" data-p-swap></div>
+      </aside>
+    </section>
+
+    <section class="band" id="support">
+      <div class="band-head">
+        <h2>Support &amp; Subscription Help</h2>
+        <p>Yuck! requires no account or password. Subscriptions and billing are handled securely by Apple App Store or Google Play.</p>
+      </div>
+
+      <div class="card-grid">
+        <div class="surface-card">
+          <h3>Managing or Canceling Yuck Pro</h3>
+          <ul>
+            <li><strong>iPhone &amp; iPad:</strong> Open <em>Settings → [Your Name] → Subscriptions → Yuck Pro</em> and turn off auto-renew at least 24 hours before renewal.</li>
+            <li><strong>Android:</strong> Open <em>Google Play → Payments &amp; subscriptions → Subscriptions</em>.</li>
+            <li><strong>Restoring on a new phone:</strong> Open the Yuck Pro screen in-app and tap <em>Restore Purchases</em>.</li>
+          </ul>
+        </div>
+
+        <div class="surface-card">
+          <h3>Scanning &amp; Reporting Issues</h3>
+          <ul>
+            <li><strong>Product not in barcode catalog?</strong> Use <em>Scan Label</em> in the camera or <em>Type a name</em> on Home to scan the printed ingredients with OCR.</li>
+            <li><strong>Spot an error or missing swap?</strong> Open <em>Settings → Send Feedback</em> inside the app to send us a note directly.</li>
+            <li><strong>Billing refunds:</strong> Handled directly through <a href="https://reportaproblem.apple.com" rel="noopener">Apple Report a Problem</a> or Google Play Order History.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="band" id="faq">
+      <div class="band-head">
+        <h2>Common Questions</h2>
+        <p>Everything reviewers and shoppers ask about free scans, privacy, and scoring.</p>
+      </div>
+
+      <div class="faq">
+        <details open>
+          <summary>How do free scans and optional rewarded ads work?</summary>
+          <div class="faq-answer">
+            Every new install starts with 5 ad-free product scans. Once those 5 scans are used, free users can watch up to 5 optional rewarded video ads for 5 bonus scans (10 total non-Pro scans) before upgrading to Yuck Pro. Re-checking any product already in your local history never costs another scan.
+          </div>
+        </details>
+        <details>
+          <summary>Is Yuck! medical or allergy advice?</summary>
+          <div class="faq-answer">
+            No. Yuck! scores food and skincare ingredients strictly for general educational and informational purposes. Formulas vary by factory and country, so always read the physical package before consuming or applying any item—especially for severe allergies, diabetes, or pregnancy.
+          </div>
+        </details>
+        <details>
+          <summary>Where is my scan history stored?</summary>
+          <div class="faq-answer">
+            Your scan history, favorites, and custom Toxin Shield keywords stay stored locally on your device so your pantry works offline. Swipe to delete any item anytime, or uninstall the app to erase local storage completely.
+          </div>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap footer-inner">
+      <span>© 2026 Yuck! Food &amp; Skincare Scanner (com.zyad.yuck)</span>
+      <div class="footer-links">
+        <a href="/terms">Terms of Service</a>
+        <a href="/privacy">Privacy Policy</a>
+        <a href="https://www.apple.com/legal/internet-services/itunes/dev/stdeula/" rel="noopener">Apple Standard EULA</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/site-v3.js" defer></script>
+</body>
+</html>

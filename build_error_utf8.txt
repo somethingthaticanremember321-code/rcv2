@@ -1,0 +1,34 @@
+﻿C:\Users\zyad1\flutter\
+bin\flutter.bat : [ 
++918 ms] Could not 
+find an option named 
+"--stacktrace".
+At line:1 char:1
++ C:\Users\zyad1\flutte
+r\bin\flutter.bat 
+build appbundle 
+--release --ve ...
++ ~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~
+~~
+    + CategoryInfo     
+         : NotSpecifi  
+  ed: ([ +918 ms] Co   
+ ul..."--stacktrace    
+".:String) [], Rem    
+oteException
+    + FullyQualifiedEr 
+   rorId : NativeComm  
+  andError
+ 
+
+[   +5 ms] Run 
+'flutter -h' (or 
+'flutter <command> 
+-h') for available 
+flutter commands and 
+options.
+[        ] Running 1 shutdown hook
+[   +4 ms] Shutdown hooks complete
+[   +1 ms] exiting with code 64

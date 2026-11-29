@@ -1,0 +1,20 @@
+Running Gradle task 'bundleRelease'...                          
+
+FAILURE: Build failed with an exception.
+
+* Where:
+Build file 'C:\Users\zyad1\OneDrive\Documents\Health App\health_scanner_pro\android\build.gradle.kts' line: 19
+
+* What went wrong:
+A problem occurred configuring project ':app'.
+> [CXX1102] Location specified by ndk.dir (C:\Users\zyad1\AppData\Local\Android\sdk\ndk\25.1.8937393) did not contain a valid NDK and couldn't be used
+
+* Try:
+> Run with --stacktrace option to get the stack trace.
+> Run with --info or --debug option to get more log output.
+> Run with --scan to get full insights.
+> Get more help at https://help.gradle.org.
+
+BUILD FAILED in 1s
+Running Gradle task 'bundleRelease'...                           1,876ms
+Gradle task bundleRelease failed with exit code 1

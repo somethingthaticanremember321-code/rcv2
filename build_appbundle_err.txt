@@ -1,0 +1,85 @@
+﻿Running Gradle task 'bundleRelease'...                          
+flutter : 
+At line:1 char:1
++ flutter build 
+appbundle 2>&1 | 
+Out-File -Encoding 
+utf8 build_appbundl ...
++ ~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~
+    + CategoryInfo     
+         : NotSpecifi  
+  ed: (:String) [],    
+ RemoteException
+    + FullyQualifiedEr 
+   rorId : NativeComm  
+  andError
+ 
+FAILURE: Build failed 
+with an exception.
+
+* What went wrong:
+Execution failed for 
+task ':app:cleanMergeRe
+leaseAssets'.
+> java.io.IOException: 
+Unable to delete 
+directory 'C:\Users\zya
+d1\OneDrive\Documents\H
+ealth App\health_scanne
+r_pro\build\app\interme
+diates\assets\release\m
+ergeReleaseAssets'
+    Failed to delete 
+some children. This 
+might happen because a 
+process has files open 
+or has its working 
+directory set in the 
+target directory.
+    - C:\Users\zyad1\On
+eDrive\Documents\Health
+ App\health_scanner_pro
+\build\app\intermediate
+s\assets\release\mergeR
+eleaseAssets\flutter_as
+sets\assets\images
+    - C:\Users\zyad1\On
+eDrive\Documents\Health
+ App\health_scanner_pro
+\build\app\intermediate
+s\assets\release\mergeR
+eleaseAssets\flutter_as
+sets\assets
+    - C:\Users\zyad1\On
+eDrive\Documents\Health
+ App\health_scanner_pro
+\build\app\intermediate
+s\assets\release\mergeR
+eleaseAssets\flutter_as
+sets
+    - C:\Users\zyad1\On
+eDrive\Documents\Health
+ App\health_scanner_pro
+\build\app\intermediate
+s\assets\release\mergeR
+eleaseAssets\mlkit_barc
+ode_models
+
+* Try:
+> Run with 
+--stacktrace option to 
+get the stack trace.
+> Run with --info or 
+--debug option to get 
+more log output.
+> Run with --scan to 
+get full insights.
+> Get more help at http
+s://help.gradle.org.
+
+BUILD FAILED in 3s
+Running Gradle task 'bundleRelease'...                              3.4s
+Gradle task 
+bundleRelease failed 
+with exit code 1

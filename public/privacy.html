@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Privacy Policy — Yuck! Scanner</title>
+  <meta name="description" content="Privacy Policy for Yuck: Food & Skincare Scanner detailing on-device scan storage, camera/OCR handling, anonymous analytics, subscriptions, and ads." />
+  <link rel="icon" type="image/png" href="/yuck-logo.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/site-v3.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="/">
+        <img src="/yuck-logo.png" alt="Yuck! icon" width="36" height="36" />
+        <span class="brand-name">Yuck!</span>
+      </a>
+      <nav class="nav" aria-label="Legal navigation">
+        <a href="/">Overview &amp; Support</a>
+        <a href="/terms">Terms of Service</a>
+        <a href="/privacy" aria-current="page">Privacy Policy</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="legal-hero">
+      <div>
+        <h1>Privacy Policy</h1>
+        <p class="hero-sub">
+          Yuck! works without a login screen. We don’t ask for your name, email, phone number, HealthKit records, or GPS coordinates—and we never sell your scan history.
+        </p>
+        <div class="meta-chips">
+          <span class="meta-chip">Effective Nov 29, 2026</span>
+          <span class="meta-chip">Bundle ID: com.zyad.yuck</span>
+          <span class="meta-chip">iOS &amp; Android</span>
+        </div>
+        <div class="tools-row">
+          <button type="button" class="btn-sm" data-print-page>Print / Save PDF</button>
+          <a class="btn-sm" href="/terms">Read Terms of Service</a>
+        </div>
+      </div>
+
+      <aside class="facts-card" aria-label="Privacy Facts Summary">
+        <div class="facts-card-title">
+          <h2>Privacy Facts</h2>
+          <span>Verified</span>
+        </div>
+        <div class="fact-pair"><strong>Personal Data Sold</strong><span>0g (Never)</span></div>
+        <div class="fact-pair"><strong>Account / Email Required</strong><span>No</span></div>
+        <div class="fact-pair"><strong>Precise GPS / Contacts</strong><span>Not Collected</span></div>
+        <div class="fact-pair"><strong>Scan History Storage</strong><span>100% Local</span></div>
+        <div class="fact-pair"><strong>Transport Security</strong><span>HTTPS / TLS</span></div>
+        <p class="facts-note">
+          Matches our App Store Privacy Nutrition Label and Google Play Data Safety declarations.
+        </p>
+      </aside>
+    </section>
+
+    <div class="reader-grid">
+      <aside class="toc-rail" aria-label="Table of contents">
+        <p class="toc-heading">Contents</p>
+        <ul class="toc-list">
+          <li><a href="#data-map" class="active">1. Data We Process</a></li>
+          <li><a href="#permissions">2. Camera &amp; Photos</a></li>
+          <li><a href="#partners">3. Infrastructure Partners</a></li>
+          <li><a href="#security">4. Storage &amp; Deletion</a></li>
+          <li><a href="#rights">5. Regional Rights</a></li>
+          <li><a href="#children">6. Children’s Privacy</a></li>
+          <li><a href="#updates">7. Updates &amp; Contact</a></li>
+        </ul>
+      </aside>
+
+      <div class="reader-content">
+        <article class="clause" id="data-map">
+          <div class="clause-head">
+            <h2>1. What Data Is Processed &amp; Why</h2>
+            <button type="button" class="copy-btn" data-copy-section="data-map">Copy link</button>
+          </div>
+          <p>
+            Below is the complete list of data categories handled by Yuck! and our infrastructure providers:
+          </p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Category</th>
+                  <th>Details</th>
+                  <th>Storage &amp; Purpose</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Scan History &amp; Diet Profile</strong></td>
+                  <td>Scanned barcodes, scores, favorites, dietary mode, and Toxin Shield keywords.</td>
+                  <td>Stored <strong>locally on your device</strong> (Hive storage) so your pantry works offline.</td>
+                </tr>
+                <tr>
+                  <td><strong>Anonymous Session ID</strong></td>
+                  <td>A random anonymous Supabase user identifier generated without email or password.</td>
+                  <td>Enforces fair-use AI rate limits and links your Yuck Pro entitlement status.</td>
+                </tr>
+                <tr>
+                  <td><strong>OCR &amp; AI Prompts</strong></td>
+                  <td>Ingredient text parsed from labels and questions you type into AI Dietitian.</td>
+                  <td>Sent ephemerally over HTTPS to generate ingredient analysis or answers.</td>
+                </tr>
+                <tr>
+                  <td><strong>Purchase History</strong></td>
+                  <td>Active subscription status and store receipt validation via RevenueCat.</td>
+                  <td>Unlocks Yuck Pro and supports Restore Purchases. We never see card numbers.</td>
+                </tr>
+                <tr>
+                  <td><strong>Analytics &amp; Diagnostics</strong></td>
+                  <td>App interactions (screen views, scan counts), crash logs, and launch performance.</td>
+                  <td>Diagnoses OCR bugs, camera crashes, and onboarding friction.</td>
+                </tr>
+                <tr>
+                  <td><strong>Advertising Signals (Free Tier)</strong></td>
+                  <td>IP-derived approximate region and ad view/reward callbacks if you opt to watch rewarded ads.</td>
+                  <td>Delivers optional rewarded video ads for free bonus scans. Disabled for Yuck Pro.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </article>
+
+        <article class="clause" id="permissions">
+          <div class="clause-head">
+            <h2>2. Camera &amp; Photo Library Permissions</h2>
+            <button type="button" class="copy-btn" data-copy-section="permissions">Copy link</button>
+          </div>
+          <ul>
+            <li><strong>Camera:</strong> Activated strictly while the scanner screen is open to detect barcodes or read printed nutrition and ingredient labels using on-device text recognition. Raw camera video is never recorded or uploaded.</li>
+            <li><strong>Photo Library (Optional):</strong> Accessed only when you explicitly pick a product label photo from your gallery for ingredient analysis.</li>
+            <li><strong>Notifications (Optional):</strong> Requested only if you enable reminders or weekly pantry digest tips; disable anytime in device Settings.</li>
+          </ul>
+        </article>
+
+        <article class="clause" id="partners">
+          <div class="clause-head">
+            <h2>3. Third-Party Infrastructure Partners</h2>
+            <button type="button" class="copy-btn" data-copy-section="partners">Copy link</button>
+          </div>
+          <p>
+            Yuck! relies on established cloud infrastructure providers rather than custom trackers:
+          </p>
+          <ul>
+            <li><strong>Supabase:</strong> Anonymous authentication, encrypted edge proxy for AI ingredient analysis, and optional user feedback notes.</li>
+            <li><strong>RevenueCat:</strong> Cross-platform receipt validation and subscription entitlement sync with Apple App Store and Google Play.</li>
+            <li><strong>Firebase Analytics, Crashlytics &amp; Remote Config (Google):</strong> Anonymous feature usage counts, crash stack traces, and app configuration flags.</li>
+            <li><strong>PostHog:</strong> Anonymous product analytics to identify usability friction.</li>
+            <li><strong>Google Mobile Ads (AdMob):</strong> Optional rewarded ads offered only to free users after their initial 5 ad-free scans.</li>
+            <li><strong>Open Product Databases:</strong> Barcode and product-name lookups query public catalogs (Open Food Facts, Open Beauty Facts, USDA FoodData Central) using only the barcode or product query.</li>
+          </ul>
+        </article>
+
+        <article class="clause" id="security">
+          <div class="clause-head">
+            <h2>4. Storage, Security &amp; Deleting Your Data</h2>
+            <button type="button" class="copy-btn" data-copy-section="security">Copy link</button>
+          </div>
+          <ul>
+            <li><strong>Delete Local Scans Anytime:</strong> Swipe any product in the Activity tab to remove it, or clear app storage / uninstall Yuck! to erase all local scan history and preferences immediately.</li>
+            <li><strong>Secure Quota Storage:</strong> Free-tier scan counters are mirrored in OS secure storage (Android Keystore / iOS Keychain) solely to prevent quota tampering and contain no personal identity data.</li>
+            <li><strong>Encryption in Transit:</strong> All network requests to product APIs, AI proxies, and payment validators use TLS/HTTPS encryption.</li>
+          </ul>
+        </article>
+
+        <article class="clause" id="rights">
+          <div class="clause-head">
+            <h2>5. Your Privacy Rights (GDPR, UK &amp; CCPA/CPRA)</h2>
+            <button type="button" class="copy-btn" data-copy-section="rights">Copy link</button>
+          </div>
+          <p>
+            Depending on where you live, you may have the right to request access to, correction of, or deletion of personal data, or to opt out of data sales or cross-context behavioral advertising.
+          </p>
+          <ul>
+            <li>Yuck! does <strong>not sell</strong> personal information to data brokers.</li>
+            <li>Reset your device advertising identifier or limit ad tracking anytime inside iOS Privacy Settings or Android Ads Settings.</li>
+            <li>To request deletion of any optional feedback note you submitted, contact the Developer via our store listing contact or in-app feedback.</li>
+          </ul>
+        </article>
+
+        <article class="clause" id="children">
+          <div class="clause-head">
+            <h2>6. Children’s Privacy</h2>
+            <button type="button" class="copy-btn" data-copy-section="children">Copy link</button>
+          </div>
+          <p>
+            Yuck! is a general-audience nutrition and skincare label scanner and does not knowingly collect personal contact information from children under 13 (or the higher digital consent age in your country). If you believe a child submitted personal contact details via feedback, please reach out through our store contact so we can promptly delete it.
+          </p>
+        </article>
+
+        <article class="clause" id="updates">
+          <div class="clause-head">
+            <h2>7. Changes &amp; Contact</h2>
+            <button type="button" class="copy-btn" data-copy-section="updates">Copy link</button>
+          </div>
+          <p>
+            We update this Privacy Policy whenever our SDKs, permissions, or regional privacy rules change, updating the Effective Date at the top of this page.
+          </p>
+          <p>
+            For privacy questions or deletion requests, use the developer contact listed on Yuck!’s Apple App Store or Google Play page, or open <strong>Settings → Send Feedback</strong> inside the App.
+          </p>
+        </article>
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap footer-inner">
+      <span>© 2026 Yuck! Food &amp; Skincare Scanner</span>
+      <div class="footer-links">
+        <a href="/">Overview &amp; Support</a>
+        <a href="/terms">Terms of Service</a>
+        <a href="https://www.apple.com/legal/internet-services/itunes/dev/stdeula/" rel="noopener">Apple Standard EULA</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/site-v3.js" defer></script>
+</body>
+</html>

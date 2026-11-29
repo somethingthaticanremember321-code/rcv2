@@ -1,0 +1,113 @@
+workflows:
+  ios-release:
+    name: Yuck! iOS Release (TestFlight)
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+
+    # Configure an App Store Connect API key integration named "Yuck_ASC"
+    # in Codemagic UI: Teams/Account settings -> Integrations -> App Store Connect.
+    integrations:
+      app_store_connect: Yuck_ASC
+
+    environment:
+      ios_signing:
+        distribution_type: app_store
+        bundle_identifier: com.zyad.yuck
+      groups:
+        # Create an environment variable group named "yuck_secrets" in Codemagic UI
+        # containing REVENUECAT_IOS_KEY=appl_...
+        - yuck_secrets
+      vars:
+        BUNDLE_ID: "com.zyad.yuck"
+        APP_STORE_APPLE_ID: 6840601343
+      flutter: stable
+      xcode: latest
+      cocoapods: default
+
+    scripts:
+      - name: Guard secrets & Firebase iOS config
+        script: |
+          set -e
+          if [ -z "${REVENUECAT_IOS_KEY:-}" ]; then
+            echo "ERROR: REVENUECAT_IOS_KEY is empty. Add it to the Codemagic 'yuck_secrets' environment group."
+            exit 1
+          fi
+          case "$REVENUECAT_IOS_KEY" in
+            appl_*)
+              echo "OK: REVENUECAT_IOS_KEY is present and starts with appl_."
+              ;;
+            *)
+              echo "ERROR: REVENUECAT_IOS_KEY must start with 'appl_' for iOS builds."
+              exit 1
+              ;;
+          esac
+
+          if [ ! -f "ios/Runner/GoogleService-Info.plist" ]; then
+            echo "WARNING: ios/Runner/GoogleService-Info.plist is missing (note: .gitignore excludes it by default)."
+            echo "WARNING: Drop GoogleService-Info.plist into ios/Runner/ (and make sure CI has access) if native Firebase iOS services require it."
+          else
+            echo "OK: ios/Runner/GoogleService-Info.plist found."
+          fi
+
+      - name: Install Flutter dependencies
+        script: |
+          flutter pub get
+
+      - name: Static analysis
+        script: |
+          flutter analyze --no-pub lib test
+
+      - name: Run unit and widget tests
+        script: |
+          flutter test --no-pub --exclude-tags integration
+
+      - name: Apply Xcode code signing profiles
+        script: |
+          xcode-project use-profiles
+
+      - name: Build release IPA
+        script: |
+          flutter build ipa --release \
+            --dart-define=REVENUECAT_IOS_KEY=$REVENUECAT_IOS_KEY \
+            --export-options-plist=/Users/builder/export_options.plist
+
+    artifacts:
+      - build/ios/ipa/*.ipa
+      - $HOME/Library/Developer/Xcode/DerivedData/**/Build/**/*.dSYM
+
+    publishing:
+      app_store_connect:
+        auth: integration
+        submit_to_testflight: true
+        submit_to_app_store: false
+
+  android-release:
+    name: Yuck! Android Release (App Bundle)
+    instance_type: linux_x2
+    max_build_duration: 60
+
+    environment:
+      flutter: stable
+      java: 17
+
+    scripts:
+      - name: Install Flutter dependencies
+        script: |
+          flutter pub get
+
+      - name: Static analysis
+        script: |
+          flutter analyze --no-pub lib test
+
+      - name: Run unit and widget tests
+        script: |
+          flutter test --no-pub --exclude-tags integration
+
+      - name: Build release Android App Bundle
+        script: |
+          # Note: android/app/build.gradle.kts requires android/key.properties + upload keystore
+          # (both are gitignored; provide them via Codemagic secrets/files before release builds).
+          flutter build appbundle --release
+
+    artifacts:
+      - build/app/outputs/bundle/release/*.aab

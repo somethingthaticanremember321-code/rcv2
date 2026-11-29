@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "1036405561504",
+    "project_id": "yuck-5e75e",
+    "storage_bucket": "yuck-5e75e.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1036405561504:android:d2f616bd86efe717c191c5",
+        "android_client_info": {
+          "package_name": "com.zyad.yuck"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBSZ8mvyfun9VX46uX27Wpa12md3vIZ9LI"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

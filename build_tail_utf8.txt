@@ -1,0 +1,100 @@
+﻿[   +5 ms] Skipping generating GeneratedPluginRegistrant.m because it is up-to-date.
+[   +5 ms] Skipping generating GeneratedPluginRegistrant.swift because it is up-to-date.
+[ +443 ms] executing: C:\Program Files\Android\Android Studio\jbr\bin\java -version
+[ +407 ms] Exit code 0 from: C:\Program Files\Android\Android Studio\jbr\bin\java -version
+[        ] openjdk version "21.0.8" 2025-07-15
+           OpenJDK Runtime Environment (build 21.0.8+-14196175-b1038.72)
+           OpenJDK 64-Bit Server VM (build 21.0.8+-14196175-b1038.72, mixed mode)
+[  +29 ms] Top-level Gradle build file not found, skipping migration of task "clean".
+[   +7 ms] executing: C:\Program Files\Android\Android Studio\jbr\bin\java --version
+[ +357 ms] Exit code 0 from: C:\Program Files\Android\Android Studio\jbr\bin\java --version
+[        ] openjdk 21.0.8 2025-07-15
+           OpenJDK Runtime Environment (build 21.0.8+-14196175-b1038.72)
+           OpenJDK 64-Bit Server VM (build 21.0.8+-14196175-b1038.72, mixed mode)
+[   +5 ms] Version of Java is different than impacted version, no migration attempted.
+[  +40 ms] CMake project not found, skipping support Android 15 16k page size migration.
+[  +12 ms] Using gradle from C:\Users\zyad1\Downloads\Health App\health_scanner_pro\android\gradlew.bat.
+[  +25 ms] LocalFile: 'C:\Users\zyad1\Downloads\Health App\health_scanner_pro\android\build.gradle.kts' doesn't provide an AGP version. Checking settings.
+[   +3 ms] LocalFile: 'C:\Users\zyad1\Downloads\Health App\health_scanner_pro\android\settings.gradle.kts' provides AGP version: 8.11.1
+[  +94 ms] Running Gradle task 'bundleRelease'...
+[   +2 ms] executing: [C:\Users\zyad1\Downloads\Health App\health_scanner_pro\android/] C:\Users\zyad1\Downloads\Health App\health_scanner_pro\android\gradlew.bat --full-stacktrace --info -Pverbose=true -Ptarget-platform=android-arm,android-arm64,android-x64 -Ptarget=lib\main.dart -Pbase-application-name=android.app.Application -Pdart-defines=RkxVVFRFUl9WRVJTSU9OPTMuNDEuMg==,RkxVVFRFUl9DSEFOTkVMPXN0YWJsZQ==,RkxVVFRFUl9HSVRfVVJMPWh0dHBzOi8vZ2l0aHViLmNvbS9mbHV0dGVyL2ZsdXR0ZXIuZ2l0,RkxVVFRFUl9GUkFNRVdPUktfUkVWSVNJT049OTA2NzNhNGVlZg==,RkxVVFRFUl9FTkdJTkVfUkVWSVNJT049NmMwYmFhZWJmNw==,RkxVVFRFUl9EQVJUX1ZFUlNJT049My4xMS4w -Pdart-obfuscation=false -Ptrack-widget-creation=true -Ptree-shake-icons=true bundleRelease
+[+2313 ms] Initialized native services in: C:\Users\zyad1\.gradle\native
+[   +2 ms] Initialized jansi services in: C:\Users\zyad1\.gradle\native
+[+1364 ms] The client will now receive all logging from the daemon (pid: 36560). The daemon log file: C:\Users\zyad1\.gradle\daemon\8.14\daemon-36560.out.log
+[        ] Starting 3rd build in daemon [uptime: 3 mins 36.389 secs, performance: 99%, GC rate: 0.00/s, heap usage: 0% of 8 GiB, non-heap usage: 3% of 4 GiB]
+[        ] Using 14 worker leases.
+[   +1 ms] Now considering [C:\Users\zyad1\Downloads\Health App\health_scanner_pro\android, C:\Users\zyad1\flutter\packages\flutter_tools\gradle] as hierarchies to watch
+[  +90 ms] Watching the file system is configured to be enabled if available
+[        ] File system watching is active
+[        ] Starting Build
+[ +105 ms] Now considering [C:\Users\zyad1\flutter\packages\flutter_tools\gradle, C:\Users\zyad1\Downloads\Health App\health_scanner_pro\android] as hierarchies to watch
+[ +496 ms] > Configure project :gradle
+[        ] Evaluating project ':gradle' using build file 'C:\Users\zyad1\flutter\packages\flutter_tools\gradle\build.gradle.kts'.
+[        ] Resolved plugin [id: 'org.gradle.java-gradle-plugin']
+[        ] Resolved plugin [id: 'org.gradle.groovy']
+[        ] Resolved plugin [id: 'org.gradle.kotlin.kotlin-dsl', version: '5.2.0']
+[        ] Resolved plugin [id: 'org.jetbrains.kotlin.jvm', version: '1.9.20']
+[        ] Using Kotlin Gradle Plugin gradle85 variant
+[        ] kotlin scripting plugin: created the scripting discovery configuration: kotlinScriptDef
+[        ] kotlin scripting plugin: created the scripting discovery configuration: testKotlinScriptDef
+[        ] file or directory 'C:\Users\zyad1\flutter\packages\flutter_tools\gradle\src\main\java', not found
+[ +100 ms] Resolved plugin [id: 'dev.flutter.flutter-plugin-loader', version: '1.0.0']
+[   +1 ms] Resolved plugin [id: 'com.android.application', version: '8.11.1', apply: false]
+[        ] Resolved plugin [id: 'com.google.gms.google-services', version: '4.3.15', apply: false]
+[        ] Resolved plugin [id: 'com.google.firebase.crashlytics', version: '2.8.1', apply: false]
+[        ] Resolved plugin [id: 'org.jetbrains.kotlin.android', version: '2.2.20', apply: false]
+[  +89 ms] Resolve mutations for :gradle:checkKotlinGradlePluginConfigurationErrors (Thread[#347,Execution worker,5,main]) started.
+[        ] :gradle:checkKotlinGradlePluginConfigurationErrors (Thread[#347,Execution worker,5,main]) started.
+[        ] > Task :gradle:checkKotlinGradlePluginConfigurationErrors SKIPPED
+[        ] Skipping task ':gradle:checkKotlinGradlePluginConfigurationErrors' as task onlyIf 'errorDiagnostics are present' is false.
+[        ] Resolve mutations for :gradle:compileKotlin (Thread[#347,Execution worker,5,main]) started.
+[        ] :gradle:compileKotlin (Thread[#347,Execution worker,5,main]) started.
+[ +198 ms] > Task :gradle:compileKotlin UP-TO-DATE
+[        ] Caching disabled for task ':gradle:compileKotlin' because:
+[        ]   Build cache is disabled
+[        ] Skipping task ':gradle:compileKotlin' as it is up-to-date.
+[        ] Resolve mutations for :gradle:compileJava (Thread[#347,Execution worker,5,main]) started.
+[        ] :gradle:compileJava (Thread[#347,Execution worker,5,main]) started.
+[        ] > Task :gradle:compileJava NO-SOURCE
+[        ] Skipping task ':gradle:compileJava' as it has no source files and no previous output files.
+[        ] Resolve mutations for :gradle:compileGroovy (Thread[#347,Execution worker,5,main]) started.
+[        ] :gradle:compileGroovy (Thread[#347,Execution worker,5,main]) started.
+[        ] > Task :gradle:compileGroovy NO-SOURCE
+[        ] Skipping task ':gradle:compileGroovy' as it has no source files and no previous output files.
+[        ] Resolve mutations for :gradle:pluginDescriptors (Thread[#347,Execution worker,5,main]) started.
+[        ] :gradle:pluginDescriptors (Thread[#347,Execution worker,5,main]) started.
+[        ] > Task :gradle:pluginDescriptors UP-TO-DATE
+[        ] Caching disabled for task ':gradle:pluginDescriptors' because:
+[        ]   Build cache is disabled
+[        ]   Not worth caching
+[        ] Skipping task ':gradle:pluginDescriptors' as it is up-to-date.
+[        ] Resolve mutations for :gradle:processResources (Thread[#347,Execution worker,5,main]) started.
+[        ] :gradle:processResources (Thread[#347,Execution worker,5,main]) started.
+[        ] > Task :gradle:processResources UP-TO-DATE
+[        ] Caching disabled for task ':gradle:processResources' because:
+[        ]   Build cache is disabled
+[        ]   Not worth caching
+[        ] Skipping task ':gradle:processResources' as it is up-to-date.
+[        ] Resolve mutations for :gradle:classes (Thread[#347,Execution worker,5,main]) started.
+[        ] :gradle:classes (Thread[#347,Execution worker,5,main]) started.
+[        ] > Task :gradle:classes UP-TO-DATE
+[        ] Skipping task ':gradle:classes' as it has no actions.
+[        ] Resolve mutations for :gradle:jar (Thread[#347,Execution worker,5,main]) started.
+[        ] :gradle:jar (Thread[#347,Execution worker,5,main]) started.
+[        ] > Task :gradle:jar UP-TO-DATE
+[        ] Caching disabled for task ':gradle:jar' because:
+[        ]   Build cache is disabled
+[        ]   Not worth caching
+[        ] Skipping task ':gradle:jar' as it is up-to-date.
+[ +302 ms] Settings evaluated using settings file 'C:\Users\zyad1\Downloads\Health App\health_scanner_pro\android\settings.gradle.kts'.
+[        ] Projects loaded. Root project using build file 'C:\Users\zyad1\Downloads\Health App\health_scanner_pro\android\build.gradle.kts'.
+[        ] Included projects: [root project 'android', project ':app', project ':cloud_firestore', project ':firebase_analytics', project ':firebase_core', project ':firebase_crashlytics', project ':firebase_messaging', project ':firebase_remote_config', project ':flutter_local_notifications', project ':flutter_plugin_android_lifecycle', project ':google_mlkit_commons', project ':google_mlkit_text_recognition', project ':haptic_feedback', project ':image_picker_android', project ':mobile_scanner', project ':path_provider_android', project ':purchases_flutter', project ':purchases_ui_flutter', project ':share_plus', project ':sqflite_android', project ':url_launcher_android']
+[        ] > Configure project :
+[        ] Evaluating root project 'android' using build file 'C:\Users\zyad1\Downloads\Health App\health_scanner_pro\android\build.gradle.kts'.
+[   +1 ms] 4 actionable tasks: 4 up-to-date
+[        ] Watched directory hierarchies: [C:\Users\zyad1\flutter\packages\flutter_tools\gradle]
+[  +41 ms] Running Gradle task 'bundleRelease'... (completed in 5.5s)
+[ +134 ms] "flutter appbundle" took 10,249ms.
+[  +10 ms] Running 1 shutdown hook
+[   +7 ms] Shutdown hooks complete
+[ +160 ms] exiting with code 1
