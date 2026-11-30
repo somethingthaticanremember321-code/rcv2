@@ -48,7 +48,6 @@ dependencies:
   in_app_review: ^2.0.10
   timezone: ^0.11.0
   flutter_timezone: ^5.0.0
-  google_mobile_ads: ^8.0.0
   posthog_flutter: ^5.43.1
   phosphor_flutter: ^2.1.0
   image_picker: ^1.2.4
