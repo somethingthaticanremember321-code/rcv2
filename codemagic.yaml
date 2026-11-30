@@ -10,12 +10,11 @@ workflows:
       app_store_connect: Yuck_ASC
 
     environment:
-      ios_signing:
-        distribution_type: app_store
-        bundle_identifier: com.zyad.yuck
       groups:
         # Create an environment variable group named "yuck_secrets" in Codemagic UI
-        # containing REVENUECAT_IOS_KEY=appl_...
+        # containing:
+        #   - REVENUECAT_IOS_KEY=appl_...
+        #   - CERTIFICATE_PRIVATE_KEY=(2048-bit RSA PEM private key)
         - yuck_secrets
       vars:
         BUNDLE_ID: "com.zyad.yuck"
@@ -42,6 +41,12 @@ workflows:
               ;;
           esac
 
+          if [ -z "${CERTIFICATE_PRIVATE_KEY:-}" ]; then
+            echo "ERROR: CERTIFICATE_PRIVATE_KEY is empty. Add your 2048-bit RSA PEM private key to Codemagic 'yuck_secrets'."
+            exit 1
+          fi
+          echo "OK: CERTIFICATE_PRIVATE_KEY is present."
+
           if [ ! -f "ios/Runner/GoogleService-Info.plist" ]; then
             echo "WARNING: ios/Runner/GoogleService-Info.plist is missing (note: .gitignore excludes it by default)."
             echo "WARNING: Drop GoogleService-Info.plist into ios/Runner/ (and make sure CI has access) if native Firebase iOS services require it."
@@ -61,8 +66,15 @@ workflows:
         script: |
           flutter test --no-pub --exclude-tags integration
 
-      - name: Apply Xcode code signing profiles
+      - name: Set up keychain & fetch/create iOS signing files
         script: |
+          set -e
+          keychain initialize
+          app-store-connect fetch-signing-files "$BUNDLE_ID" \
+            --type IOS_APP_STORE \
+            --create \
+            --certificate-key=@env:CERTIFICATE_PRIVATE_KEY
+          keychain add-certificates
           xcode-project use-profiles
 
       - name: Build release IPA
