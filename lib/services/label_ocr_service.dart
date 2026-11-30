@@ -38,7 +38,7 @@ class LabelOcrService {
       );
 
       if (file == null) return null;
-      return extractFromXFile(file, isCosmetic: isCosmetic);
+      return await extractFromXFile(file, isCosmetic: isCosmetic);
     } catch (e) {
       debugPrint('LabelOcrService capture error: $e');
       return null;

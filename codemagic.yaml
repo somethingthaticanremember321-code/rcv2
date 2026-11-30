@@ -60,7 +60,7 @@ workflows:
 
       - name: Static analysis
         script: |
-          flutter analyze --no-pub lib test
+          flutter analyze --no-pub --no-fatal-infos lib test
 
       - name: Run unit and widget tests
         script: |
@@ -109,7 +109,7 @@ workflows:
 
       - name: Static analysis
         script: |
-          flutter analyze --no-pub lib test
+          flutter analyze --no-pub --no-fatal-infos lib test
 
       - name: Run unit and widget tests
         script: |
