@@ -28,8 +28,8 @@ dependencies:
   image: ^4.8.0
   flutter_animate: ^4.5.2
 
-  purchases_flutter: 9.15.1
-  purchases_ui_flutter: 9.15.1
+  purchases_flutter: 12.0.0
+  purchases_ui_flutter: 12.0.0
   url_launcher: ^6.3.2
   firebase_core: ^4.6.0
   firebase_analytics: ^12.2.0
