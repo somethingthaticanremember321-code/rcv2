@@ -19,7 +19,7 @@ workflows:
       vars:
         BUNDLE_ID: "com.zyad.yuck"
         APP_STORE_APPLE_ID: 6840601343
-      flutter: stable
+      flutter: 3.41.2
       xcode: latest
       cocoapods: default
 
@@ -99,7 +99,7 @@ workflows:
     max_build_duration: 60
 
     environment:
-      flutter: stable
+      flutter: 3.41.2
       java: 17
 
     scripts:
