@@ -79,6 +79,7 @@ workflows:
 
       - name: Build release IPA
         script: |
+          pod repo update
           flutter build ipa --release \
             --dart-define=REVENUECAT_IOS_KEY=$REVENUECAT_IOS_KEY \
             --export-options-plist=/Users/builder/export_options.plist
