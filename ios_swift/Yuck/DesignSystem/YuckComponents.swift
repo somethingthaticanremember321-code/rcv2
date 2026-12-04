@@ -47,13 +47,13 @@ struct YuckScoreBadge: View {
 
     var body: some View {
         let dotColor = theme.verdictColor(for: score)
-        HStack(spacing: 7) {
+        HStack(spacing: 5) {
             Circle()
                 .fill(dotColor)
-                .frame(width: 9, height: 9)
+                .frame(width: 8, height: 8)
 
             Text("\(score)")
-                .font(YuckTypography.tabularNumber)
+                .font(YuckTypography.dmSans(16, weight: .bold).monospacedDigit())
                 .foregroundStyle(theme.ink)
 
             if showLabel {
@@ -62,8 +62,8 @@ struct YuckScoreBadge: View {
                     .foregroundStyle(theme.subtleInk)
             }
         }
-        .padding(.horizontal, 10)
-        .padding(.vertical, 6)
+        .padding(.horizontal, 9)
+        .padding(.vertical, 5)
         .background(theme.verdictTint(for: score))
         .clipShape(Capsule())
     }
@@ -132,15 +132,16 @@ struct YuckChoiceCard: View {
     let title: String
     var subtitle: String? = nil
     var artwork: String? = nil
+    var compact: Bool = false
     let isSelected: Bool
     var showCheckmark: Bool = true
     let action: () -> Void
 
     var body: some View {
         Button(action: action) {
-            HStack(spacing: 14) {
+            HStack(spacing: compact ? 12 : 14) {
                 if let artwork {
-                    FloatingSpotArt(name: artwork, size: 46)
+                    FloatingSpotArt(name: artwork, size: compact ? 38 : 46)
                 }
 
                 VStack(alignment: .leading, spacing: 2) {
@@ -168,12 +169,12 @@ struct YuckChoiceCard: View {
                     )
                 }
             }
-            .padding(.horizontal, 16)
-            .padding(.vertical, 14)
+            .padding(.horizontal, compact ? 14 : 16)
+            .padding(.vertical, compact ? 10 : 14)
             .background(isSelected ? theme.mistBand : theme.card)
-            .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+            .clipShape(RoundedRectangle(cornerRadius: compact ? 18 : 20, style: .continuous))
             .overlay {
-                RoundedRectangle(cornerRadius: 20, style: .continuous)
+                RoundedRectangle(cornerRadius: compact ? 18 : 20, style: .continuous)
                     .stroke(
                         isSelected ? EmeraldPalette.vibrant : theme.hairline.opacity(0.9),
                         lineWidth: isSelected ? 2 : 1

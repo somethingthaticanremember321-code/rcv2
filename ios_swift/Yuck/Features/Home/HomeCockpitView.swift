@@ -43,7 +43,7 @@ struct HomeCockpitView: View {
 
     var body: some View {
         ScrollView(showsIndicators: false) {
-            VStack(alignment: .leading, spacing: 18) {
+            VStack(alignment: .leading, spacing: 14) {
                 // Clean Header Row
                 HStack(spacing: 12) {
                     Text("Yuck!")
@@ -89,27 +89,27 @@ struct HomeCockpitView: View {
                     .buttonStyle(TactilePressStyle())
                     .accessibilityLabel("Settings")
                 }
-                .padding(.top, 8)
+                .padding(.top, 4)
 
                 // Compact Emerald Pantry Score Card
                 Button {
                     isReportsPresented = true
                 } label: {
-                    HStack(spacing: 16) {
+                    HStack(spacing: 14) {
                         if scans.isEmpty {
-                            FloatingSpotArt(name: "art_report_pantry_grade", size: 78)
+                            FloatingSpotArt(name: "art_report_pantry_grade", size: 68)
                         } else {
                             AnimatedScoreRing(
                                 score: pantryGrade.averageScore,
-                                size: 84,
-                                lineWidth: 8,
+                                size: 74,
+                                lineWidth: 7.5,
                                 trackColor: .white.opacity(0.18),
                                 textColor: .white,
                                 ringColorOverride: EmeraldPalette.mintWhisper
                             )
                         }
 
-                        VStack(alignment: .leading, spacing: 5) {
+                        VStack(alignment: .leading, spacing: 4) {
                             Text(appState.t("home_pantry_grade"))
                                 .font(YuckTypography.caption)
                                 .foregroundStyle(EmeraldPalette.mintWhisper)
@@ -130,7 +130,7 @@ struct HomeCockpitView: View {
 
                         YuckIconView(icon: .arrowRight, size: 16, color: EmeraldPalette.mintWhisper)
                     }
-                    .padding(20)
+                    .padding(16)
                     .background(
                         LinearGradient(
                             colors: [EmeraldPalette.deepForest, Color(hex: 0x0C4536)],
@@ -206,15 +206,15 @@ struct HomeCockpitView: View {
                         Button {
                             appState.openScanner(mode: .barcode)
                         } label: {
-                            YuckCard(padding: 16) {
-                                HStack(spacing: 14) {
-                                    FloatingSpotArt(name: "art_empty_checklist_sprout", size: 60)
-                                    VStack(alignment: .leading, spacing: 3) {
+                            YuckCard(padding: 14) {
+                                HStack(spacing: 12) {
+                                    FloatingSpotArt(name: "art_empty_checklist_sprout", size: 50)
+                                    VStack(alignment: .leading, spacing: 2) {
                                         Text(scans.isEmpty ? "No swaps needed yet" : "You're all caught up!")
                                             .font(YuckTypography.listTitle)
                                             .foregroundStyle(theme.ink)
                                         Text(scans.isEmpty
-                                             ? "When something scores low, we automatically show a cleaner swap here."
+                                             ? "Low-scoring scans automatically pair with a clean swap here."
                                              : "Every low-scoring item has been upgraded.")
                                             .font(YuckTypography.proseSmall)
                                             .foregroundStyle(theme.subtleInk)
@@ -226,9 +226,9 @@ struct HomeCockpitView: View {
                         }
                         .buttonStyle(TactilePressStyle())
                     } else {
-                        YuckCard(padding: 16) {
+                        YuckCard(padding: 14) {
                             VStack(spacing: 0) {
-                                let topUpgrades = Array(pendingUpgrades.prefix(2))
+                                let topUpgrades = Array(pendingUpgrades.prefix(1))
                                 ForEach(Array(topUpgrades.enumerated()), id: \.element.id) { idx, item in
                                     Button {
                                         hapticCount += 1
@@ -243,30 +243,31 @@ struct HomeCockpitView: View {
                                             totalScans: scans.count
                                         )
                                     } label: {
-                                        HStack(spacing: 12) {
+                                        HStack(spacing: 10) {
                                             ProductThumbView(
                                                 productName: item.cleanSwapName,
                                                 categoryBucket: item.categoryBucket,
                                                 isCosmetic: item.categoryBucket == "Skincare" || item.categoryBucket == "Haircare" || item.categoryBucket == "Body",
-                                                size: 44
+                                                size: 40
                                             )
                                             VStack(alignment: .leading, spacing: 2) {
                                                 Text(item.cleanSwapName)
-                                                    .font(YuckTypography.listTitle)
+                                                    .font(YuckTypography.nunito(15, weight: .bold))
                                                     .foregroundStyle(theme.ink)
                                                     .lineLimit(2)
                                                     .fixedSize(horizontal: false, vertical: true)
                                                 Text("Swap for \(item.poorProductName) (+\(item.scoreDelta) pts)")
                                                     .font(YuckTypography.proseSmall)
                                                     .foregroundStyle(theme.subtleInk)
-                                                    .lineLimit(1)
+                                                    .lineLimit(2)
+                                                    .fixedSize(horizontal: false, vertical: true)
                                             }
                                             Spacer(minLength: 4)
                                             BotanicalCheckCircle(checked: item.isCompleted)
                                         }
-                                        .padding(.vertical, 10)
+                                        .padding(.vertical, 6)
                                         if idx < topUpgrades.count - 1 {
-                                            YuckDivider(leadingInset: 56)
+                                            YuckDivider(leadingInset: 50)
                                         }
                                     }
                                     .buttonStyle(.plain)
@@ -278,7 +279,7 @@ struct HomeCockpitView: View {
                 .staggeredEntrance(2)
 
                 // Recent Scans Card
-                VStack(alignment: .leading, spacing: 10) {
+                VStack(alignment: .leading, spacing: 8) {
                     HStack {
                         Text(appState.t("home_recent_scans"))
                             .font(YuckTypography.sectionHeadline)
@@ -294,10 +295,10 @@ struct HomeCockpitView: View {
                     }
 
                     if scans.isEmpty {
-                        YuckCard(padding: 18) {
-                            HStack(spacing: 14) {
-                                FloatingSpotArt(name: "art_empty_pantry_jar", size: 70)
-                                VStack(alignment: .leading, spacing: 6) {
+                        YuckCard(padding: 14) {
+                            HStack(spacing: 12) {
+                                FloatingSpotArt(name: "art_empty_pantry_jar", size: 58)
+                                VStack(alignment: .leading, spacing: 5) {
                                     Text("Try 3 sample items")
                                         .font(YuckTypography.subheadline)
                                         .foregroundStyle(theme.ink)
@@ -325,40 +326,40 @@ struct HomeCockpitView: View {
                             }
                         }
                     } else {
-                        YuckCard(padding: 16) {
+                        YuckCard(padding: 14) {
                             VStack(spacing: 0) {
-                                let recent = Array(scans.prefix(6))
+                                let recent = Array(scans.prefix(2))
                                 ForEach(Array(recent.enumerated()), id: \.element.id) { idx, record in
                                     Button {
                                         appState.selectedVerdictRecord = record
                                     } label: {
                                         VStack(spacing: 0) {
-                                            HStack(spacing: 12) {
+                                            HStack(spacing: 10) {
                                                 ProductThumbView(
                                                     productName: record.productName,
                                                     categoryBucket: record.categoryBucket,
                                                     isCosmetic: record.isCosmetic,
                                                     imageURL: record.decodedFacts?.imageURL,
-                                                    size: 46
+                                                    size: 40
                                                 )
                                                 VStack(alignment: .leading, spacing: 2) {
                                                     Text(record.productName)
-                                                        .font(YuckTypography.listTitle)
+                                                        .font(YuckTypography.nunito(15, weight: .bold))
                                                         .foregroundStyle(theme.ink)
                                                         .lineLimit(2)
                                                         .fixedSize(horizontal: false, vertical: true)
                                                     Text(record.brand.isEmpty ? record.categoryBucket : record.brand)
-                                                        .font(YuckTypography.proseSmall)
+                                                        .font(YuckTypography.caption)
                                                         .foregroundStyle(theme.subtleInk)
                                                         .lineLimit(1)
                                                 }
                                                 Spacer(minLength: 4)
                                                 YuckScoreBadge(score: record.score)
-                                                YuckIconView(icon: .arrowRight, size: 13, color: theme.subtleInk)
+                                                YuckIconView(icon: .arrowRight, size: 12, color: theme.subtleInk)
                                             }
-                                            .padding(.vertical, 10)
+                                            .padding(.vertical, 8)
                                             if idx < recent.count - 1 {
-                                                YuckDivider(leadingInset: 58)
+                                                YuckDivider(leadingInset: 50)
                                             }
                                         }
                                     }

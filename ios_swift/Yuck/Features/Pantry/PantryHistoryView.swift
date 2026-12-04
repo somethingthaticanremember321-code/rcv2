@@ -87,7 +87,7 @@ struct PantryHistoryView: View {
 
             // Edge-to-edge scrolling rounded filter chips
             ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 8) {
+                HStack(spacing: 6) {
                     ForEach(PantryFilter.allCases, id: \.self) { f in
                         let selected = filter == f
                         Button {
@@ -98,8 +98,8 @@ struct PantryHistoryView: View {
                             Text(f.rawValue)
                                 .font(YuckTypography.caption)
                                 .foregroundStyle(selected ? .white : theme.ink)
-                                .padding(.horizontal, 14)
-                                .padding(.vertical, 8)
+                                .padding(.horizontal, 11)
+                                .padding(.vertical, 7)
                                 .background(selected ? EmeraldPalette.deepForest : theme.card)
                                 .clipShape(Capsule())
                                 .overlay {
@@ -144,14 +144,15 @@ struct PantryHistoryView: View {
 
                                 VStack(alignment: .leading, spacing: 2) {
                                     Text(rec.productName)
-                                        .font(YuckTypography.listTitle)
+                                        .font(YuckTypography.nunito(15, weight: .bold))
                                         .foregroundStyle(theme.ink)
                                         .lineLimit(2)
                                         .fixedSize(horizontal: false, vertical: true)
                                     Text(rec.brand.isEmpty ? rec.categoryBucket : "\(rec.brand) · \(rec.categoryBucket)")
-                                        .font(YuckTypography.proseSmall)
+                                        .font(YuckTypography.caption)
                                         .foregroundStyle(theme.subtleInk)
-                                        .lineLimit(1)
+                                        .lineLimit(2)
+                                        .fixedSize(horizontal: false, vertical: true)
                                 }
                                 .frame(maxWidth: .infinity, alignment: .leading)
 

@@ -145,11 +145,11 @@ struct BetterScansView: View {
                     productName: item.cleanSwapName,
                     categoryBucket: item.categoryBucket,
                     isCosmetic: item.categoryBucket == "Skincare" || item.categoryBucket == "Haircare" || item.categoryBucket == "Body",
-                    size: 46
+                    size: 42
                 )
                 VStack(alignment: .leading, spacing: 2) {
                     Text(item.cleanSwapName)
-                        .font(YuckTypography.listTitle)
+                        .font(YuckTypography.nunito(15, weight: .bold))
                         .foregroundStyle(theme.ink)
                         .lineLimit(2)
                         .fixedSize(horizontal: false, vertical: true)
@@ -157,9 +157,22 @@ struct BetterScansView: View {
                         .font(YuckTypography.proseSmall)
                         .foregroundStyle(theme.subtleInk)
                         .lineLimit(2)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
                 Spacer(minLength: 4)
-                HStack(spacing: 8) {
+                VStack(alignment: .trailing, spacing: 6) {
+                    Button {
+                        hapticCount += 1
+                        withAnimation(YuckMotion.bouncy) {
+                            item.isCompleted.toggle()
+                            item.completedAt = item.isCompleted ? Date() : nil
+                            try? modelContext.save()
+                        }
+                        ReviewPromptManager.requestIfDelighted(completedUpgrades: upgrades.filter(\.isCompleted).count, totalScans: scans.count)
+                    } label: {
+                        BotanicalCheckCircle(checked: item.isCompleted)
+                    }
+
                     Button {
                         let entry = ShoppingListItem(
                             name: item.cleanSwapName,
@@ -174,24 +187,12 @@ struct BetterScansView: View {
                         Text("+ List")
                             .font(YuckTypography.caption)
                             .foregroundStyle(theme.interactiveTint)
-                            .padding(.horizontal, 10)
-                            .padding(.vertical, 6)
+                            .padding(.horizontal, 9)
+                            .padding(.vertical, 4)
                             .background(theme.softBand)
                             .clipShape(Capsule())
                     }
                     .accessibilityLabel("Add to shopping list")
-
-                    Button {
-                        hapticCount += 1
-                        withAnimation(YuckMotion.bouncy) {
-                            item.isCompleted.toggle()
-                            item.completedAt = item.isCompleted ? Date() : nil
-                            try? modelContext.save()
-                        }
-                        ReviewPromptManager.requestIfDelighted(completedUpgrades: upgrades.filter(\.isCompleted).count, totalScans: scans.count)
-                    } label: {
-                        BotanicalCheckCircle(checked: item.isCompleted)
-                    }
                 }
             }
             .padding(.vertical, 10)

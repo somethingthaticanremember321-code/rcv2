@@ -53,7 +53,7 @@ struct OnboardingStep1Welcome: View {
                         )
                         .frame(width: 210, height: 210)
 
-                    FloatingSpotArt(name: "art_ob_welcome_botanical", size: 172, breathing: true)
+                    FloatingSpotArt(name: "art_swap_basket_clean", size: 170, breathing: true)
                 }
 
                 VStack(spacing: 10) {

@@ -26,15 +26,15 @@ struct EmeraldPaywallView: View {
         let monthlyPriceText = monthlyPkg?.storeProduct.localizedPriceString ?? "$2.99"
 
         ScrollView(showsIndicators: false) {
-            VStack(alignment: .leading, spacing: 14) {
-                // Compact Rounded Emerald Hero Card (clean vector icon emblem — no pasted white panes)
-                VStack(alignment: .leading, spacing: 10) {
+            VStack(alignment: .leading, spacing: 11) {
+                // Compact Rounded Emerald Hero Card
+                VStack(alignment: .leading, spacing: 8) {
                     HStack {
                         Text("YUCK! PRO")
                             .font(YuckTypography.caption)
                             .foregroundStyle(EmeraldPalette.mintWhisper)
                             .padding(.horizontal, 10)
-                            .padding(.vertical, 5)
+                            .padding(.vertical, 4)
                             .background(.white.opacity(0.14))
                             .clipShape(Capsule())
 
@@ -46,19 +46,19 @@ struct EmeraldPaywallView: View {
                             ZStack {
                                 Circle()
                                     .fill(.white.opacity(0.16))
-                                    .frame(width: 32, height: 32)
-                                YuckIconView(icon: .closeCross, size: 13, color: .white)
+                                    .frame(width: 30, height: 30)
+                                YuckIconView(icon: .closeCross, size: 12, color: .white)
                             }
                         }
                         .accessibilityLabel("Close Paywall")
                     }
 
                     HStack(spacing: 12) {
-                        VStack(alignment: .leading, spacing: 4) {
+                        VStack(alignment: .leading, spacing: 3) {
                             Text(appState.t("paywall_title"))
-                                .font(YuckTypography.dmSans(24, weight: .bold))
+                                .font(YuckTypography.dmSans(22, weight: .bold))
                                 .foregroundStyle(.white)
-                            Text("Unlimited scans, clean swaps & Yuck AI — zero ads forever.")
+                            Text("Unlimited scans, swaps & Yuck AI — zero ads.")
                                 .font(YuckTypography.proseSmall)
                                 .foregroundStyle(EmeraldPalette.mintWhisper)
                         }
@@ -66,12 +66,12 @@ struct EmeraldPaywallView: View {
                         ZStack {
                             Circle()
                                 .fill(Color.white.opacity(0.14))
-                                .frame(width: 60, height: 60)
-                            FloatingSpotArt(name: "art_swap_winner_crown", size: 48)
+                                .frame(width: 52, height: 52)
+                            FloatingSpotArt(name: "art_swap_winner_crown", size: 42)
                         }
                     }
                 }
-                .padding(18)
+                .padding(15)
                 .background(
                     LinearGradient(
                         colors: [EmeraldPalette.deepForest, Color(hex: 0x0C4536)],
@@ -83,20 +83,20 @@ struct EmeraldPaywallView: View {
                 .shadow(color: EmeraldPalette.deepForest.opacity(0.22), radius: 12, y: 5)
 
                 // Concise 3 Benefits Card
-                YuckCard(padding: 14) {
+                YuckCard(padding: 12) {
                     VStack(spacing: 0) {
                         YuckListRow(
                             icon: .scanFrame,
                             iconTint: EmeraldPalette.vibrant,
                             title: "Unlimited barcode & label scans",
-                            subtitle: "Check every aisle without daily caps"
+                            subtitle: "Check every aisle with no daily limits"
                         ) { EmptyView() }
 
                         YuckListRow(
                             icon: .dietitianSpark,
                             iconTint: EmeraldPalette.vibrant,
                             title: "Personal AI food & skincare helper",
-                            subtitle: "Instant plain-English answers & label help"
+                            subtitle: "Instant plain-English ingredient answers"
                         ) { EmptyView() }
 
                         YuckListRow(
@@ -109,8 +109,8 @@ struct EmeraldPaywallView: View {
                     }
                 }
 
-                // Compact Plan Cards (Both fully visible above sticky CTA)
-                VStack(spacing: 10) {
+                // Compact Plan Cards (Both fit cleanly above sticky CTA)
+                VStack(spacing: 8) {
                     planCard(
                         selected: selectedPlanAnnual,
                         badge: "BEST VALUE · 3-DAY FREE TRIAL",
@@ -131,10 +131,10 @@ struct EmeraldPaywallView: View {
                 }
 
                 // Trial Reminder Toggle
-                YuckCard(padding: 12) {
+                YuckCard(padding: 10) {
                     Toggle(isOn: $reminderOptIn) {
                         HStack(spacing: 10) {
-                            YuckIconView(icon: .bellDigest, size: 17, color: theme.interactiveTint)
+                            YuckIconView(icon: .bellDigest, size: 16, color: theme.interactiveTint)
                             Text("Remind me 24h before trial ends")
                                 .font(YuckTypography.proseSmall)
                                 .foregroundStyle(theme.ink)
@@ -150,8 +150,8 @@ struct EmeraldPaywallView: View {
                 }
             }
             .padding(.horizontal, 20)
-            .padding(.top, 10)
-            .padding(.bottom, 16)
+            .padding(.top, 4)
+            .padding(.bottom, 12)
         }
         .safeAreaInset(edge: .bottom, spacing: 0) {
             VStack(spacing: 8) {
@@ -240,7 +240,7 @@ struct EmeraldPaywallView: View {
                 Spacer()
                 BotanicalCheckCircle(checked: selected)
             }
-            .padding(14)
+            .padding(12)
             .background(selected ? theme.mistBand : theme.card)
             .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
             .overlay {

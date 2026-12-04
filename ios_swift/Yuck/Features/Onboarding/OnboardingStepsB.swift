@@ -19,13 +19,14 @@ struct OnboardingStep5Diet: View {
                         .foregroundStyle(theme.subtleInk)
                 }
 
-                VStack(spacing: 10) {
+                VStack(spacing: 8) {
                     ForEach(DietFramework.allCases) { diet in
                         let selected = appState.profile.diet == diet
                         YuckChoiceCard(
                             title: diet.plainTitle,
                             subtitle: diet.plainSubtitle,
                             artwork: diet.artwork,
+                            compact: true,
                             isSelected: selected,
                             showCheckmark: true
                         ) {
@@ -38,8 +39,8 @@ struct OnboardingStep5Diet: View {
                 }
             }
             .padding(.horizontal, 20)
-            .padding(.top, 12)
-            .padding(.bottom, 116)
+            .padding(.top, 8)
+            .padding(.bottom, 108)
         }
         .safeAreaInset(edge: .bottom) {
             OnboardingStickyCTA(title: "Continue", action: onContinue)

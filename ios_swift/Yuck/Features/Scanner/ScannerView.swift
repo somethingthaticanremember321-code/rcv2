@@ -172,25 +172,25 @@ struct ScannerView: View {
                         appState.pendingVerdictRecord = latest
                         dismiss()
                     } label: {
-                        HStack(spacing: 12) {
+                        HStack(spacing: 10) {
                             ProductThumbView(
                                 productName: latest.productName,
                                 categoryBucket: latest.categoryBucket,
                                 isCosmetic: latest.isCosmetic,
                                 imageURL: latest.decodedFacts?.imageURL,
-                                size: 46
+                                size: 42
                             )
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(latest.productName)
-                                    .font(YuckTypography.listTitle)
+                                    .font(YuckTypography.nunito(15, weight: .bold))
                                     .foregroundStyle(theme.ink)
                                     .lineLimit(2)
                                     .fixedSize(horizontal: false, vertical: true)
-                                Text("Last scanned · Tap to view breakdown")
+                                Text("Last scanned · Tap for breakdown")
                                     .font(YuckTypography.caption)
                                     .foregroundStyle(theme.subtleInk)
                             }
-                            Spacer()
+                            Spacer(minLength: 4)
                             YuckScoreBadge(score: latest.score, showLabel: false)
                         }
                         .padding(14)
