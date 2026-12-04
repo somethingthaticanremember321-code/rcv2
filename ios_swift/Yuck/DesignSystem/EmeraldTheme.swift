@@ -1,32 +1,46 @@
 import SwiftUI
 
-/// Emerald Spring Whisper — Exclusive color palette for Yuck! v4.0.0.
-/// Exact palette tokens anchored to #135E4B, #4CB572, #A1D8B5, #CCDCDB.
+/// Emerald Spring Whisper — Disciplined 90/8/2 consumer iOS color system.
+/// 90% calm neutrals (#F4F7F6 canvas + pure #FFFFFF rounded surfaces),
+/// 8% Deep Forest Emerald (#135E4B) primary actions & hero focal card,
+/// 2% Vibrant Emerald (#4CB572) & crisp traffic-light score dots on ratings only.
 enum EmeraldPalette {
-    static let deepForest     = Color(hex: 0x135E4B) // Hero bands, primary ink CTA, active chrome
-    static let vibrant        = Color(hex: 0x4CB572) // Botanical emerald accent, clean verdicts, active rails
-    static let mintWhisper    = Color(hex: 0xA1D8B5) // Soft highlight, accents on dark bands
-    static let eucalyptusMist = Color(hex: 0xCCDCDB) // Full-bleed mist band, 1pt hairline dividers
+    // Core Brand Palette (User Specified)
+    static let deepForest     = Color(hex: 0x135E4B)
+    static let vibrant        = Color(hex: 0x4CB572)
+    static let mintWhisper    = Color(hex: 0xA1D8B5)
+    static let eucalyptusMist = Color(hex: 0xCCDCDB)
 
-    static let lightCanvas    = Color(hex: 0xF7FAFA)
-    static let lightBand      = Color(hex: 0xEDF4F3)
-    static let lightInk       = Color(hex: 0x0B2E25)
-    static let lightSubtleInk = Color(hex: 0x4B6860)
+    // Light Surfaces (Clean Yuka / Apple Health warmth)
+    static let lightCanvas    = Color(hex: 0xF4F7F6)
+    static let lightCard      = Color(hex: 0xFFFFFF)
+    static let lightSoft      = Color(hex: 0xEBF2EF)
+    static let lightMist      = Color(hex: 0xDCEBE5)
+    static let lightHairline  = Color(hex: 0xE1EBE7)
+    static let lightInk       = Color(hex: 0x0F261F)
+    static let lightSubtleInk = Color(hex: 0x5B736B)
 
-    static let darkCanvas     = Color(hex: 0x091E19)
-    static let darkBand       = Color(hex: 0x0E2B23)
-    static let darkHairline   = Color(hex: 0x1B463A)
-    static let darkInk        = Color(hex: 0xEEF5F4)
-    static let darkSubtleInk  = Color(hex: 0x9BBAB0)
+    // Deep Pine Dark Surfaces
+    static let darkCanvas     = Color(hex: 0x081612)
+    static let darkCard       = Color(hex: 0x10251F)
+    static let darkSoft       = Color(hex: 0x16322A)
+    static let darkMist       = Color(hex: 0x1D4137)
+    static let darkHairline   = Color(hex: 0x20473C)
+    static let darkInk        = Color(hex: 0xF0F6F4)
+    static let darkSubtleInk  = Color(hex: 0x95B4A9)
 
-    // Semantic editorial ink tokens
-    static let badInk         = Color(hex: 0xC94A3D)
-    static let badBandLight   = Color(hex: 0xFDF2F0)
-    static let badBandDark    = Color(hex: 0x291513)
+    // Traffic-light Semantic Score Dots (used strictly on score indicators & alerts)
+    static let scoreExcellent = Color(hex: 0x4CB572) // Crisp Botanical Emerald
+    static let scoreGood      = Color(hex: 0x84CC16) // Fresh Olive-Lime
+    static let scorePoor      = Color(hex: 0xF59E0B) // Warm Amber
+    static let scoreBad       = Color(hex: 0xEF4444) // Clean Coral Red
 
-    static let warnInk        = Color(hex: 0xC97A2B)
-    static let warnBandLight  = Color(hex: 0xFCF6EE)
-    static let warnBandDark   = Color(hex: 0x261E12)
+    static let badTintLight   = Color(hex: 0xFEF2F2)
+    static let badTintDark    = Color(hex: 0x2D1617)
+    static let warnTintLight  = Color(hex: 0xFFFBEB)
+    static let warnTintDark   = Color(hex: 0x292111)
+    static let goodTintLight  = Color(hex: 0xECFDF3)
+    static let goodTintDark   = Color(hex: 0x112E22)
 }
 
 enum AppColorTheme: String, CaseIterable, Sendable, Codable {
@@ -38,10 +52,11 @@ struct EmeraldThemeValues: Sendable {
     let isDark: Bool
 
     var canvas: Color { isDark ? EmeraldPalette.darkCanvas : EmeraldPalette.lightCanvas }
-    var softBand: Color { isDark ? EmeraldPalette.darkBand : EmeraldPalette.lightBand }
-    var mistBand: Color { isDark ? EmeraldPalette.darkBand : EmeraldPalette.eucalyptusMist.opacity(0.45) }
+    var card: Color { isDark ? EmeraldPalette.darkCard : EmeraldPalette.lightCard }
+    var softBand: Color { isDark ? EmeraldPalette.darkSoft : EmeraldPalette.lightSoft }
+    var mistBand: Color { isDark ? EmeraldPalette.darkMist : EmeraldPalette.lightMist }
     var heroBand: Color { EmeraldPalette.deepForest }
-    var hairline: Color { isDark ? EmeraldPalette.darkHairline : EmeraldPalette.eucalyptusMist }
+    var hairline: Color { isDark ? EmeraldPalette.darkHairline : EmeraldPalette.lightHairline }
 
     var ink: Color { isDark ? EmeraldPalette.darkInk : EmeraldPalette.lightInk }
     var subtleInk: Color { isDark ? EmeraldPalette.darkSubtleInk : EmeraldPalette.lightSubtleInk }
@@ -49,24 +64,37 @@ struct EmeraldThemeValues: Sendable {
     var mint: Color { EmeraldPalette.mintWhisper }
     var deep: Color { EmeraldPalette.deepForest }
 
-    var badInk: Color { EmeraldPalette.badInk }
-    var badBand: Color { isDark ? EmeraldPalette.badBandDark : EmeraldPalette.badBandLight }
-
-    var warnInk: Color { EmeraldPalette.warnInk }
-    var warnBand: Color { isDark ? EmeraldPalette.warnBandDark : EmeraldPalette.warnBandLight }
-
-    func verdictColor(for score: Int) -> Color {
-        if score >= 75 { return EmeraldPalette.vibrant }
-        if score >= 50 { return isDark ? EmeraldPalette.mintWhisper : EmeraldPalette.deepForest }
-        if score >= 25 { return EmeraldPalette.warnInk }
-        return EmeraldPalette.badInk
+    var cardShadow: Color {
+        isDark ? Color.black.opacity(0.28) : EmeraldPalette.deepForest.opacity(0.065)
     }
 
-    func verdictBand(for score: Int) -> Color {
-        if score >= 75 { return isDark ? EmeraldPalette.darkBand : EmeraldPalette.eucalyptusMist.opacity(0.42) }
-        if score >= 50 { return isDark ? EmeraldPalette.darkBand : EmeraldPalette.lightBand }
+    var badInk: Color { EmeraldPalette.scoreBad }
+    var badBand: Color { isDark ? EmeraldPalette.badTintDark : EmeraldPalette.badTintLight }
+
+    var warnInk: Color { EmeraldPalette.scorePoor }
+    var warnBand: Color { isDark ? EmeraldPalette.warnTintDark : EmeraldPalette.warnTintLight }
+
+    var goodBand: Color { isDark ? EmeraldPalette.goodTintDark : EmeraldPalette.goodTintLight }
+
+    func verdictColor(for score: Int) -> Color {
+        if score >= 75 { return EmeraldPalette.scoreExcellent }
+        if score >= 50 { return EmeraldPalette.scoreGood }
+        if score >= 25 { return EmeraldPalette.scorePoor }
+        return EmeraldPalette.scoreBad
+    }
+
+    func verdictTint(for score: Int) -> Color {
+        if score >= 75 { return isDark ? EmeraldPalette.goodTintDark : EmeraldPalette.goodTintLight }
+        if score >= 50 { return isDark ? EmeraldPalette.darkSoft : Color(hex: 0xF3FAE8) }
         if score >= 25 { return warnBand }
         return badBand
+    }
+
+    func plainVerdictLabel(for score: Int) -> String {
+        if score >= 75 { return "Excellent" }
+        if score >= 50 { return "Good" }
+        if score >= 25 { return "Poor" }
+        return "Bad"
     }
 }
 
@@ -74,10 +102,19 @@ private struct EmeraldThemeKey: EnvironmentKey {
     static let defaultValue = EmeraldThemeValues(isDark: false)
 }
 
+private struct YuckAnimationsEnabledKey: EnvironmentKey {
+    static let defaultValue = true
+}
+
 extension EnvironmentValues {
     var emeraldTheme: EmeraldThemeValues {
         get { self[EmeraldThemeKey.self] }
         set { self[EmeraldThemeKey.self] = newValue }
+    }
+
+    var yuckAnimationsEnabled: Bool {
+        get { self[YuckAnimationsEnabledKey.self] }
+        set { self[YuckAnimationsEnabledKey.self] = newValue }
     }
 }
 

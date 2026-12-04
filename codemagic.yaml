@@ -1,4 +1,50 @@
 workflows:
+  ios-ui-snapshots:
+    name: Yuck! iOS UI Simulator Snapshot Capture
+    instance_type: mac_mini_m2
+    max_build_duration: 25
+
+    environment:
+      xcode: latest
+
+    scripts:
+      - name: Generate Xcode project via XcodeGen
+        script: |
+          set -e
+          brew list xcodegen >/dev/null 2>&1 || brew install xcodegen
+          cd ios_swift
+          xcodegen generate
+
+      - name: Run YuckTests & Capture Real iOS Simulator UI Screenshots
+        script: |
+          set -e
+          cd ios_swift
+          SIM_ID=$(xcrun simctl list devices available | grep -E "iPhone (16|15|14)" | head -n1 | grep -oE "[A-F0-9-]{36}" || true)
+          if [ -z "$SIM_ID" ]; then
+            SIM_ID=$(xcrun simctl list devices available | grep "iPhone" | head -n1 | grep -oE "[A-F0-9-]{36}")
+          fi
+          echo "Using Simulator: $SIM_ID"
+          rm -rf "$CM_BUILD_DIR/YuckSnapshots.xcresult" "$CM_BUILD_DIR/ui_screenshots"
+          mkdir -p "$CM_BUILD_DIR/ui_screenshots"
+          xcodebuild test \
+            -project Yuck.xcodeproj \
+            -scheme Yuck \
+            -destination "platform=iOS Simulator,id=$SIM_ID" \
+            -resultBundlePath "$CM_BUILD_DIR/YuckSnapshots.xcresult" \
+            CODE_SIGNING_ALLOWED=NO \
+            REVENUECAT_IOS_KEY="appl_simulator_test_placeholder"
+
+          APP_DATA=$(xcrun simctl get_app_container "$SIM_ID" com.zyad.yuck data || true)
+          echo "App Data Container: $APP_DATA"
+          if [ -n "$APP_DATA" ] && [ -d "$APP_DATA/Documents/ui_screenshots" ]; then
+            cp -v "$APP_DATA/Documents/ui_screenshots/"*.png "$CM_BUILD_DIR/ui_screenshots/" || true
+          fi
+          find "$HOME/Library/Developer/CoreSimulator/Devices/$SIM_ID/data" -path "*ui_screenshots/*.png" -exec cp -n {} "$CM_BUILD_DIR/ui_screenshots/" \; || true
+          ls -la "$CM_BUILD_DIR/ui_screenshots"
+
+    artifacts:
+      - $CM_BUILD_DIR/ui_screenshots/*.png
+
   ios-swift-release:
     name: Yuck! Native SwiftUI iOS Release (TestFlight)
     instance_type: mac_mini_m2

@@ -9,6 +9,30 @@ enum HealthGoal: String, Codable, CaseIterable, Sendable, Identifiable {
     case seedOilFree = "Seed-Oil Free"
 
     var id: String { rawValue }
+
+    /// Everyday consumer title for onboarding cards.
+    var plainTitle: String {
+        switch self {
+        case .cleanEating:  return "Eat cleaner food"
+        case .radiantSkin:  return "Clearer, calmer skin"
+        case .gutBalance:   return "Feel less bloated"
+        case .familySafety: return "Shop safer for family"
+        case .sugarControl: return "Watch hidden sugars"
+        case .seedOilFree:  return "Avoid cheap seed oils"
+        }
+    }
+
+    var plainSubtitle: String {
+        switch self {
+        case .cleanEating:  return "Spot hidden sugar, dyes & junk"
+        case .radiantSkin:  return "Skip pore-cloggers & harsh fragrance"
+        case .gutBalance:   return "Avoid gums & stomach irritants"
+        case .familySafety: return "Quick safe swaps for kids & home"
+        case .sugarControl: return "Catch sneaky syrups in drinks & snacks"
+        case .seedOilFree:  return "Spot canola, corn & soybean oils"
+        }
+    }
+
     var artwork: String {
         switch self {
         case .cleanEating, .sugarControl: return "art_goal_clean_eat"
@@ -28,6 +52,29 @@ enum DietFramework: String, Codable, CaseIterable, Sendable, Identifiable {
     case none = "No Strict Diet"
 
     var id: String { rawValue }
+
+    var plainTitle: String {
+        switch self {
+        case .none:       return "Eat a bit of everything"
+        case .wholeFood:  return "Mostly whole, simple foods"
+        case .lowSugar:   return "Low-sugar or keto"
+        case .plantBased: return "Plant-based / vegan"
+        case .glutenFree: return "Gluten-free"
+        case .halal:      return "Halal"
+        }
+    }
+
+    var plainSubtitle: String {
+        switch self {
+        case .none:       return "Just show what's unhealthy"
+        case .wholeFood:  return "Real ingredients over factory fillers"
+        case .lowSugar:   return "Flag sugar spikes & refined carbs"
+        case .plantBased: return "Alert me on meat, dairy or egg ingredients"
+        case .glutenFree: return "Flag wheat, barley & hidden gluten"
+        case .halal:      return "Flag pork, gelatin & non-halal additives"
+        }
+    }
+
     var artwork: String {
         switch self {
         case .wholeFood, .halal, .none: return "art_diet_wholefood"
@@ -46,6 +93,27 @@ enum SkinProfile: String, Codable, CaseIterable, Sendable, Identifiable {
     case balanced = "Balanced / Normal"
 
     var id: String { rawValue }
+
+    var plainTitle: String {
+        switch self {
+        case .balanced:      return "Normal / balanced"
+        case .oilyAcne:      return "Oily or breakout-prone"
+        case .dryDehydrated: return "Dry or tight"
+        case .sensitive:     return "Sensitive / reacts easily"
+        case .combination:   return "Combination"
+        }
+    }
+
+    var plainSubtitle: String {
+        switch self {
+        case .balanced:      return "Focus on clean overall formulas"
+        case .oilyAcne:      return "Warn about pore-clogging oils"
+        case .dryDehydrated: return "Highlight soothing, hydrating actives"
+        case .sensitive:     return "Flag fragrance & harsh alcohols"
+        case .combination:   return "Balance lighter moisturizers & cleansers"
+        }
+    }
+
     var artwork: String {
         switch self {
         case .oilyAcne:              return "art_skin_oily_drop"
@@ -65,12 +133,35 @@ enum ToxinShield: String, Codable, CaseIterable, Sendable, Identifiable {
     case fragranceParfum = "Synthetic Fragrance"
 
     var id: String { rawValue }
+
+    var plainTitle: String {
+        switch self {
+        case .seedOils:             return "Seed oils"
+        case .syntheticDyes:        return "Artificial food dyes"
+        case .gutEmulsifiers:       return "Stomach-irritating gums"
+        case .endocrineDisruptors:  return "Harsh skincare chemicals"
+        case .artificialSweeteners: return "Fake sweeteners"
+        case .fragranceParfum:      return "Added perfume & fragrance"
+        }
+    }
+
+    var plainSubtitle: String {
+        switch self {
+        case .seedOils:             return "Canola, corn, soybean & vegetable oil"
+        case .syntheticDyes:        return "Red 40, Yellow 5 & Yellow 6"
+        case .gutEmulsifiers:       return "Carrageenan & factory thickeners"
+        case .endocrineDisruptors:  return "Parabens, phthalates & questionable filters"
+        case .artificialSweeteners: return "Aspartame & sucralose"
+        case .fragranceParfum:      return "Undisclosed scent mixes in skincare"
+        }
+    }
+
     var artwork: String {
         switch self {
-        case .seedOils:            return "art_shield_seed_oil"
+        case .seedOils:                             return "art_shield_seed_oil"
         case .syntheticDyes, .artificialSweeteners: return "art_shield_synthetic_dye"
-        case .endocrineDisruptors, .fragranceParfum: return "art_shield_endocrine"
-        case .gutEmulsifiers:      return "art_shield_ultra_proc"
+        case .endocrineDisruptors, .fragranceParfum:return "art_shield_endocrine"
+        case .gutEmulsifiers:                       return "art_shield_ultra_proc"
         }
     }
 }
@@ -91,6 +182,15 @@ enum AIPersonality: String, Codable, CaseIterable, Sendable, Identifiable {
     case supportiveCoach = "Warm Nutritionist"
 
     var id: String { rawValue }
+
+    var plainTitle: String {
+        switch self {
+        case .brutalHonest:    return "Honest & Direct"
+        case .trainer:         return "Strict Coach"
+        case .genZ:            return "Playful & Witty"
+        case .supportiveCoach: return "Warm & Encouraging"
+        }
+    }
 }
 
 struct UserProfile: Codable, Sendable, Equatable {
@@ -106,11 +206,11 @@ struct UserProfile: Codable, Sendable, Equatable {
     var hasCompletedOnboarding: Bool
 
     static let `default` = UserProfile(
-        goals: [.cleanEating, .seedOilFree],
-        diet: .wholeFood,
+        goals: [.cleanEating],
+        diet: .none,
         skinProfile: .balanced,
-        activeShields: [.seedOils, .syntheticDyes, .endocrineDisruptors, .gutEmulsifiers],
-        personalBlacklist: ["Red 40", "Carrageenan", "Parabens"],
+        activeShields: [.seedOils, .syntheticDyes, .endocrineDisruptors],
+        personalBlacklist: ["Red 40", "Canola Oil"],
         shoppingCadence: .weekly,
         aiPersonality: .brutalHonest,
         languageCode: "en",
@@ -119,13 +219,12 @@ struct UserProfile: Codable, Sendable, Equatable {
     )
 
     static let presetBlacklistTokens: [String] = [
-        "Red 40", "Yellow 5", "Yellow 6", "Carrageenan", "Aspartame",
-        "Sucralose", "High Fructose Corn Syrup", "Palm Oil", "Canola Oil",
-        "Soybean Oil", "Parabens", "Sodium Lauryl Sulfate", "Oxybenzone",
-        "BHA", "BHT", "Titanium Dioxide", "Fragrance"
+        "Red 40", "Yellow 5", "Yellow 6", "Canola Oil", "Soybean Oil",
+        "High Fructose Corn Syrup", "Aspartame", "Sucralose", "Carrageenan",
+        "Palm Oil", "Parabens", "Fragrance", "Peanuts", "Milk", "Soy", "Wheat"
     ]
 
     var primaryGoalString: String {
-        goals.map(\.rawValue).joined(separator: ", ")
+        goals.map(\.plainTitle).joined(separator: ", ")
     }
 }

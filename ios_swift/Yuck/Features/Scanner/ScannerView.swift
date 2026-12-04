@@ -21,40 +21,66 @@ struct ScannerView: View {
         @Bindable var bindable = appState
 
         ZStack {
-            theme.canvas.ignoresSafeArea()
+            if appState.scannerMode == .barcode {
+                Color(hex: 0x091612).ignoresSafeArea()
+            } else {
+                theme.canvas.ignoresSafeArea()
+            }
 
             VStack(spacing: 0) {
-                // Top Chrome
-                HStack {
+                // Sleek Top Chrome
+                HStack(spacing: 12) {
                     Button {
                         VisionBarcodeView.applyTorch(false)
                         dismiss()
                     } label: {
-                        YuckIconView(icon: .closeCross, size: 19, color: theme.ink)
-                            .frame(width: 44, height: 44)
+                        ZStack {
+                            Circle()
+                                .fill(appState.scannerMode == .barcode ? Color.white.opacity(0.14) : theme.card)
+                                .frame(width: 40, height: 40)
+                            YuckIconView(
+                                icon: .closeCross,
+                                size: 16,
+                                color: appState.scannerMode == .barcode ? .white : theme.ink
+                            )
+                        }
                     }
-                    Spacer()
-                    EditorialSegmentedRail(
+                    .buttonStyle(TactilePressStyle())
+
+                    SlidingSegmentControl(
                         options: [
                             (.barcode, appState.t("scan_barcode")),
                             (.ocr, appState.t("scan_ocr")),
                             (.compare, appState.t("scan_compare")),
                         ],
-                        selection: $bindable.scannerMode
+                        selection: $bindable.scannerMode,
+                        darkTrack: appState.scannerMode == .barcode
                     )
-                    .frame(maxWidth: 250)
-                    Spacer()
+
                     Button {
                         isTorchOn.toggle()
                         VisionBarcodeView.applyTorch(isTorchOn)
                     } label: {
-                        YuckIconView(icon: .torchBolt, size: 19, color: isTorchOn ? EmeraldPalette.vibrant : theme.subtleInk)
-                            .frame(width: 44, height: 44)
+                        ZStack {
+                            Circle()
+                                .fill(
+                                    isTorchOn
+                                        ? EmeraldPalette.vibrant
+                                        : (appState.scannerMode == .barcode ? Color.white.opacity(0.14) : theme.card)
+                                )
+                                .frame(width: 40, height: 40)
+                            YuckIconView(
+                                icon: .torchBolt,
+                                size: 17,
+                                color: isTorchOn ? .white : (appState.scannerMode == .barcode ? .white : theme.subtleInk)
+                            )
+                        }
                     }
+                    .buttonStyle(TactilePressStyle())
                     .accessibilityLabel("Toggle Torch")
                 }
                 .padding(.horizontal, 16)
-                .padding(.bottom, 6)
+                .padding(.vertical, 10)
 
                 switch appState.scannerMode {
                 case .barcode:
@@ -68,16 +94,16 @@ struct ScannerView: View {
 
             if appState.isAnalyzingScan || isProcessingOCR {
                 VStack(spacing: 16) {
-                    ProgressView()
-                        .scaleEffect(1.3)
-                        .tint(EmeraldPalette.mintWhisper)
-                    Text(isProcessingOCR ? "Reading label with Apple Vision..." : "Decoding ingredients & running Shield...")
+                    TypingDotsWave()
+                    Text(isProcessingOCR ? "Reading label..." : "Checking ingredients...")
                         .font(YuckTypography.proseStrong)
                         .foregroundStyle(.white)
                 }
-                .padding(28)
+                .padding(.horizontal, 28)
+                .padding(.vertical, 22)
                 .background(EmeraldPalette.deepForest.opacity(0.95))
-                .clipShape(RoundedRectangle(cornerRadius: 4))
+                .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+                .shadow(color: .black.opacity(0.35), radius: 20)
             }
         }
         .sensoryFeedback(.impact(weight: .medium), trigger: scanHaptic)
@@ -90,7 +116,7 @@ struct ScannerView: View {
     }
 
     private var barcodeModeBody: some View {
-        VStack(spacing: 0) {
+        ZStack(alignment: .bottom) {
             ZStack {
                 if VisionBarcodeView.isScannerSupported &&
                     AVCaptureDevice.authorizationStatus(for: .video) == .authorized {
@@ -103,110 +129,155 @@ struct ScannerView: View {
                         },
                         isTorchOn: $isTorchOn
                     )
+                    .ignoresSafeArea(edges: .bottom)
                 } else {
-                    EditorialBand(background: theme.softBand, verticalPadding: 34) {
-                        VStack(spacing: 14) {
-                            EditorialSpotArt(name: "art_scan_barcode_beam", size: 120)
-                            Text("Live Camera Ready on Physical iPhone")
-                                .font(YuckTypography.subheadline)
-                                .foregroundStyle(theme.ink)
-                            Text("Grant camera permission in Settings or enter any barcode / product name below.")
-                                .font(YuckTypography.proseSmall)
-                                .multilineTextAlignment(.center)
-                                .foregroundStyle(theme.subtleInk)
-                        }
-                        .frame(maxWidth: .infinity)
+                    VStack(spacing: 14) {
+                        FloatingSpotArt(name: "art_scan_barcode_beam", size: 120)
+                        Text("Point your iPhone at any barcode")
+                            .font(YuckTypography.subheadline)
+                            .foregroundStyle(.white)
+                        Text("You can also search by product name or barcode below.")
+                            .font(YuckTypography.proseSmall)
+                            .multilineTextAlignment(.center)
+                            .foregroundStyle(.white.opacity(0.72))
+                            .padding(.horizontal, 36)
                     }
+                    .padding(.bottom, 120)
                 }
 
-                // Minimalist botanical corner viewfinder frame
                 if VisionBarcodeView.isScannerSupported &&
                     AVCaptureDevice.authorizationStatus(for: .video) == .authorized {
-                    YuckIconView(icon: .scanFrame, size: 180, color: EmeraldPalette.mintWhisper.opacity(0.9), lineWidth: 2.2)
+                    PulsingScanReticle()
+                        .padding(.bottom, 120)
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
 
-            // Bottom hairline quick entry & sample shortcuts
-            EditorialBand(background: theme.canvas, verticalPadding: 16) {
-                HStack(spacing: 12) {
-                    TextField("Type barcode digits or product name...", text: $manualQuery)
+            // Yuka-style Floating Rounded Bottom Dock & Quick Result Preview
+            VStack(spacing: 12) {
+                if let latest = scans.first {
+                    Button {
+                        appState.pendingVerdictRecord = latest
+                        dismiss()
+                    } label: {
+                        HStack(spacing: 12) {
+                            Circle()
+                                .fill(theme.verdictColor(for: latest.score))
+                                .frame(width: 11, height: 11)
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(latest.productName)
+                                    .font(YuckTypography.listTitle)
+                                    .foregroundStyle(theme.ink)
+                                    .lineLimit(1)
+                                Text("Last scanned · Tap to view full breakdown")
+                                    .font(YuckTypography.caption)
+                                    .foregroundStyle(theme.subtleInk)
+                            }
+                            Spacer()
+                            YuckScoreBadge(score: latest.score, showLabel: false)
+                        }
+                        .padding(14)
+                        .background(theme.card)
+                        .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+                        .shadow(color: .black.opacity(0.22), radius: 14, y: 6)
+                    }
+                    .buttonStyle(TactilePressStyle())
+                }
+
+                HStack(spacing: 10) {
+                    YuckIconView(icon: .searchLens, size: 16, color: theme.subtleInk)
+                    TextField("Type barcode or product name...", text: $manualQuery)
                         .font(YuckTypography.prose)
-                        .padding(.vertical, 10)
-                        .overlay(alignment: .bottom) { HairlineRule() }
+                        .foregroundStyle(theme.ink)
                         .submitLabel(.search)
                         .onSubmit { submitManual() }
 
-                    Button("Go", action: submitManual)
-                        .font(YuckTypography.ctaLabel)
-                        .foregroundStyle(.white)
-                        .padding(.horizontal, 18)
-                        .frame(height: 42)
-                        .background(EmeraldPalette.deepForest)
-                        .clipShape(Capsule())
+                    Button(action: submitManual) {
+                        Text("Check")
+                            .font(YuckTypography.caption)
+                            .foregroundStyle(.white)
+                            .padding(.horizontal, 14)
+                            .padding(.vertical, 9)
+                            .background(EmeraldPalette.deepForest)
+                            .clipShape(Capsule())
+                    }
+                    .buttonStyle(TactilePressStyle())
                 }
+                .padding(.horizontal, 16)
+                .frame(height: 52)
+                .background(theme.card)
+                .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+                .shadow(color: .black.opacity(0.20), radius: 14, y: 6)
             }
+            .padding(.horizontal, 16)
+            .padding(.bottom, 18)
         }
     }
 
     private var ocrModeBody: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 22) {
-                EditorialBand(background: theme.softBand) {
-                    HStack {
+        ScrollView(showsIndicators: false) {
+            VStack(alignment: .leading, spacing: 18) {
+                YuckCard(padding: 18) {
+                    HStack(spacing: 14) {
                         VStack(alignment: .leading, spacing: 6) {
-                            Text("APPLE VISION BACK-LABEL OCR")
-                                .editorialEyebrow(EmeraldPalette.vibrant)
-                            Text("Read any ingredient panel — even without a barcode.")
+                            Text("Read any ingredient label")
                                 .font(YuckTypography.sectionHeadline)
                                 .foregroundStyle(theme.ink)
+                            Text("Snap or upload a photo of the back ingredient list when there's no barcode.")
+                                .font(YuckTypography.proseSmall)
+                                .foregroundStyle(theme.subtleInk)
                         }
+                        FloatingSpotArt(name: "art_scan_ocr_lens", size: 74)
+                    }
+                }
+
+                PhotosPicker(selection: $selectedPhotoItem, matching: .images) {
+                    HStack(spacing: 10) {
+                        YuckIconView(icon: .photoLibrary, size: 19, color: .white)
+                        Text("Choose Label Photo")
+                            .font(YuckTypography.ctaLabel)
                         Spacer()
-                        EditorialSpotArt(name: "art_scan_ocr_lens", size: 78)
+                        YuckIconView(icon: .arrowRight, size: 17, color: .white)
                     }
+                    .foregroundStyle(.white)
+                    .padding(.horizontal, 20)
+                    .frame(minHeight: 54)
+                    .background(EmeraldPalette.deepForest)
+                    .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+                    .shadow(color: EmeraldPalette.deepForest.opacity(0.22), radius: 12, y: 6)
                 }
 
-                VStack(alignment: .leading, spacing: 14) {
-                    PhotosPicker(selection: $selectedPhotoItem, matching: .images) {
-                        HStack {
-                            YuckIconView(icon: .photoLibrary, size: 19, color: .white)
-                            Text("Choose Label Photo from Library")
-                                .font(YuckTypography.ctaLabel)
-                            Spacer()
-                            YuckIconView(icon: .arrowRight, size: 17, color: .white)
+                YuckCard(padding: 16) {
+                    VStack(alignment: .leading, spacing: 12) {
+                        Text("Or paste an ingredient list")
+                            .font(YuckTypography.subheadline)
+                            .foregroundStyle(theme.ink)
+
+                        TextEditor(text: $manualQuery)
+                            .font(YuckTypography.prose)
+                            .frame(minHeight: 130)
+                            .padding(10)
+                            .background(theme.softBand)
+                            .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+
+                        YuckPrimaryButton(
+                            title: "Check These Ingredients",
+                            isDisabled: manualQuery.trimmingCharacters(in: .whitespacesAndNewlines).count < 6
+                        ) {
+                            Task {
+                                await appState.scanLabelOCR(manualQuery, modelContext: modelContext, existingRecords: scans)
+                            }
                         }
-                        .foregroundStyle(.white)
-                        .padding(.horizontal, 20)
-                        .frame(minHeight: 54)
-                        .background(EmeraldPalette.deepForest)
-                        .clipShape(Capsule())
-                    }
 
-                    Text("OR PASTE INGREDIENT LIST DIRECTLY")
-                        .editorialEyebrow(theme.subtleInk)
-                        .padding(.top, 8)
-
-                    TextEditor(text: $manualQuery)
-                        .font(YuckTypography.prose)
-                        .frame(minHeight: 130)
-                        .padding(10)
-                        .background(theme.softBand)
-                        .overlay(alignment: .bottom) { HairlineRule() }
-
-                    EditorialPrimaryButton(title: "Analyze Ingredients Text", isDisabled: manualQuery.trimmingCharacters(in: .whitespacesAndNewlines).count < 6) {
-                        Task {
-                            await appState.scanLabelOCR(manualQuery, modelContext: modelContext, existingRecords: scans)
+                        if let err = appState.scanErrorMessage {
+                            Text(err)
+                                .font(YuckTypography.proseSmall)
+                                .foregroundStyle(theme.badInk)
                         }
-                    }
-
-                    if let err = appState.scanErrorMessage {
-                        Text(err)
-                            .font(YuckTypography.proseSmall)
-                            .foregroundStyle(theme.badInk)
                     }
                 }
-                .padding(.horizontal, 22)
             }
+            .padding(20)
         }
     }
 

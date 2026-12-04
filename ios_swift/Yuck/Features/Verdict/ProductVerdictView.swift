@@ -25,16 +25,22 @@ struct ProductVerdictView: View {
         let verdict = record.decodedVerdict ?? ScoringEngine.scoreProduct(facts, profile: appState.profile)
 
         NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 0) {
-                    // Top Blacklist Alert Band if triggered
+            ScrollView(showsIndicators: false) {
+                VStack(alignment: .leading, spacing: 16) {
+                    // Blacklist Alert Banner
                     if !verdict.triggeredBlacklistMatches.isEmpty {
-                        EditorialBand(background: theme.badBand, verticalPadding: 14) {
+                        YuckCard(
+                            background: theme.badBand,
+                            cornerRadius: 18,
+                            padding: 14,
+                            borderColor: theme.badInk.opacity(0.35)
+                        ) {
                             HStack(spacing: 12) {
-                                YuckIconView(icon: .banBlacklist, size: 22, color: theme.badInk)
+                                YuckIconView(icon: .banBlacklist, size: 20, color: theme.badInk)
                                 VStack(alignment: .leading, spacing: 2) {
-                                    Text("PERSONAL BLACKLIST TRIGGERED")
-                                        .editorialEyebrow(theme.badInk)
+                                    Text("On your personal avoid list")
+                                        .font(YuckTypography.caption)
+                                        .foregroundStyle(theme.badInk)
                                     Text("Contains: \(verdict.triggeredBlacklistMatches.joined(separator: ", "))")
                                         .font(YuckTypography.proseStrong)
                                         .foregroundStyle(theme.ink)
@@ -43,199 +49,251 @@ struct ProductVerdictView: View {
                         }
                     }
 
-                    // Hero Verdict Band
-                    EditorialBand(background: theme.verdictBand(for: verdict.score), verticalPadding: 24) {
-                        HeroScoreLedger(
-                            score: verdict.score,
-                            eyebrow: "\(record.categoryBucket.uppercased()) · \(record.brand.isEmpty ? "VERDICT" : record.brand.uppercased())",
-                            verdictTitle: appState.t(verdict.verdict.localizedKey),
-                            subtitle: record.productName,
-                            artworkName: verdict.verdict.artworkName
-                        )
+                    // Yuka-style Rounded Hero Verdict Card
+                    YuckCard(padding: 20) {
+                        VStack(alignment: .leading, spacing: 18) {
+                            HStack(alignment: .center, spacing: 16) {
+                                AnimatedScoreRing(score: verdict.score, size: 96, lineWidth: 9)
 
-                        Spacer().frame(height: 16)
-                        HStack(spacing: 16) {
-                            actionLink(icon: .heartSave, label: record.isFavorite ? "Saved" : "Favorite") {
-                                record.isFavorite.toggle()
-                                try? modelContext.save()
-                            }
-                            actionLink(icon: .compareScale, label: "Compare") {
-                                appState.comparePrefillRecord = record
-                                appState.pendingPostDismissAction = .showScanner(.compare)
-                                dismiss()
-                            }
-                            actionLink(icon: .shareUp, label: "Share") {
-                                isSharePresented = true
-                            }
-                        }
-                    }
+                                VStack(alignment: .leading, spacing: 4) {
+                                    HStack(spacing: 6) {
+                                        Circle()
+                                            .fill(theme.verdictColor(for: verdict.score))
+                                            .frame(width: 9, height: 9)
+                                        Text(appState.t(verdict.verdict.localizedKey))
+                                            .font(YuckTypography.caption)
+                                            .foregroundStyle(theme.verdictColor(for: verdict.score))
+                                    }
 
-                    // DeepSeek Editorial Overview & Roast
-                    EditorialBand(background: theme.softBand, verticalPadding: 22) {
-                        if let roast = verdict.roast, !roast.isEmpty {
-                            Text("\"\(roast)\"")
-                                .font(YuckTypography.dmSans(20, weight: .bold))
-                                .foregroundStyle(theme.ink)
-                            Spacer().frame(height: 12)
-                        }
+                                    Text(record.productName)
+                                        .font(YuckTypography.sectionHeadline)
+                                        .foregroundStyle(theme.ink)
+                                        .lineLimit(2)
 
-                        Text("FUNCTIONAL ANALYSIS")
-                            .editorialEyebrow(EmeraldPalette.vibrant)
-                        Spacer().frame(height: 6)
-                        Text(verdict.overview)
-                            .font(YuckTypography.prose)
-                            .foregroundStyle(theme.ink)
-
-                        if !verdict.keyTakeaways.isEmpty {
-                            Spacer().frame(height: 14)
-                            ForEach(verdict.keyTakeaways, id: \.self) { point in
-                                HStack(alignment: .top, spacing: 8) {
-                                    YuckIconView(icon: .botanicalLeaf, size: 14, color: EmeraldPalette.vibrant)
-                                        .padding(.top, 3)
-                                    Text(point)
+                                    Text(record.brand.isEmpty ? record.categoryBucket : "\(record.brand) · \(record.categoryBucket)")
                                         .font(YuckTypography.proseSmall)
                                         .foregroundStyle(theme.subtleInk)
                                 }
-                                .padding(.vertical, 2)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+
+                                FloatingSpotArt(name: verdict.verdict.artworkName, size: 58)
+                            }
+
+                            YuckDivider()
+
+                            HStack(spacing: 10) {
+                                actionPill(
+                                    icon: .heartSave,
+                                    label: record.isFavorite ? "Saved" : "Save",
+                                    active: record.isFavorite
+                                ) {
+                                    record.isFavorite.toggle()
+                                    try? modelContext.save()
+                                }
+                                actionPill(icon: .compareScale, label: "Compare") {
+                                    appState.comparePrefillRecord = record
+                                    appState.pendingPostDismissAction = .showScanner(.compare)
+                                    dismiss()
+                                }
+                                actionPill(icon: .shareUp, label: "Share") {
+                                    isSharePresented = true
+                                }
                             }
                         }
                     }
+                    .staggeredEntrance(0)
 
-                    // Negatives Hairline Ledger
-                    if !verdict.negatives.isEmpty {
-                        VStack(alignment: .leading, spacing: 6) {
-                            Text("CONCERNS & RED FLAGS")
-                                .editorialEyebrow(theme.badInk)
-                                .padding(.top, 24)
+                    // Plain-English Summary Card
+                    if !verdict.overview.isEmpty || (verdict.roast != nil && !verdict.roast!.isEmpty) {
+                        YuckCard(padding: 18) {
+                            VStack(alignment: .leading, spacing: 10) {
+                                if let roast = verdict.roast, !roast.isEmpty {
+                                    Text("\"\(roast)\"")
+                                        .font(YuckTypography.subheadline)
+                                        .foregroundStyle(theme.ink)
+                                }
 
-                            ForEach(verdict.negatives) { row in
-                                Button {
-                                    inspectedItem = InspectableIngredient(
-                                        name: row.detailItems.first ?? appState.t(row.labelKey),
-                                        subtitle: row.detailItems.joined(separator: ", "),
-                                        riskLevel: row.level == .bad ? .high : .moderate,
-                                        regulatoryNote: AdditiveDatabase.getMetadata(for: row.detailItems.first ?? row.id)?.concern
-                                            ?? "Flagged under your active Shield & Yuck deterministic scoring thresholds."
-                                    )
-                                } label: {
-                                    AccentRailRow(
-                                        railColor: row.level == .bad ? theme.badInk : theme.warnInk,
-                                        eyebrow: row.detailItems.isEmpty ? nil : row.detailItems.prefix(3).joined(separator: " · "),
-                                        title: appState.t(row.labelKey),
-                                        subtitle: nil
-                                    ) {
-                                        HStack(spacing: 8) {
-                                            Text(row.valueText)
-                                                .font(YuckTypography.tabularNumber)
-                                                .foregroundStyle(row.level == .bad ? theme.badInk : theme.warnInk)
-                                            YuckIconView(icon: .arrowRight, size: 13, color: theme.subtleInk)
+                                if !verdict.overview.isEmpty {
+                                    Text(verdict.overview)
+                                        .font(YuckTypography.prose)
+                                        .foregroundStyle(theme.subtleInk)
+                                }
+
+                                if !verdict.keyTakeaways.isEmpty {
+                                    YuckDivider().padding(.vertical, 2)
+                                    ForEach(verdict.keyTakeaways, id: \.self) { point in
+                                        HStack(alignment: .top, spacing: 8) {
+                                            YuckIconView(icon: .botanicalLeaf, size: 14, color: EmeraldPalette.vibrant)
+                                                .padding(.top, 3)
+                                            Text(point)
+                                                .font(YuckTypography.proseSmall)
+                                                .foregroundStyle(theme.ink)
                                         }
                                     }
                                 }
-                                .buttonStyle(.plain)
                             }
                         }
-                        .padding(.horizontal, 22)
+                        .staggeredEntrance(1)
                     }
 
-                    // Positives Hairline Ledger
-                    if !verdict.positives.isEmpty {
-                        VStack(alignment: .leading, spacing: 6) {
-                            Text("CLEAN UPSIDES")
-                                .editorialEyebrow(EmeraldPalette.vibrant)
-                                .padding(.top, 22)
+                    // What to watch out for (Negatives)
+                    if !verdict.negatives.isEmpty {
+                        VStack(alignment: .leading, spacing: 8) {
+                            Text("What to watch out for")
+                                .font(YuckTypography.sectionHeadline)
+                                .foregroundStyle(theme.ink)
+                                .padding(.horizontal, 4)
 
-                            ForEach(verdict.positives) { row in
-                                AccentRailRow(
-                                    railColor: EmeraldPalette.vibrant,
-                                    eyebrow: row.detailItems.isEmpty ? nil : row.detailItems.prefix(3).joined(separator: " · "),
-                                    title: appState.t(row.labelKey),
-                                    subtitle: nil
-                                ) {
-                                    Text(row.valueText)
-                                        .font(YuckTypography.tabularNumber)
-                                        .foregroundStyle(EmeraldPalette.vibrant)
-                                }
-                            }
-                        }
-                        .padding(.horizontal, 22)
-                    }
-
-                    // Body Impact Rules
-                    if !verdict.bodyEffects.isEmpty {
-                        VStack(alignment: .leading, spacing: 6) {
-                            Text("BODY & BARRIER IMPACT")
-                                .editorialEyebrow(theme.subtleInk)
-                                .padding(.top, 22)
-
-                            ForEach(verdict.bodyEffects) { eff in
-                                AccentRailRow(
-                                    railColor: eff.level == .good ? EmeraldPalette.vibrant : (eff.level == .bad ? theme.badInk : theme.warnInk),
-                                    eyebrow: nil,
-                                    title: readableEffectTitle(eff.key),
-                                    subtitle: nil,
-                                    icon: YuckIcon(rawValue: eff.iconName) ?? .botanicalLeaf
-                                ) { EmptyView() }
-                            }
-                        }
-                        .padding(.horizontal, 22)
-                    }
-
-                    // Clean Swaps + 1-Tap Add to Better Scans Checklist
-                    if !verdict.alternatives.isEmpty {
-                        EditorialBand(background: theme.mistBand, verticalPadding: 22) {
-                            HStack {
-                                VStack(alignment: .leading, spacing: 4) {
-                                    Text("BETTER-SCANS UPGRADES")
-                                        .editorialEyebrow(EmeraldPalette.deepForest)
-                                    Text("Recommended Clean Swaps")
-                                        .font(YuckTypography.sectionHeadline)
-                                        .foregroundStyle(theme.ink)
-                                }
-                                Spacer()
-                                EditorialSpotArt(name: "art_swap_upgrade_arrow", size: 58)
-                            }
-
-                            Spacer().frame(height: 12)
-                            ForEach(verdict.alternatives) { alt in
-                                AccentRailRow(
-                                    railColor: EmeraldPalette.vibrant,
-                                    eyebrow: "\(alt.brand.uppercased()) · SCORE \(alt.score)",
-                                    title: alt.name,
-                                    subtitle: alt.reason
-                                ) {
-                                    Button {
-                                        addAlternativeToChecklist(alt)
-                                    } label: {
-                                        Text("+ Checklist")
-                                            .font(YuckTypography.nunito(13, weight: .extraBold))
-                                            .foregroundStyle(.white)
-                                            .padding(.horizontal, 12)
-                                            .padding(.vertical, 8)
-                                            .background(EmeraldPalette.deepForest)
-                                            .clipShape(Capsule())
+                            YuckCard(padding: 16) {
+                                VStack(spacing: 0) {
+                                    ForEach(Array(verdict.negatives.enumerated()), id: \.element.id) { idx, row in
+                                        let dotColor = row.level == .bad ? theme.badInk : theme.warnInk
+                                        Button {
+                                            inspectedItem = InspectableIngredient(
+                                                name: row.detailItems.first ?? appState.t(row.labelKey),
+                                                subtitle: row.detailItems.joined(separator: ", "),
+                                                riskLevel: row.level == .bad ? .high : .moderate,
+                                                regulatoryNote: AdditiveDatabase.getMetadata(for: row.detailItems.first ?? row.id)?.concern
+                                                    ?? "Flagged based on your active ingredient preferences."
+                                            )
+                                        } label: {
+                                            YuckListRow(
+                                                leadingDotColor: dotColor,
+                                                title: appState.t(row.labelKey),
+                                                subtitle: row.detailItems.isEmpty ? nil : row.detailItems.prefix(3).joined(separator: ", "),
+                                                showDivider: idx < verdict.negatives.count - 1
+                                            ) {
+                                                HStack(spacing: 6) {
+                                                    Text(row.valueText)
+                                                        .font(YuckTypography.proseStrong)
+                                                        .foregroundStyle(dotColor)
+                                                    YuckIconView(icon: .arrowRight, size: 12, color: theme.subtleInk)
+                                                }
+                                            }
+                                        }
+                                        .buttonStyle(.plain)
                                     }
-                                    .buttonStyle(.plain)
                                 }
                             }
+                        }
+                        .staggeredEntrance(2)
+                    }
 
-                            if let addedToast {
-                                Text(addedToast)
-                                    .font(YuckTypography.proseStrong)
-                                    .foregroundStyle(EmeraldPalette.vibrant)
-                                    .padding(.top, 10)
+                    // What's good (Positives)
+                    if !verdict.positives.isEmpty {
+                        VStack(alignment: .leading, spacing: 8) {
+                            Text("What's good")
+                                .font(YuckTypography.sectionHeadline)
+                                .foregroundStyle(theme.ink)
+                                .padding(.horizontal, 4)
+
+                            YuckCard(padding: 16) {
+                                VStack(spacing: 0) {
+                                    ForEach(Array(verdict.positives.enumerated()), id: \.element.id) { idx, row in
+                                        YuckListRow(
+                                            leadingDotColor: EmeraldPalette.vibrant,
+                                            title: appState.t(row.labelKey),
+                                            subtitle: row.detailItems.isEmpty ? nil : row.detailItems.prefix(3).joined(separator: ", "),
+                                            showDivider: idx < verdict.positives.count - 1
+                                        ) {
+                                            Text(row.valueText)
+                                                .font(YuckTypography.proseStrong)
+                                                .foregroundStyle(EmeraldPalette.vibrant)
+                                        }
+                                    }
+                                }
                             }
                         }
-                        .padding(.top, 20)
+                        .staggeredEntrance(3)
+                    }
+
+                    // Body Impact (Plain English)
+                    if !verdict.bodyEffects.isEmpty {
+                        VStack(alignment: .leading, spacing: 8) {
+                            Text("How it affects you")
+                                .font(YuckTypography.sectionHeadline)
+                                .foregroundStyle(theme.ink)
+                                .padding(.horizontal, 4)
+
+                            YuckCard(padding: 16) {
+                                VStack(spacing: 0) {
+                                    ForEach(Array(verdict.bodyEffects.enumerated()), id: \.element.id) { idx, eff in
+                                        let color = eff.level == .good ? EmeraldPalette.vibrant : (eff.level == .bad ? theme.badInk : theme.warnInk)
+                                        YuckListRow(
+                                            icon: YuckIcon(rawValue: eff.iconName) ?? .botanicalLeaf,
+                                            iconTint: color,
+                                            title: readableEffectTitle(eff.key),
+                                            showDivider: idx < verdict.bodyEffects.count - 1
+                                        ) { EmptyView() }
+                                    }
+                                }
+                            }
+                        }
+                        .staggeredEntrance(4)
+                    }
+
+                    // Recommended Clean Swaps
+                    if !verdict.alternatives.isEmpty {
+                        VStack(alignment: .leading, spacing: 8) {
+                            HStack {
+                                Text("Cleaner alternatives")
+                                    .font(YuckTypography.sectionHeadline)
+                                    .foregroundStyle(theme.ink)
+                                Spacer()
+                                FloatingSpotArt(name: "art_swap_upgrade_arrow", size: 40)
+                            }
+                            .padding(.horizontal, 4)
+
+                            YuckCard(background: theme.mistBand.opacity(0.65), padding: 16) {
+                                VStack(spacing: 0) {
+                                    ForEach(Array(verdict.alternatives.enumerated()), id: \.element.id) { idx, alt in
+                                        YuckListRow(
+                                            leadingDotColor: EmeraldPalette.vibrant,
+                                            title: alt.name,
+                                            subtitle: "\(alt.brand) · Score \(alt.score)/100",
+                                            showDivider: idx < verdict.alternatives.count - 1
+                                        ) {
+                                            Button {
+                                                withAnimation(YuckMotion.bouncy) {
+                                                    addAlternativeToChecklist(alt)
+                                                }
+                                            } label: {
+                                                Text("+ Save swap")
+                                                    .font(YuckTypography.caption)
+                                                    .foregroundStyle(.white)
+                                                    .padding(.horizontal, 12)
+                                                    .padding(.vertical, 7)
+                                                    .background(EmeraldPalette.deepForest)
+                                                    .clipShape(Capsule())
+                                            }
+                                            .buttonStyle(TactilePressStyle())
+                                        }
+                                    }
+
+                                    if let addedToast {
+                                        Text(addedToast)
+                                            .font(YuckTypography.proseSmall)
+                                            .foregroundStyle(EmeraldPalette.deepForest)
+                                            .padding(.top, 10)
+                                    }
+                                }
+                            }
+                        }
+                        .staggeredEntrance(5)
                     }
                 }
-                .padding(.bottom, 36)
+                .padding(.horizontal, 20)
+                .padding(.top, 8)
+                .padding(.bottom, 32)
             }
             .background(theme.canvas)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button { dismiss() } label: {
-                        YuckIconView(icon: .closeCross, size: 17, color: theme.ink)
+                        ZStack {
+                            Circle().fill(theme.card).frame(width: 34, height: 34)
+                            YuckIconView(icon: .closeCross, size: 14, color: theme.ink)
+                        }
                     }
                 }
             }
@@ -248,17 +306,19 @@ struct ProductVerdictView: View {
         }
     }
 
-    private func actionLink(icon: YuckIcon, label: String, action: @escaping () -> Void) -> some View {
+    private func actionPill(icon: YuckIcon, label: String, active: Bool = false, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             HStack(spacing: 6) {
-                YuckIconView(icon: icon, size: 15, color: theme.deep)
+                YuckIconView(icon: icon, size: 14, color: active ? .white : EmeraldPalette.deepForest)
                 Text(label)
-                    .font(YuckTypography.proseSmall)
-                    .foregroundStyle(theme.ink)
+                    .font(YuckTypography.caption)
+                    .foregroundStyle(active ? .white : theme.ink)
             }
-            .padding(.vertical, 6)
+            .frame(maxWidth: .infinity, minHeight: 38)
+            .background(active ? EmeraldPalette.vibrant : theme.softBand)
+            .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(TactilePressStyle())
     }
 
     private func addAlternativeToChecklist(_ alt: Alternative) {
@@ -270,7 +330,7 @@ struct ProductVerdictView: View {
             cleanSwapName: alt.name,
             cleanSwapBrand: alt.brand,
             cleanSwapScore: alt.score,
-            swapReason: alt.reason ?? "Cleaner upgrade from Verdict",
+            swapReason: alt.reason ?? "Cleaner alternative from Verdict",
             categoryBucket: record.categoryBucket
         )
         let shop = ShoppingListItem(
@@ -282,24 +342,24 @@ struct ProductVerdictView: View {
         modelContext.insert(upg)
         modelContext.insert(shop)
         try? modelContext.save()
-        addedToast = "Added \(alt.name) to Better-Scans & Shopping List ✓"
+        addedToast = "Added \(alt.name) to your Swaps & Grocery List ✓"
     }
 
     private func readableEffectTitle(_ key: String) -> String {
         switch key {
-        case "effect_sugar_spike": return "Rapid blood glucose spike risk"
-        case "effect_steady_energy": return "Steady clean-burning energy profile"
-        case "effect_sat_fat": return "Elevated saturated fat density"
-        case "effect_salt": return "High sodium load per 100g"
-        case "effect_protein": return "Supportive protein satiety signal"
-        case "effect_emulsifier_gut": return "Emulsifier flagged for gut barrier stress"
-        case "effect_seed_oil_inflam": return "Refined industrial seed-oil lipid load"
-        case "effect_ultra_processed": return "NOVA 4 ultra-processed matrix"
-        case "effect_skin_hormone": return "Potential endocrine-disrupting INCI"
-        case "effect_skin_pores": return "Comedogenic pore-clogging risk"
-        case "effect_skin_fragrance": return "Sensitizing undisclosed parfum"
-        case "effect_skin_barrier": return "Supports calm lipid barrier repair"
-        default: return key
+        case "effect_sugar_spike":     return "Can cause a quick blood sugar spike"
+        case "effect_steady_energy":   return "Supports steady, balanced energy"
+        case "effect_sat_fat":         return "High in saturated fat"
+        case "effect_salt":            return "High in salt / sodium"
+        case "effect_protein":         return "Good source of filling protein"
+        case "effect_emulsifier_gut":  return "Contains gums & thickeners that may bother digestion"
+        case "effect_seed_oil_inflam": return "Made with refined seed oils"
+        case "effect_ultra_processed": return "Heavily processed recipe"
+        case "effect_skin_hormone":    return "Contains hormone-questionable skincare ingredients"
+        case "effect_skin_pores":      return "Includes pore-clogging ingredients"
+        case "effect_skin_fragrance":  return "Contains added synthetic fragrance"
+        case "effect_skin_barrier":    return "Has gentle skin-barrier support ingredients"
+        default:                       return key
         }
     }
 }

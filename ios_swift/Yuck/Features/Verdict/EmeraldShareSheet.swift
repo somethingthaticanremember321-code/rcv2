@@ -12,35 +12,40 @@ struct EmeraldShareSheet: View {
     var body: some View {
         VStack(spacing: 20) {
             HStack {
-                Text("SHARE VERDICT")
-                    .editorialEyebrow(EmeraldPalette.vibrant)
+                Text("Share score card")
+                    .font(YuckTypography.sectionHeadline)
+                    .foregroundStyle(theme.ink)
                 Spacer()
                 Button { dismiss() } label: {
-                    YuckIconView(icon: .closeCross, size: 17, color: theme.ink)
+                    ZStack {
+                        Circle().fill(theme.softBand).frame(width: 34, height: 34)
+                        YuckIconView(icon: .closeCross, size: 14, color: theme.ink)
+                    }
                 }
             }
 
             shareCardPreview
-                .frame(maxWidth: 320)
-                .clipShape(RoundedRectangle(cornerRadius: 4))
+                .frame(maxWidth: 330)
+                .shadow(color: EmeraldPalette.deepForest.opacity(0.16), radius: 18, y: 8)
 
             if let uiImage = renderedImage {
                 let preview = Image(uiImage: uiImage)
                 ShareLink(item: preview, preview: SharePreview(record.productName, image: preview)) {
-                    HStack {
+                    HStack(spacing: 10) {
                         YuckIconView(icon: .shareUp, size: 18, color: .white)
-                        Text("Share Editorial Verdict Image")
+                        Text("Share Score Card")
                             .font(YuckTypography.ctaLabel)
                     }
                     .foregroundStyle(.white)
                     .frame(maxWidth: .infinity, minHeight: 54)
                     .background(EmeraldPalette.deepForest)
-                    .clipShape(Capsule())
+                    .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
                 }
+                .buttonStyle(TactilePressStyle())
             }
             Spacer()
         }
-        .padding(22)
+        .padding(20)
         .background(theme.canvas.ignoresSafeArea())
         .onAppear {
             renderShareImage()
@@ -49,49 +54,64 @@ struct EmeraldShareSheet: View {
 
     private var shareCardPreview: some View {
         VStack(alignment: .leading, spacing: 0) {
-            EditorialBand(background: EmeraldPalette.deepForest, horizontalPadding: 20, verticalPadding: 20) {
+            VStack(alignment: .leading, spacing: 12) {
                 HStack {
-                    Text("YUCK! VERDICT")
-                        .editorialEyebrow(EmeraldPalette.mintWhisper)
+                    Text("Yuck! Score")
+                        .font(YuckTypography.caption)
+                        .foregroundStyle(EmeraldPalette.mintWhisper)
                     Spacer()
-                    EditorialSpotArt(name: "art_share_crest", size: 42, onDarkSurface: true)
+                    FloatingSpotArt(name: "art_share_crest", size: 42)
                 }
-                Spacer().frame(height: 12)
+
                 HStack(alignment: .firstTextBaseline, spacing: 6) {
                     Text("\(verdict.score)")
-                        .font(YuckTypography.dmSans(56, weight: .black))
+                        .font(YuckTypography.dmSans(52, weight: .black))
                         .foregroundStyle(.white)
-                    Text("/100")
+                    Text("/ 100")
                         .font(YuckTypography.subheadline)
                         .foregroundStyle(EmeraldPalette.mintWhisper)
                 }
+
                 Text(record.productName)
                     .font(YuckTypography.subheadline)
                     .foregroundStyle(.white)
             }
-            EditorialBand(background: EmeraldPalette.lightCanvas, horizontalPadding: 20, verticalPadding: 16) {
+            .padding(20)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(
+                LinearGradient(
+                    colors: [EmeraldPalette.deepForest, Color(hex: 0x0C4536)],
+                    startPoint: .topLeading,
+                    endPoint: .bottomTrailing
+                )
+            )
+
+            VStack(alignment: .leading, spacing: 10) {
                 if let roast = verdict.roast, !roast.isEmpty {
                     Text("\"\(roast)\"")
                         .font(YuckTypography.proseStrong)
                         .foregroundStyle(EmeraldPalette.lightInk)
                 }
                 if let swap = verdict.alternatives.first {
-                    Spacer().frame(height: 10)
-                    HairlineRule()
-                    Spacer().frame(height: 10)
-                    Text("CLEAN UPGRADE · \(swap.score)/100")
-                        .editorialEyebrow(EmeraldPalette.vibrant)
+                    Divider()
+                    Text("Cleaner swap · \(swap.score)/100")
+                        .font(YuckTypography.caption)
+                        .foregroundStyle(EmeraldPalette.vibrant)
                     Text("\(swap.brand) — \(swap.name)")
                         .font(YuckTypography.proseSmall)
                         .foregroundStyle(EmeraldPalette.lightInk)
                 }
             }
+            .padding(20)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(Color.white)
         }
+        .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
     }
 
     @MainActor
     private func renderShareImage() {
-        let renderer = ImageRenderer(content: shareCardPreview.frame(width: 400))
+        let renderer = ImageRenderer(content: shareCardPreview.frame(width: 390))
         renderer.scale = 2.7
         renderedImage = renderer.uiImage
     }

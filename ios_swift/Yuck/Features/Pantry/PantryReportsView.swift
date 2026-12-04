@@ -13,104 +13,122 @@ struct PantryReportsView: View {
         let report = PantryReportEngine.buildReport(records: scans, periodDays: periodDays)
 
         NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 0) {
-                    EditorialBand(background: EmeraldPalette.deepForest, verticalPadding: 24) {
-                        HStack {
-                            VStack(alignment: .leading, spacing: 4) {
-                                Text("PANTRY QUALITY REPORT")
-                                    .editorialEyebrow(EmeraldPalette.mintWhisper)
-                                Text("\(report.averageScore)/100 Avg Score")
-                                    .font(YuckTypography.heroGrade)
-                                    .foregroundStyle(.white)
-                                Text("\(report.totalScans) scans · \(report.cleanCount) clean · \(report.poorCount) flagged")
-                                    .font(YuckTypography.proseSmall)
-                                    .foregroundStyle(EmeraldPalette.mintWhisper)
-                            }
-                            Spacer()
-                            EditorialSpotArt(name: "art_report_trend_leaf", size: 74, onDarkSurface: true)
+            ScrollView(showsIndicators: false) {
+                VStack(alignment: .leading, spacing: 16) {
+                    // Hero Report Card
+                    HStack(spacing: 14) {
+                        AnimatedScoreRing(
+                            score: report.averageScore,
+                            size: 82,
+                            lineWidth: 8,
+                            trackColor: .white.opacity(0.2),
+                            textColor: .white,
+                            ringColorOverride: EmeraldPalette.mintWhisper
+                        )
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text("Pantry Report")
+                                .font(YuckTypography.caption)
+                                .foregroundStyle(EmeraldPalette.mintWhisper)
+                            Text("\(report.averageScore)/100 average")
+                                .font(YuckTypography.sectionHeadline)
+                                .foregroundStyle(.white)
+                            Text("\(report.totalScans) scans · \(report.cleanCount) clean · \(report.poorCount) flagged")
+                                .font(YuckTypography.proseSmall)
+                                .foregroundStyle(.white.opacity(0.84))
                         }
+                        Spacer()
+                        FloatingSpotArt(name: "art_report_trend_leaf", size: 62)
                     }
+                    .padding(20)
+                    .background(EmeraldPalette.deepForest)
+                    .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
 
-                    EditorialSegmentedRail(
+                    SlidingSegmentControl(
                         options: [(7, "7 Days"), (30, "30 Days")],
                         selection: $periodDays
                     )
-                    .padding(.horizontal, 22)
-                    .padding(.top, 8)
 
-                    // Native Swift Charts Trajectory
-                    VStack(alignment: .leading, spacing: 10) {
-                        Text("SCORE TRAJECTORY")
-                            .editorialEyebrow(EmeraldPalette.vibrant)
-                            .padding(.top, 20)
+                    YuckCard(padding: 18) {
+                        VStack(alignment: .leading, spacing: 12) {
+                            Text("Score progress")
+                                .font(YuckTypography.subheadline)
+                                .foregroundStyle(theme.ink)
 
-                        Chart(report.trendPoints) { pt in
-                            AreaMark(
-                                x: .value("Day", pt.dayLabel),
-                                y: .value("Score", pt.averageScore)
-                            )
-                            .foregroundStyle(
-                                LinearGradient(
-                                    colors: [EmeraldPalette.vibrant.opacity(0.35), EmeraldPalette.mintWhisper.opacity(0.05)],
-                                    startPoint: .top,
-                                    endPoint: .bottom
+                            Chart(report.trendPoints) { pt in
+                                AreaMark(
+                                    x: .value("Day", pt.dayLabel),
+                                    y: .value("Score", pt.averageScore)
                                 )
-                            )
-                            LineMark(
-                                x: .value("Day", pt.dayLabel),
-                                y: .value("Score", pt.averageScore)
-                            )
-                            .foregroundStyle(EmeraldPalette.vibrant)
-                            .lineStyle(StrokeStyle(lineWidth: 2.5))
+                                .foregroundStyle(
+                                    LinearGradient(
+                                        colors: [EmeraldPalette.vibrant.opacity(0.35), EmeraldPalette.mintWhisper.opacity(0.04)],
+                                        startPoint: .top,
+                                        endPoint: .bottom
+                                    )
+                                )
+                                LineMark(
+                                    x: .value("Day", pt.dayLabel),
+                                    y: .value("Score", pt.averageScore)
+                                )
+                                .foregroundStyle(EmeraldPalette.vibrant)
+                                .lineStyle(StrokeStyle(lineWidth: 2.8, lineCap: .round))
+                            }
+                            .chartYScale(domain: 0...100)
+                            .frame(height: 170)
                         }
-                        .chartYScale(domain: 0...100)
-                        .frame(height: 180)
                     }
-                    .padding(.horizontal, 22)
 
-                    // Category Breakdown
-                    VStack(alignment: .leading, spacing: 6) {
-                        Text("DOMAIN AVERAGES")
-                            .editorialEyebrow(theme.subtleInk)
-                            .padding(.top, 22)
-                        AccentRailRow(railColor: EmeraldPalette.vibrant, eyebrow: "EDIBLE PANTRY", title: "Food & Beverages", subtitle: nil, icon: .appleWhole) {
-                            Text("\(report.foodAverage)")
-                                .font(YuckTypography.tabularNumber)
-                                .foregroundStyle(theme.verdictColor(for: report.foodAverage))
-                        }
-                        AccentRailRow(railColor: theme.deep, eyebrow: "TOPICAL CARE", title: "Skincare & Beauty", subtitle: nil, icon: .cosmeticDrop) {
-                            Text("\(report.cosmeticAverage)")
-                                .font(YuckTypography.tabularNumber)
-                                .foregroundStyle(theme.verdictColor(for: report.cosmeticAverage))
+                    YuckCard(padding: 16) {
+                        VStack(spacing: 0) {
+                            YuckListRow(
+                                icon: .appleWhole,
+                                iconTint: EmeraldPalette.vibrant,
+                                title: "Food & Drinks"
+                            ) {
+                                YuckScoreBadge(score: report.foodAverage)
+                            }
+                            YuckListRow(
+                                icon: .cosmeticDrop,
+                                iconTint: EmeraldPalette.deepForest,
+                                title: "Skincare & Beauty",
+                                showDivider: false
+                            ) {
+                                YuckScoreBadge(score: report.cosmeticAverage)
+                            }
                         }
                     }
-                    .padding(.horizontal, 22)
 
                     if !report.topAvoidedTriggers.isEmpty {
-                        VStack(alignment: .leading, spacing: 6) {
-                            Text("MOST RECURRING TRIGGERS")
-                                .editorialEyebrow(theme.badInk)
-                                .padding(.top, 22)
-
-                            ForEach(report.topAvoidedTriggers) { trigger in
-                                AccentRailRow(railColor: theme.badInk, eyebrow: nil, title: trigger.name, subtitle: nil) {
-                                    Text("\(trigger.count)×")
-                                        .font(YuckTypography.tabularNumber)
-                                        .foregroundStyle(theme.badInk)
+                        YuckCard(padding: 16) {
+                            VStack(alignment: .leading, spacing: 6) {
+                                Text("Most common red flags")
+                                    .font(YuckTypography.subheadline)
+                                    .foregroundStyle(theme.ink)
+                                ForEach(Array(report.topAvoidedTriggers.enumerated()), id: \.element.id) { idx, trigger in
+                                    YuckListRow(
+                                        leadingDotColor: theme.badInk,
+                                        title: trigger.name,
+                                        showDivider: idx < report.topAvoidedTriggers.count - 1
+                                    ) {
+                                        Text("\(trigger.count)×")
+                                            .font(YuckTypography.proseStrong)
+                                            .foregroundStyle(theme.badInk)
+                                    }
                                 }
                             }
                         }
-                        .padding(.horizontal, 22)
                     }
                 }
-                .padding(.bottom, 32)
+                .padding(20)
             }
             .background(theme.canvas)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button { dismiss() } label: {
-                        YuckIconView(icon: .closeCross, size: 17, color: theme.ink)
+                        ZStack {
+                            Circle().fill(theme.card).frame(width: 34, height: 34)
+                            YuckIconView(icon: .closeCross, size: 14, color: theme.ink)
+                        }
                     }
                 }
             }

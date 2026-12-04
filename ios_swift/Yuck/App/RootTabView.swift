@@ -7,7 +7,7 @@ struct RootTabView: View {
     var body: some View {
         @Bindable var bindable = appState
 
-        ZStack(alignment: .bottom) {
+        ZStack {
             theme.canvas.ignoresSafeArea()
 
             Group {
@@ -23,12 +23,13 @@ struct RootTabView: View {
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .padding(.bottom, 74)
-
-            EditorialBottomBar(
-                activeTab: $bindable.activeTab,
-                onTapScan: { appState.openScanner(mode: .barcode) }
-            )
+            .transition(.opacity.animation(.easeOut(duration: 0.18)))
+            .safeAreaInset(edge: .bottom, spacing: 0) {
+                FloatingTabDock(
+                    activeTab: $bindable.activeTab,
+                    onTapScan: { appState.openScanner(mode: .barcode) }
+                )
+            }
         }
         .fullScreenCover(isPresented: $bindable.isScannerPresented, onDismiss: {
             appState.flushPendingAfterDismiss()
@@ -47,76 +48,94 @@ struct RootTabView: View {
     }
 }
 
-private struct EditorialBottomBar: View {
+private struct FloatingTabDock: View {
     @Environment(AppState.self) private var appState
     @Environment(\.emeraldTheme) private var theme
     @Binding var activeTab: YuckTab
     let onTapScan: () -> Void
 
+    @State private var scanTapHaptic: Int = 0
+    @Namespace private var tabHighlight
+
     var body: some View {
-        VStack(spacing: 0) {
-            HairlineRule()
-            HStack(spacing: 0) {
-                tabButton(.home, icon: .homeLeaf, label: appState.t("tab_home"))
-                tabButton(.checklist, icon: .checklistSprout, label: appState.t("tab_checklist"))
+        HStack(spacing: 4) {
+            tabItem(.home, icon: .homeLeaf, label: appState.t("tab_home"))
+            tabItem(.checklist, icon: .checklistSprout, label: appState.t("tab_checklist"))
 
-                // Center signature botanical scan trigger
-                Button(action: onTapScan) {
-                    ZStack {
-                        Circle()
-                            .fill(EmeraldPalette.deepForest)
-                            .frame(width: 56, height: 56)
-                        YuckIconView(icon: .scanFrame, size: 24, color: .white, lineWidth: 2.1)
-                    }
-                    .offset(y: -12)
+            // Center Scan Action
+            Button {
+                scanTapHaptic += 1
+                onTapScan()
+            } label: {
+                ZStack {
+                    Circle()
+                        .fill(
+                            LinearGradient(
+                                colors: [EmeraldPalette.vibrant, EmeraldPalette.deepForest],
+                                startPoint: .topLeading,
+                                endPoint: .bottomTrailing
+                            )
+                        )
+                        .frame(width: 50, height: 50)
+                        .shadow(color: EmeraldPalette.deepForest.opacity(0.32), radius: 10, x: 0, y: 4)
+
+                    YuckIconView(icon: .scanFrame, size: 22, color: .white, lineWidth: 2.2)
                 }
-                .accessibilityLabel(appState.t("tab_scan"))
-                .frame(maxWidth: .infinity)
-
-                tabButton(.pantry, icon: .pantryJar, label: appState.t("tab_pantry"))
-                tabButton(.dietitian, icon: .dietitianSpark, label: appState.t("tab_dietitian"))
             }
-            .frame(height: 64)
-            .padding(.horizontal, 8)
-            .background(theme.canvas.opacity(0.97))
+            .buttonStyle(TactilePressStyle(pressedScale: 0.92))
+            .accessibilityLabel(appState.t("tab_scan"))
+            .frame(width: 64)
+
+            tabItem(.pantry, icon: .pantryJar, label: appState.t("tab_pantry"))
+            tabItem(.dietitian, icon: .dietitianSpark, label: appState.t("tab_dietitian"))
         }
+        .padding(.horizontal, 10)
+        .padding(.vertical, 8)
+        .background {
+            RoundedRectangle(cornerRadius: 28, style: .continuous)
+                .fill(.ultraThinMaterial)
+                .overlay {
+                    RoundedRectangle(cornerRadius: 28, style: .continuous)
+                        .fill(theme.card.opacity(theme.isDark ? 0.65 : 0.78))
+                }
+                .overlay {
+                    RoundedRectangle(cornerRadius: 28, style: .continuous)
+                        .stroke(theme.hairline.opacity(0.95), lineWidth: 1)
+                }
+                .shadow(color: theme.cardShadow.opacity(1.5), radius: 18, x: 0, y: 8)
+        }
+        .padding(.horizontal, 16)
+        .padding(.bottom, 6)
+        .sensoryFeedback(.impact(weight: .light), trigger: scanTapHaptic)
     }
 
-    private func tabButton(_ tab: YuckTab, icon: YuckIcon, label: String) -> some View {
+    private func tabItem(_ tab: YuckTab, icon: YuckIcon, label: String) -> some View {
         let isSelected = activeTab == tab
-        let inkColor = isSelected ? (theme.isDark ? EmeraldPalette.mintWhisper : EmeraldPalette.deepForest) : theme.subtleInk
+        let activeColor = theme.isDark ? EmeraldPalette.mintWhisper : EmeraldPalette.deepForest
+        let color = isSelected ? activeColor : theme.subtleInk
+
         return Button {
-            withAnimation(.spring(response: 0.25, dampingFraction: 0.85)) {
+            withAnimation(YuckMotion.snappy) {
                 activeTab = tab
             }
         } label: {
-            VStack(spacing: 4) {
-                YuckIconView(icon: icon, size: 20, color: inkColor, lineWidth: isSelected ? 2.2 : 1.7)
+            VStack(spacing: 3) {
+                YuckIconView(icon: icon, size: 19, color: color, lineWidth: isSelected ? 2.2 : 1.7)
                 Text(label)
-                    .font(YuckTypography.nunito(11, weight: isSelected ? .extraBold : .semiBold))
-                    .foregroundStyle(inkColor)
+                    .font(YuckTypography.nunito(10.5, weight: isSelected ? .extraBold : .semiBold))
+                    .foregroundStyle(color)
                     .lineLimit(1)
             }
-            .frame(maxWidth: .infinity, minHeight: 48)
+            .frame(maxWidth: .infinity, minHeight: 46)
+            .background {
+                if isSelected {
+                    RoundedRectangle(cornerRadius: 20, style: .continuous)
+                        .fill(EmeraldPalette.vibrant.opacity(theme.isDark ? 0.20 : 0.12))
+                        .matchedGeometryEffect(id: "dock_active", in: tabHighlight)
+                }
+            }
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-    }
-}
-
-/// Renders one of the 48 sliced editorial illustrations cleanly over mist or deep-emerald bands.
-struct EditorialSpotArt: View {
-    let name: String
-    var size: CGFloat = 110
-    var onDarkSurface: Bool = false
-
-    var body: some View {
-        Image(name)
-            .resizable()
-            .scaledToFit()
-            .frame(width: size, height: size)
-            .background(onDarkSurface ? EmeraldPalette.lightCanvas : Color.clear)
-            .clipShape(Circle())
-            .accessibilityHidden(true)
     }
 }

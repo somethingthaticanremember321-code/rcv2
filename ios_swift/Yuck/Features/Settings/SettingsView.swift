@@ -10,151 +10,196 @@ struct SettingsView: View {
     @State private var showPaywallSheet: Bool = false
 
     var body: some View {
-        @Bindable var bindable = appState
-
         NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 0) {
-                    EditorialBand(background: theme.softBand, verticalPadding: 20) {
-                        Text("YUCK! PREFERENCES")
-                            .editorialEyebrow(EmeraldPalette.vibrant)
-                        Text("Theme, Shield & Account")
-                            .font(YuckTypography.editorialDisplay)
-                            .foregroundStyle(theme.ink)
+            ScrollView(showsIndicators: false) {
+                VStack(alignment: .leading, spacing: 18) {
+                    Text("Settings")
+                        .font(YuckTypography.screenTitle)
+                        .foregroundStyle(theme.ink)
+                        .padding(.horizontal, 4)
+
+                    // Appearance & Language Card
+                    YuckCard(padding: 16) {
+                        VStack(spacing: 0) {
+                            YuckListRow(
+                                icon: appState.profile.colorTheme == .lightEmerald ? .sunLight : .moonDark,
+                                iconTint: EmeraldPalette.vibrant,
+                                title: "Dark Theme",
+                                subtitle: appState.profile.colorTheme == .lightEmerald ? "Light emerald active" : "Deep pine dark active"
+                            ) {
+                                Toggle("", isOn: Binding(
+                                    get: { appState.profile.colorTheme == .deepPineDark },
+                                    set: { appState.profile.colorTheme = $0 ? .deepPineDark : .lightEmerald }
+                                ))
+                                .labelsHidden()
+                                .tint(EmeraldPalette.vibrant)
+                            }
+
+                            YuckListRow(
+                                icon: .globeLang,
+                                iconTint: EmeraldPalette.deepForest,
+                                title: "Language",
+                                subtitle: appState.appLanguage.displayName
+                            ) {
+                                Menu("Change") {
+                                    ForEach(AppLanguage.allCases) { lang in
+                                        Button(lang.displayName) {
+                                            appState.profile.languageCode = lang.rawValue
+                                        }
+                                    }
+                                }
+                                .font(YuckTypography.proseSmall)
+                                .foregroundStyle(EmeraldPalette.vibrant)
+                            }
+
+                            YuckListRow(
+                                icon: .dietitianSpark,
+                                iconTint: EmeraldPalette.deepForest,
+                                title: "Feedback Tone",
+                                subtitle: appState.profile.aiPersonality.plainTitle,
+                                showDivider: false
+                            ) {
+                                Menu("Change") {
+                                    ForEach(AIPersonality.allCases) { mood in
+                                        Button(mood.plainTitle) {
+                                            appState.profile.aiPersonality = mood
+                                        }
+                                    }
+                                }
+                                .font(YuckTypography.proseSmall)
+                                .foregroundStyle(EmeraldPalette.vibrant)
+                            }
+                        }
                     }
 
-                    // Theme & Language
-                    VStack(alignment: .leading, spacing: 10) {
-                        Text("APPEARANCE & LANGUAGE")
-                            .editorialEyebrow(EmeraldPalette.vibrant)
-                            .padding(.top, 20)
+                    // Avoid List Card
+                    YuckCard(padding: 16) {
+                        VStack(alignment: .leading, spacing: 12) {
+                            Text("Ingredients I always avoid (\(appState.profile.personalBlacklist.count))")
+                                .font(YuckTypography.subheadline)
+                                .foregroundStyle(theme.ink)
 
-                        AccentRailRow(railColor: EmeraldPalette.vibrant, eyebrow: "THEME", title: appState.profile.colorTheme == .lightEmerald ? "Emerald Spring (Light)" : "Deep Pine (Dark)", subtitle: "Exclusive #135E4B emerald craft", icon: appState.profile.colorTheme == .lightEmerald ? .sunLight : .moonDark) {
-                            Toggle("", isOn: Binding(
-                                get: { appState.profile.colorTheme == .deepPineDark },
-                                set: { appState.profile.colorTheme = $0 ? .deepPineDark : .lightEmerald }
-                            ))
-                            .labelsHidden()
-                            .tint(EmeraldPalette.vibrant)
-                        }
+                            HStack(spacing: 8) {
+                                TextField("Add ingredient (e.g. Soy)...", text: $newBlacklistItem)
+                                    .font(YuckTypography.proseSmall)
+                                    .padding(.horizontal, 12)
+                                    .frame(height: 40)
+                                    .background(theme.softBand)
+                                    .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
 
-                        AccentRailRow(railColor: theme.deep, eyebrow: "LANGUAGE", title: appState.appLanguage.displayName, subtitle: "Includes full Arabic RTL support", icon: .globeLang) {
-                            Menu("Change") {
-                                ForEach(AppLanguage.allCases) { lang in
-                                    Button(lang.displayName) {
-                                        appState.profile.languageCode = lang.rawValue
+                                Button("Add") {
+                                    appState.toggleBlacklistToken(newBlacklistItem)
+                                    newBlacklistItem = ""
+                                }
+                                .font(YuckTypography.caption)
+                                .foregroundStyle(.white)
+                                .padding(.horizontal, 14)
+                                .frame(height: 40)
+                                .background(EmeraldPalette.deepForest)
+                                .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                            }
+
+                            ForEach(Array(appState.profile.personalBlacklist.enumerated()), id: \.element) { idx, token in
+                                YuckListRow(
+                                    leadingDotColor: theme.badInk,
+                                    title: token,
+                                    showDivider: idx < appState.profile.personalBlacklist.count - 1
+                                ) {
+                                    Button {
+                                        appState.toggleBlacklistToken(token)
+                                    } label: {
+                                        YuckIconView(icon: .closeCross, size: 13, color: theme.subtleInk)
+                                            .frame(width: 30, height: 30)
                                     }
                                 }
                             }
-                            .font(YuckTypography.proseStrong)
-                            .foregroundStyle(EmeraldPalette.vibrant)
                         }
+                    }
 
-                        AccentRailRow(railColor: theme.deep, eyebrow: "AI ROAST VOICE", title: appState.profile.aiPersonality.rawValue, subtitle: "Controls Verdict tone", icon: .dietitianSpark) {
-                            Menu("Change") {
-                                ForEach(AIPersonality.allCases) { mood in
-                                    Button(mood.rawValue) {
-                                        appState.profile.aiPersonality = mood
+                    // Account & Legal Card
+                    YuckCard(padding: 16) {
+                        VStack(spacing: 0) {
+                            Button {
+                                showPaywallSheet = true
+                            } label: {
+                                YuckListRow(
+                                    icon: .crownWinner,
+                                    iconTint: EmeraldPalette.vibrant,
+                                    title: appState.isPro ? "Yuck! Pro Active" : "Upgrade to Yuck! Pro",
+                                    subtitle: appState.isPro ? "Unlimited ad-free access" : "\(appState.remainingFreeScans) free scans remaining"
+                                ) {
+                                    YuckIconView(icon: .arrowRight, size: 14, color: theme.subtleInk)
+                                }
+                            }
+                            .buttonStyle(.plain)
+
+                            Button {
+                                Task {
+                                    let ok = await PurchaseService.shared.restorePurchases()
+                                    restoreStatus = ok ? "Pro restored ✓" : "No active subscription found."
+                                }
+                            } label: {
+                                YuckListRow(
+                                    icon: .shieldCheck,
+                                    iconTint: EmeraldPalette.deepForest,
+                                    title: appState.t("restore_purchases"),
+                                    subtitle: restoreStatus
+                                ) { EmptyView() }
+                            }
+                            .buttonStyle(.plain)
+
+                            if let privacy = URL(string: "https://yuck-5e75e.web.app/privacy") {
+                                Link(destination: privacy) {
+                                    YuckListRow(
+                                        icon: .lockPrivate,
+                                        iconTint: theme.subtleInk,
+                                        title: appState.t("privacy_policy")
+                                    ) {
+                                        YuckIconView(icon: .arrowRight, size: 14, color: theme.subtleInk)
                                     }
                                 }
                             }
-                            .font(YuckTypography.proseStrong)
-                            .foregroundStyle(EmeraldPalette.vibrant)
-                        }
-                    }
-                    .padding(.horizontal, 22)
 
-                    // Blacklist Editor
-                    VStack(alignment: .leading, spacing: 10) {
-                        Text("PERSONAL BLACKLIST (\(appState.profile.personalBlacklist.count))")
-                            .editorialEyebrow(theme.badInk)
-                            .padding(.top, 24)
-
-                        HStack {
-                            TextField("Add avoided ingredient...", text: $newBlacklistItem)
-                                .font(YuckTypography.prose)
-                                .padding(.vertical, 8)
-                                .overlay(alignment: .bottom) { HairlineRule() }
-                            Button("Add") {
-                                appState.toggleBlacklistToken(newBlacklistItem)
-                                newBlacklistItem = ""
-                            }
-                            .font(YuckTypography.proseStrong)
-                            .foregroundStyle(EmeraldPalette.vibrant)
-                        }
-
-                        ForEach(appState.profile.personalBlacklist, id: \.self) { token in
-                            AccentRailRow(railColor: theme.badInk, eyebrow: nil, title: token, subtitle: nil, icon: .banBlacklist) {
-                                Button {
-                                    appState.toggleBlacklistToken(token)
-                                } label: {
-                                    YuckIconView(icon: .closeCross, size: 14, color: theme.subtleInk)
-                                        .frame(width: 34, height: 34)
+                            if let terms = URL(string: "https://yuck-5e75e.web.app/terms") {
+                                Link(destination: terms) {
+                                    YuckListRow(
+                                        icon: .ocrDocument,
+                                        iconTint: theme.subtleInk,
+                                        title: appState.t("terms_of_use")
+                                    ) {
+                                        YuckIconView(icon: .arrowRight, size: 14, color: theme.subtleInk)
+                                    }
                                 }
                             }
-                        }
-                    }
-                    .padding(.horizontal, 22)
 
-                    // Subscription & Legal
-                    VStack(alignment: .leading, spacing: 8) {
-                        Text("SUBSCRIPTION & LEGAL")
-                            .editorialEyebrow(theme.subtleInk)
-                            .padding(.top, 24)
-
-                        Button {
-                            showPaywallSheet = true
-                        } label: {
-                            AccentRailRow(railColor: EmeraldPalette.vibrant, eyebrow: "MEMBERSHIP", title: appState.isPro ? "Yuck! Pro Active" : "Upgrade to Yuck! Pro", subtitle: appState.isPro ? "100% Ad-Free Unlimited Access" : "\(appState.remainingFreeScans) free scans remaining", icon: .crownWinner) {
-                                YuckIconView(icon: .arrowRight, size: 15, color: EmeraldPalette.vibrant)
-                            }
-                        }
-                        .buttonStyle(.plain)
-
-                        Button {
-                            Task {
-                                let ok = await PurchaseService.shared.restorePurchases()
-                                restoreStatus = ok ? "Pro membership restored ✓" : "No active subscription found."
-                            }
-                        } label: {
-                            AccentRailRow(railColor: theme.deep, eyebrow: nil, title: appState.t("restore_purchases"), subtitle: restoreStatus) { EmptyView() }
-                        }
-                        .buttonStyle(.plain)
-
-                        if let privacy = URL(string: "https://yuck-5e75e.web.app/privacy") {
-                            Link(destination: privacy) {
-                                AccentRailRow(railColor: theme.hairline, eyebrow: nil, title: appState.t("privacy_policy"), subtitle: "https://yuck-5e75e.web.app/privacy", icon: .lockPrivate) {
+                            Button {
+                                appState.profile.hasCompletedOnboarding = false
+                                dismiss()
+                            } label: {
+                                YuckListRow(
+                                    icon: .homeLeaf,
+                                    iconTint: EmeraldPalette.vibrant,
+                                    title: "Replay Welcome Guide",
+                                    subtitle: "Re-pick your goals & avoid list",
+                                    showDivider: false
+                                ) {
                                     YuckIconView(icon: .arrowRight, size: 14, color: theme.subtleInk)
                                 }
                             }
+                            .buttonStyle(.plain)
                         }
-                        if let terms = URL(string: "https://yuck-5e75e.web.app/terms") {
-                            Link(destination: terms) {
-                                AccentRailRow(railColor: theme.hairline, eyebrow: nil, title: appState.t("terms_of_use"), subtitle: "https://yuck-5e75e.web.app/terms") {
-                                    YuckIconView(icon: .arrowRight, size: 14, color: theme.subtleInk)
-                                }
-                            }
-                        }
-
-                        Button {
-                            appState.profile.hasCompletedOnboarding = false
-                            dismiss()
-                        } label: {
-                            AccentRailRow(railColor: theme.hairline, eyebrow: "RECALIBRATE", title: "Replay Onboarding & Shield Setup", subtitle: nil, showHairline: false) {
-                                YuckIconView(icon: .arrowRight, size: 14, color: theme.subtleInk)
-                            }
-                        }
-                        .buttonStyle(.plain)
                     }
-                    .padding(.horizontal, 22)
-                    .padding(.bottom, 32)
                 }
+                .padding(20)
             }
             .background(theme.canvas)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button { dismiss() } label: {
-                        YuckIconView(icon: .closeCross, size: 17, color: theme.ink)
+                        ZStack {
+                            Circle().fill(theme.card).frame(width: 34, height: 34)
+                            YuckIconView(icon: .closeCross, size: 14, color: theme.ink)
+                        }
                     }
                 }
             }

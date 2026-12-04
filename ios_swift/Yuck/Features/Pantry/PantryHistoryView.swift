@@ -5,7 +5,7 @@ enum PantryFilter: String, CaseIterable, Hashable {
     case all = "All"
     case food = "Food"
     case skincare = "Skincare"
-    case poor = "Needs Upgrade"
+    case poor = "Needs swap"
     case clean = "Clean 75+"
     case favorites = "Saved"
 }
@@ -28,11 +28,11 @@ struct PantryHistoryView: View {
             guard matchesSearch else { return false }
 
             switch filter {
-            case .all: return true
-            case .food: return !rec.isCosmetic
-            case .skincare: return rec.isCosmetic
-            case .poor: return rec.score < 50
-            case .clean: return rec.score >= 75
+            case .all:       return true
+            case .food:      return !rec.isCosmetic
+            case .skincare:  return rec.isCosmetic
+            case .poor:      return rec.score < 50
+            case .clean:     return rec.score >= 75
             case .favorites: return rec.isFavorite
             }
         }
@@ -40,65 +40,85 @@ struct PantryHistoryView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            EditorialBand(background: theme.softBand, verticalPadding: 18) {
+            VStack(alignment: .leading, spacing: 12) {
                 HStack {
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text("PANTRY LEDGER")
-                            .editorialEyebrow(EmeraldPalette.vibrant)
-                        Text("\(scans.count) Scanned Items")
-                            .font(YuckTypography.editorialDisplay)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Your Pantry")
+                            .font(YuckTypography.screenTitle)
                             .foregroundStyle(theme.ink)
+                        Text("\(scans.count) items checked")
+                            .font(YuckTypography.proseSmall)
+                            .foregroundStyle(theme.subtleInk)
                     }
                     Spacer()
                     Button {
                         showReports = true
                     } label: {
-                        Text("Analytics →")
-                            .font(YuckTypography.proseStrong)
-                            .foregroundStyle(EmeraldPalette.vibrant)
+                        Text("Weekly report")
+                            .font(YuckTypography.caption)
+                            .foregroundStyle(EmeraldPalette.deepForest)
+                            .padding(.horizontal, 12)
                             .padding(.vertical, 8)
+                            .background(EmeraldPalette.mintWhisper.opacity(0.45))
+                            .clipShape(Capsule())
                     }
+                    .buttonStyle(TactilePressStyle())
                 }
 
+                // Rounded Search Bar
                 HStack(spacing: 10) {
                     YuckIconView(icon: .searchLens, size: 16, color: theme.subtleInk)
-                    TextField("Filter pantry by name or brand...", text: $searchQuery)
+                    TextField("Search your scans...", text: $searchQuery)
                         .font(YuckTypography.proseSmall)
+                        .foregroundStyle(theme.ink)
                 }
-                .padding(.vertical, 8)
-                .overlay(alignment: .bottom) { HairlineRule() }
+                .padding(.horizontal, 14)
+                .frame(height: 44)
+                .background(theme.card)
+                .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+                .overlay {
+                    RoundedRectangle(cornerRadius: 14, style: .continuous)
+                        .stroke(theme.hairline, lineWidth: 1)
+                }
 
+                // Rounded Filter Chips
                 ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(spacing: 16) {
+                    HStack(spacing: 8) {
                         ForEach(PantryFilter.allCases, id: \.self) { f in
                             let selected = filter == f
                             Button {
-                                filter = f
-                            } label: {
-                                VStack(spacing: 4) {
-                                    Text(f.rawValue)
-                                        .font(YuckTypography.nunito(13, weight: selected ? .extraBold : .semiBold))
-                                        .foregroundStyle(selected ? theme.ink : theme.subtleInk)
-                                    Rectangle()
-                                        .fill(selected ? EmeraldPalette.vibrant : .clear)
-                                        .frame(height: 2)
+                                withAnimation(YuckMotion.snappy) {
+                                    filter = f
                                 }
-                                .padding(.top, 10)
+                            } label: {
+                                Text(f.rawValue)
+                                    .font(YuckTypography.caption)
+                                    .foregroundStyle(selected ? .white : theme.ink)
+                                    .padding(.horizontal, 13)
+                                    .padding(.vertical, 7)
+                                    .background(selected ? EmeraldPalette.deepForest : theme.card)
+                                    .clipShape(Capsule())
+                                    .overlay {
+                                        Capsule().stroke(selected ? EmeraldPalette.deepForest : theme.hairline, lineWidth: 1)
+                                    }
                             }
-                            .buttonStyle(.plain)
+                            .buttonStyle(TactilePressStyle())
                         }
                     }
                 }
             }
+            .padding(.horizontal, 20)
+            .padding(.top, 10)
+            .padding(.bottom, 10)
 
             if filteredScans.isEmpty {
                 VStack(spacing: 16) {
                     Spacer()
-                    EditorialSpotArt(name: "art_empty_pantry_jar", size: 112)
-                    Text("No matching scans yet")
+                    FloatingSpotArt(name: "art_empty_pantry_jar", size: 110, breathing: true)
+                    Text("No scans match right now")
                         .font(YuckTypography.subheadline)
                         .foregroundStyle(theme.ink)
-                    EditorialPrimaryButton(title: "Scan New Product", icon: .scanFrame) {
+                    YuckPrimaryButton(title: "Scan New Product", icon: .scanFrame) {
                         appState.openScanner(mode: .barcode)
                     }
                     .padding(.horizontal, 44)
@@ -110,24 +130,42 @@ struct PantryHistoryView: View {
                         Button {
                             appState.selectedVerdictRecord = rec
                         } label: {
-                            AccentRailRow(
-                                railColor: theme.verdictColor(for: rec.score),
-                                eyebrow: "\(rec.categoryBucket.uppercased()) · \(rec.brand.isEmpty ? "PRODUCT" : rec.brand.uppercased())",
-                                title: rec.productName,
-                                subtitle: rec.roast
-                            ) {
-                                HStack(spacing: 8) {
+                            HStack(spacing: 12) {
+                                Circle()
+                                    .fill(theme.verdictColor(for: rec.score))
+                                    .frame(width: 10, height: 10)
+
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text(rec.productName)
+                                        .font(YuckTypography.listTitle)
+                                        .foregroundStyle(theme.ink)
+                                        .lineLimit(1)
+                                    Text(rec.brand.isEmpty ? rec.categoryBucket : "\(rec.brand) · \(rec.categoryBucket)")
+                                        .font(YuckTypography.proseSmall)
+                                        .foregroundStyle(theme.subtleInk)
+                                        .lineLimit(1)
+                                }
+                                .frame(maxWidth: .infinity, alignment: .leading)
+
+                                HStack(spacing: 6) {
                                     if rec.isFavorite {
-                                        YuckIconView(icon: .heartSave, size: 14, color: EmeraldPalette.vibrant)
+                                        YuckIconView(icon: .heartSave, size: 13, color: EmeraldPalette.vibrant)
                                     }
-                                    Text("\(rec.score)")
-                                        .font(YuckTypography.tabularNumber)
-                                        .foregroundStyle(theme.verdictColor(for: rec.score))
+                                    YuckScoreBadge(score: rec.score)
                                 }
                             }
+                            .padding(14)
+                            .background(theme.card)
+                            .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+                            .overlay {
+                                RoundedRectangle(cornerRadius: 18, style: .continuous)
+                                    .stroke(theme.hairline.opacity(0.85), lineWidth: 1)
+                            }
                         }
+                        .buttonStyle(.plain)
                         .listRowBackground(theme.canvas)
                         .listRowSeparator(.hidden)
+                        .listRowInsets(EdgeInsets(top: 5, leading: 20, bottom: 5, trailing: 20))
                         .swipeActions(edge: .trailing) {
                             Button(role: .destructive) {
                                 modelContext.delete(rec)
@@ -141,7 +179,7 @@ struct PantryHistoryView: View {
                                 rec.isFavorite.toggle()
                                 try? modelContext.save()
                             } label: {
-                                Label("Favorite", systemImage: "heart")
+                                Label("Save", systemImage: "heart")
                             }
                             .tint(EmeraldPalette.vibrant)
                         }

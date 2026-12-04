@@ -15,10 +15,10 @@ struct DietitianChatView: View {
     @State private var addedSwapBanner: String? = nil
 
     private let quickPrompts = [
-        "Fix my worst pantry item",
-        "Why is my Pantry Grade this score?",
-        "Seed-oil free snack swaps",
-        "Audit my skincare triggers"
+        "What's the worst thing I scanned?",
+        "Suggest healthy snack swaps without seed oils",
+        "Check my skincare ingredients",
+        "How can I boost my pantry score?"
     ]
 
     private var pantrySummary: PantryGradeSummary {
@@ -36,82 +36,109 @@ struct DietitianChatView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            EditorialBand(background: theme.softBand, verticalPadding: 16) {
-                HStack(spacing: 12) {
-                    EditorialSpotArt(name: "art_ai_dietitian_emblem", size: 52)
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text("DEEPSEEK FUNCTIONAL DIETITIAN")
-                            .editorialEyebrow(EmeraldPalette.vibrant)
-                        Text("Pantry-aware food & skincare guidance")
-                            .font(YuckTypography.subheadline)
-                            .foregroundStyle(theme.ink)
-                    }
-                    Spacer()
+            // Friendly AI Header
+            HStack(spacing: 12) {
+                FloatingSpotArt(name: "art_ai_dietitian_emblem", size: 50)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Yuck AI")
+                        .font(YuckTypography.screenTitle)
+                        .foregroundStyle(theme.ink)
+                    Text("Ask about labels, allergies & clean swaps")
+                        .font(YuckTypography.proseSmall)
+                        .foregroundStyle(theme.subtleInk)
                 }
+                Spacer()
             }
+            .padding(.horizontal, 20)
+            .padding(.vertical, 10)
 
             ScrollViewReader { proxy in
-                ScrollView {
-                    LazyVStack(alignment: .leading, spacing: 0) {
+                ScrollView(showsIndicators: false) {
+                    LazyVStack(alignment: .leading, spacing: 12) {
                         if messages.isEmpty {
-                            EditorialBand(background: theme.canvas, verticalPadding: 26) {
-                                Text("Ask anything about an ingredient label, your current Pantry Grade (\(pantrySummary.letterGrade)), or personalized swaps matching your \(appState.profile.activeShields.count) Toxin Shields.")
-                                    .font(YuckTypography.prose)
-                                    .foregroundStyle(theme.subtleInk)
+                            YuckCard(padding: 18) {
+                                VStack(alignment: .leading, spacing: 14) {
+                                    Text("I know your dietary rules, avoided ingredients, and recent scans (Pantry Grade \(pantrySummary.letterGrade)). Ask me anything!")
+                                        .font(YuckTypography.prose)
+                                        .foregroundStyle(theme.ink)
 
-                                Spacer().frame(height: 18)
-                                Text("SUGGESTED QUESTIONS")
-                                    .editorialEyebrow(EmeraldPalette.vibrant)
-                                Spacer().frame(height: 8)
-                                ForEach(quickPrompts, id: \.self) { q in
-                                    Button {
-                                        sendPrompt(q)
-                                    } label: {
-                                        AccentRailRow(railColor: EmeraldPalette.vibrant, eyebrow: nil, title: q, subtitle: nil) {
-                                            YuckIconView(icon: .arrowRight, size: 15, color: EmeraldPalette.vibrant)
+                                    YuckDivider()
+
+                                    Text("Quick questions")
+                                        .font(YuckTypography.caption)
+                                        .foregroundStyle(EmeraldPalette.vibrant)
+
+                                    ForEach(quickPrompts, id: \.self) { q in
+                                        Button {
+                                            sendPrompt(q)
+                                        } label: {
+                                            HStack {
+                                                Text(q)
+                                                    .font(YuckTypography.proseSmall)
+                                                    .foregroundStyle(theme.ink)
+                                                    .multilineTextAlignment(.leading)
+                                                Spacer()
+                                                YuckIconView(icon: .arrowRight, size: 13, color: EmeraldPalette.vibrant)
+                                            }
+                                            .padding(.horizontal, 14)
+                                            .padding(.vertical, 11)
+                                            .background(theme.softBand)
+                                            .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
                                         }
+                                        .buttonStyle(TactilePressStyle())
                                     }
-                                    .buttonStyle(.plain)
                                 }
                             }
                         } else {
                             ForEach(messages) { msg in
-                                dialogueBand(msg)
+                                chatBubble(msg)
                                     .id(msg.id)
                             }
                         }
 
                         if isThinking {
-                            EditorialBand(background: theme.softBand, verticalPadding: 16) {
-                                HStack(spacing: 10) {
-                                    ProgressView().tint(EmeraldPalette.vibrant)
-                                    Text("Analyzing pantry context & formulation science...")
-                                        .font(YuckTypography.proseSmall)
-                                        .foregroundStyle(theme.subtleInk)
-                                }
+                            HStack(spacing: 10) {
+                                TypingDotsWave()
+                                Text("Checking ingredients...")
+                                    .font(YuckTypography.proseSmall)
+                                    .foregroundStyle(theme.subtleInk)
+                            }
+                            .padding(.horizontal, 16)
+                            .padding(.vertical, 12)
+                            .background(theme.card)
+                            .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+                            .overlay {
+                                RoundedRectangle(cornerRadius: 18, style: .continuous)
+                                    .stroke(theme.hairline, lineWidth: 1)
                             }
                         }
                     }
+                    .padding(.horizontal, 20)
+                    .padding(.vertical, 10)
                 }
                 .onChange(of: messages.count) { _, _ in
                     if let last = messages.last {
-                        withAnimation { proxy.scrollTo(last.id, anchor: .bottom) }
+                        withAnimation(YuckMotion.snappy) { proxy.scrollTo(last.id, anchor: .bottom) }
                     }
                 }
             }
 
             if let addedSwapBanner {
                 Text(addedSwapBanner)
-                    .font(YuckTypography.proseSmall)
-                    .foregroundStyle(EmeraldPalette.vibrant)
+                    .font(YuckTypography.caption)
+                    .foregroundStyle(EmeraldPalette.deepForest)
+                    .padding(.horizontal, 14)
                     .padding(.vertical, 6)
+                    .background(EmeraldPalette.mintWhisper.opacity(0.45))
+                    .clipShape(Capsule())
+                    .padding(.bottom, 4)
             }
 
-            HairlineRule()
-            HStack(spacing: 12) {
-                TextField("Ask your AI Dietitian or Cosmetic Chemist...", text: $draftMessage)
+            // Floating Capsule Input Composer
+            HStack(spacing: 10) {
+                TextField("Ask about a food or skincare label...", text: $draftMessage)
                     .font(YuckTypography.prose)
-                    .padding(.vertical, 12)
+                    .foregroundStyle(theme.ink)
                     .submitLabel(.send)
                     .onSubmit {
                         let q = draftMessage.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -122,70 +149,83 @@ struct DietitianChatView: View {
                     let q = draftMessage.trimmingCharacters(in: .whitespacesAndNewlines)
                     if !q.isEmpty { sendPrompt(q) }
                 } label: {
-                    YuckIconView(icon: .arrowRight, size: 18, color: .white)
-                        .frame(width: 40, height: 40)
+                    YuckIconView(icon: .arrowRight, size: 17, color: .white)
+                        .frame(width: 38, height: 38)
                         .background(EmeraldPalette.deepForest)
                         .clipShape(Circle())
                 }
+                .buttonStyle(TactilePressStyle())
                 .disabled(isThinking || draftMessage.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
             }
-            .padding(.horizontal, 18)
+            .padding(.leading, 16)
+            .padding(.trailing, 8)
+            .frame(height: 50)
+            .background(theme.card)
+            .clipShape(Capsule())
+            .overlay {
+                Capsule().stroke(theme.hairline, lineWidth: 1)
+            }
+            .shadow(color: theme.cardShadow, radius: 10, y: 4)
+            .padding(.horizontal, 20)
             .padding(.vertical, 8)
-            .background(theme.canvas)
         }
         .background(theme.canvas)
     }
 
-    private func dialogueBand(_ msg: ChatMessageRecord) -> some View {
+    private func chatBubble(_ msg: ChatMessageRecord) -> some View {
         let isAssistant = msg.role == "assistant"
-        return EditorialBand(background: isAssistant ? theme.softBand : theme.canvas, verticalPadding: 16) {
-            HStack(alignment: .top, spacing: 12) {
-                Rectangle()
-                    .fill(isAssistant ? EmeraldPalette.vibrant : theme.hairline)
-                    .frame(width: 3)
+        return HStack {
+            if !isAssistant { Spacer(minLength: 42) }
 
-                VStack(alignment: .leading, spacing: 6) {
-                    Text(isAssistant ? "YUCK DIETITIAN" : "YOU")
-                        .editorialEyebrow(isAssistant ? EmeraldPalette.vibrant : theme.subtleInk)
+            VStack(alignment: .leading, spacing: 8) {
+                Text(msg.content)
+                    .font(YuckTypography.prose)
+                    .foregroundStyle(isAssistant ? theme.ink : .white)
 
-                    Text(msg.content)
-                        .font(YuckTypography.prose)
-                        .foregroundStyle(theme.ink)
-
-                    if isAssistant, let swapName = msg.suggestedSwapName, !swapName.isEmpty {
-                        Button {
-                            let upg = UpgradeChecklistItem(
-                                poorScanId: scans.first?.id ?? UUID(),
-                                poorProductName: scans.first?.productName ?? "Pantry Item",
-                                poorBrand: scans.first?.brand ?? "",
-                                poorScore: min(45, scans.first?.score ?? 40),
-                                cleanSwapName: swapName,
-                                cleanSwapBrand: msg.suggestedSwapBrand ?? "",
-                                cleanSwapScore: msg.suggestedSwapScore ?? 90,
-                                swapReason: "Recommended by Yuck AI Dietitian",
-                                categoryBucket: "Pantry"
-                            )
-                            modelContext.insert(upg)
-                            try? modelContext.save()
-                            addedSwapBanner = "Added \(swapName) to Better-Scans Checklist ✓"
-                        } label: {
-                            HStack(spacing: 6) {
-                                YuckIconView(icon: .checklistSprout, size: 14, color: .white)
-                                Text("Add \"\(swapName)\" (\(msg.suggestedSwapScore ?? 90)) to Checklist")
-                                    .font(YuckTypography.nunito(13, weight: .bold))
-                            }
-                            .foregroundStyle(.white)
-                            .padding(.horizontal, 14)
-                            .padding(.vertical, 8)
-                            .background(EmeraldPalette.deepForest)
-                            .clipShape(Capsule())
+                if isAssistant, let swapName = msg.suggestedSwapName, !swapName.isEmpty {
+                    Button {
+                        let upg = UpgradeChecklistItem(
+                            poorScanId: scans.first?.id ?? UUID(),
+                            poorProductName: scans.first?.productName ?? "Pantry Item",
+                            poorBrand: scans.first?.brand ?? "",
+                            poorScore: min(45, scans.first?.score ?? 40),
+                            cleanSwapName: swapName,
+                            cleanSwapBrand: msg.suggestedSwapBrand ?? "",
+                            cleanSwapScore: msg.suggestedSwapScore ?? 90,
+                            swapReason: "Recommended by Yuck AI",
+                            categoryBucket: "Pantry"
+                        )
+                        modelContext.insert(upg)
+                        try? modelContext.save()
+                        addedSwapBanner = "Saved \(swapName) to Clean Swaps ✓"
+                    } label: {
+                        HStack(spacing: 6) {
+                            YuckIconView(icon: .checklistSprout, size: 13, color: .white)
+                            Text("Save swap: \(swapName) (\(msg.suggestedSwapScore ?? 90))")
+                                .font(YuckTypography.caption)
                         }
-                        .padding(.top, 6)
+                        .foregroundStyle(.white)
+                        .padding(.horizontal, 12)
+                        .padding(.vertical, 7)
+                        .background(EmeraldPalette.deepForest)
+                        .clipShape(Capsule())
                     }
+                    .buttonStyle(TactilePressStyle())
                 }
             }
-            HairlineRule()
-                .padding(.top, 12)
+            .padding(.horizontal, 16)
+            .padding(.vertical, 12)
+            .background(isAssistant ? theme.card : EmeraldPalette.deepForest)
+            .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+            .overlay {
+                if isAssistant {
+                    RoundedRectangle(cornerRadius: 20, style: .continuous)
+                        .stroke(theme.hairline, lineWidth: 1)
+                }
+            }
+            .shadow(color: theme.cardShadow, radius: 6, y: 2)
+
+            if isAssistant { Spacer(minLength: 32) }
         }
     }
 

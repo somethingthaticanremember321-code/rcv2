@@ -13,74 +13,85 @@ struct ShelfCompareView: View {
     @State private var savedBanner: Bool = false
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 20) {
-                EditorialBand(background: theme.softBand) {
-                    HStack {
+        ScrollView(showsIndicators: false) {
+            VStack(alignment: .leading, spacing: 16) {
+                YuckCard(padding: 18) {
+                    HStack(spacing: 14) {
                         VStack(alignment: .leading, spacing: 4) {
-                            Text("SIDE-BY-SIDE SHELF COMPARE")
-                                .editorialEyebrow(EmeraldPalette.vibrant)
-                            Text("Which product is cleaner?")
+                            Text("Compare two products")
                                 .font(YuckTypography.sectionHeadline)
                                 .foregroundStyle(theme.ink)
+                            Text("Pick any two scanned items to see which one is cleaner.")
+                                .font(YuckTypography.proseSmall)
+                                .foregroundStyle(theme.subtleInk)
                         }
                         Spacer()
-                        EditorialSpotArt(name: "art_scan_compare_scale", size: 70)
+                        FloatingSpotArt(name: "art_scan_compare_scale", size: 68)
                     }
                 }
 
-                // Pickers
-                HStack(alignment: .top, spacing: 14) {
-                    slotSelector(title: "PRODUCT A", selected: $leftRecord)
-                    slotSelector(title: "PRODUCT B", selected: $rightRecord)
+                HStack(alignment: .top, spacing: 12) {
+                    slotSelector(title: "Option A", selected: $leftRecord)
+                    slotSelector(title: "Option B", selected: $rightRecord)
                 }
-                .padding(.horizontal, 22)
 
                 if let left = leftRecord, let right = rightRecord {
                     let winner = left.score >= right.score ? left : right
                     let loser = left.score >= right.score ? right : left
                     let delta = abs(left.score - right.score)
 
-                    EditorialBand(background: EmeraldPalette.deepForest) {
-                        HStack {
-                            VStack(alignment: .leading, spacing: 4) {
-                                Text("BETTER SCAN WINNER · +\(delta) PTS")
-                                    .editorialEyebrow(EmeraldPalette.mintWhisper)
-                                Text(winner.productName)
-                                    .font(YuckTypography.sectionHeadline)
-                                    .foregroundStyle(.white)
-                                Text("\(winner.score)/100 beats \(loser.productName) (\(loser.score)/100)")
-                                    .font(YuckTypography.proseSmall)
-                                    .foregroundStyle(EmeraldPalette.mintWhisper)
-                            }
-                            Spacer()
-                            YuckIconView(icon: .crownWinner, size: 28, color: EmeraldPalette.mintWhisper)
+                    HStack(spacing: 14) {
+                        AnimatedScoreRing(
+                            score: winner.score,
+                            size: 68,
+                            lineWidth: 7,
+                            trackColor: .white.opacity(0.2),
+                            textColor: .white,
+                            ringColorOverride: EmeraldPalette.mintWhisper
+                        )
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text("Cleaner choice · +\(delta) pts")
+                                .font(YuckTypography.caption)
+                                .foregroundStyle(EmeraldPalette.mintWhisper)
+                            Text(winner.productName)
+                                .font(YuckTypography.sectionHeadline)
+                                .foregroundStyle(.white)
+                                .lineLimit(2)
+                            Text("\(winner.score)/100 vs \(loser.productName) (\(loser.score)/100)")
+                                .font(YuckTypography.proseSmall)
+                                .foregroundStyle(.white.opacity(0.84))
+                        }
+                        Spacer()
+                    }
+                    .padding(18)
+                    .background(EmeraldPalette.deepForest)
+                    .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+
+                    YuckCard(padding: 16) {
+                        VStack(spacing: 0) {
+                            compareRow("Score", left: "\(left.score)/100", right: "\(right.score)/100")
+                            compareRow("Category", left: left.categoryBucket, right: right.categoryBucket)
+                            compareRow("Additives", left: "\(left.decodedFacts?.additives.count ?? 0)", right: "\(right.decodedFacts?.additives.count ?? 0)")
+                            compareRow("Sugar / 100g", left: fmtSugar(left), right: fmtSugar(right), showDivider: false)
                         }
                     }
 
-                    VStack(spacing: 0) {
-                        compareRow("Score", left: "\(left.score)/100", right: "\(right.score)/100")
-                        compareRow("Category", left: left.categoryBucket, right: right.categoryBucket)
-                        compareRow("Additives", left: "\(left.decodedFacts?.additives.count ?? 0)", right: "\(right.decodedFacts?.additives.count ?? 0)")
-                        compareRow("Sugar / 100g", left: fmtSugar(left), right: fmtSugar(right), showHairline: false)
-                    }
-                    .padding(.horizontal, 22)
-
-                    EditorialPrimaryButton(
-                        title: savedBanner ? "Saved Upgrade to Better-Scans ✓" : "Save Swap: Upgrade \(loser.productName) → \(winner.productName)",
+                    YuckPrimaryButton(
+                        title: savedBanner ? "Saved to Your Swaps ✓" : "Save \(winner.productName) as Clean Swap",
                         icon: .checklistSprout
                     ) {
                         saveComparisonSwap(winner: winner, loser: loser)
                     }
-                    .padding(.horizontal, 22)
                 } else if scans.count < 2 {
-                    Text("Scan or load at least 2 products first to compare them side by side.")
-                        .font(YuckTypography.prose)
-                        .foregroundStyle(theme.subtleInk)
-                        .padding(.horizontal, 22)
+                    YuckCard(padding: 18) {
+                        Text("Scan at least 2 products first to compare them side by side.")
+                            .font(YuckTypography.prose)
+                            .foregroundStyle(theme.subtleInk)
+                    }
                 }
             }
-            .padding(.bottom, 30)
+            .padding(20)
+            .padding(.bottom, 24)
         }
         .onAppear {
             if leftRecord == nil {
@@ -93,40 +104,38 @@ struct ShelfCompareView: View {
     }
 
     private func slotSelector(title: String, selected: Binding<ScanRecord?>) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Text(title)
-                .editorialEyebrow(theme.subtleInk)
-            Menu {
-                ForEach(scans) { rec in
-                    Button("\(rec.productName) (\(rec.score))") {
-                        selected.wrappedValue = rec
-                    }
+        Menu {
+            ForEach(scans) { rec in
+                Button("\(rec.productName) (\(rec.score))") {
+                    selected.wrappedValue = rec
                 }
-            } label: {
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(selected.wrappedValue?.productName ?? "Select Product")
+            }
+        } label: {
+            YuckCard(padding: 14) {
+                VStack(alignment: .leading, spacing: 6) {
+                    Text(title)
+                        .font(YuckTypography.caption)
+                        .foregroundStyle(theme.subtleInk)
+                    Text(selected.wrappedValue?.productName ?? "Choose item")
                         .font(YuckTypography.listTitle)
                         .foregroundStyle(theme.ink)
                         .lineLimit(2)
+                        .multilineTextAlignment(.leading)
                     if let s = selected.wrappedValue {
-                        Text("\(s.score)/100")
-                            .font(YuckTypography.tabularNumber)
-                            .foregroundStyle(theme.verdictColor(for: s.score))
+                        YuckScoreBadge(score: s.score)
                     }
-                    HairlineRule()
                 }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.vertical, 8)
             }
         }
         .frame(maxWidth: .infinity)
     }
 
-    private func compareRow(_ label: String, left: String, right: String, showHairline: Bool = true) -> some View {
+    private func compareRow(_ label: String, left: String, right: String, showDivider: Bool = true) -> some View {
         VStack(spacing: 0) {
             HStack {
                 Text(label)
-                    .editorialEyebrow(theme.subtleInk)
+                    .font(YuckTypography.proseSmall)
+                    .foregroundStyle(theme.subtleInk)
                     .frame(width: 96, alignment: .leading)
                 Text(left)
                     .font(YuckTypography.proseStrong)
@@ -137,8 +146,8 @@ struct ShelfCompareView: View {
                     .foregroundStyle(theme.ink)
                     .frame(maxWidth: .infinity, alignment: .center)
             }
-            .padding(.vertical, 14)
-            if showHairline { HairlineRule() }
+            .padding(.vertical, 12)
+            if showDivider { YuckDivider() }
         }
     }
 

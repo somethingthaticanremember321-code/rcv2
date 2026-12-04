@@ -6,59 +6,90 @@ struct OnboardingStep1Welcome: View {
     let onContinue: () -> Void
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 26) {
-                HStack(spacing: 12) {
+        ScrollView(showsIndicators: false) {
+            VStack(spacing: 22) {
+                // Compact top row: language selector + independent pill
+                HStack(spacing: 6) {
                     ForEach(AppLanguage.allCases) { lang in
                         let selected = appState.profile.languageCode == lang.rawValue
                         Button {
-                            appState.profile.languageCode = lang.rawValue
-                        } label: {
-                            VStack(spacing: 4) {
-                                Text(lang.shortLabel)
-                                    .font(YuckTypography.actor(12))
-                                    .foregroundStyle(selected ? theme.ink : theme.subtleInk)
-                                Rectangle()
-                                    .fill(selected ? EmeraldPalette.vibrant : .clear)
-                                    .frame(height: 2)
+                            withAnimation(YuckMotion.snappy) {
+                                appState.profile.languageCode = lang.rawValue
                             }
-                            .frame(minWidth: 34, minHeight: 34)
+                        } label: {
+                            Text(lang.shortLabel)
+                                .font(YuckTypography.caption)
+                                .foregroundStyle(selected ? .white : theme.subtleInk)
+                                .padding(.horizontal, 10)
+                                .padding(.vertical, 6)
+                                .background(selected ? EmeraldPalette.deepForest : theme.card)
+                                .clipShape(Capsule())
+                                .overlay {
+                                    Capsule().stroke(selected ? EmeraldPalette.deepForest : theme.hairline, lineWidth: 1)
+                                }
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(TactilePressStyle())
                     }
                     Spacer()
-                    Text("100% AD-FREE")
-                        .editorialEyebrow(EmeraldPalette.vibrant)
+                    Text("100% Ad-Free")
+                        .font(YuckTypography.caption)
+                        .foregroundStyle(EmeraldPalette.deepForest)
+                        .padding(.horizontal, 10)
+                        .padding(.vertical, 6)
+                        .background(EmeraldPalette.mintWhisper.opacity(0.45))
+                        .clipShape(Capsule())
                 }
-                .padding(.horizontal, 22)
 
-                HStack {
-                    Spacer()
-                    EditorialSpotArt(name: "art_ob_welcome_botanical", size: 196)
-                    Spacer()
+                // Floating Botanical Illustration with gentle aura
+                ZStack {
+                    Circle()
+                        .fill(
+                            RadialGradient(
+                                colors: [EmeraldPalette.mintWhisper.opacity(0.42), .clear],
+                                center: .center,
+                                startRadius: 12,
+                                endRadius: 105
+                            )
+                        )
+                        .frame(width: 210, height: 210)
+
+                    FloatingSpotArt(name: "art_ob_welcome_botanical", size: 172, breathing: true)
                 }
-                .padding(.vertical, 4)
 
-                EditorialBand(background: theme.softBand) {
-                    Text(appState.t("ob_welcome_eyebrow"))
-                        .editorialEyebrow(EmeraldPalette.vibrant)
-                    Spacer().frame(height: 10)
+                VStack(spacing: 10) {
                     Text(appState.t("ob_welcome_title"))
-                        .font(YuckTypography.editorialDisplay)
+                        .font(YuckTypography.screenTitle)
+                        .multilineTextAlignment(.center)
                         .foregroundStyle(theme.ink)
-                    Spacer().frame(height: 12)
-                    Text("Instant barcode & back-label decoding for food, seed oils, food dyes, and skincare INCI — paired with a personal Better-Scans Upgrade Checklist.")
+
+                    Text("Scan any barcode or ingredient list to get a simple 0–100 score and cleaner alternatives in seconds.")
                         .font(YuckTypography.prose)
+                        .multilineTextAlignment(.center)
                         .foregroundStyle(theme.subtleInk)
                 }
 
-                VStack(alignment: .leading, spacing: 14) {
-                    AccentRailRow(railColor: EmeraldPalette.vibrant, eyebrow: "ZERO BIAS", title: "Independent Score (0–100)", subtitle: "Nutri-Score, NOVA processing, and endocrine toxin filters.", icon: .shieldCheck) { EmptyView() }
-                    AccentRailRow(railColor: theme.deep, eyebrow: "UPGRADE PATH", title: "Better-Scans Checklist", subtitle: "Every poor scan automatically pairs with an 80+ clean replacement.", icon: .checklistSprout, showHairline: false) { EmptyView() }
+                YuckCard(padding: 16) {
+                    VStack(spacing: 0) {
+                        YuckListRow(
+                            icon: .shieldCheck,
+                            iconTint: EmeraldPalette.vibrant,
+                            title: "Plain-English ingredient checks",
+                            subtitle: "Spots sneaky sugars, seed oils, dyes & harsh skin irritants"
+                        ) { EmptyView() }
+
+                        YuckListRow(
+                            icon: .checklistSprout,
+                            iconTint: EmeraldPalette.deepForest,
+                            title: "Better swaps you'll actually buy",
+                            subtitle: "No guilt — every low score pairs with cleaner choices",
+                            showDivider: false
+                        ) { EmptyView() }
+                    }
                 }
-                .padding(.horizontal, 22)
             }
-            .padding(.bottom, 100)
+            .padding(.horizontal, 20)
+            .padding(.top, 6)
+            .padding(.bottom, 104)
         }
         .safeAreaInset(edge: .bottom) {
             OnboardingStickyCTA(title: appState.t("ob_welcome_cta"), action: onContinue)
@@ -66,64 +97,143 @@ struct OnboardingStep1Welcome: View {
     }
 }
 
-struct OnboardingStep2Goals: View {
+struct OnboardingStep2Validation: View {
+    @Environment(\.emeraldTheme) private var theme
+    let onContinue: () -> Void
+    @State private var showTruthSide: Bool = true
+
+    var body: some View {
+        ScrollView(showsIndicators: false) {
+            VStack(alignment: .leading, spacing: 20) {
+                VStack(alignment: .leading, spacing: 10) {
+                    Text("You're not imagining it")
+                        .font(YuckTypography.caption)
+                        .foregroundStyle(EmeraldPalette.deepForest)
+                        .padding(.horizontal, 12)
+                        .padding(.vertical, 6)
+                        .background(EmeraldPalette.mintWhisper.opacity(0.45))
+                        .clipShape(Capsule())
+
+                    Text("Labels are made to confuse you.")
+                        .font(YuckTypography.screenTitle)
+                        .foregroundStyle(theme.ink)
+
+                    Text("Brands put 'natural', 'made with real fruit', and 'clean' on the front — while hiding cheap oils, food dyes, and artificial thickeners on the back.")
+                        .font(YuckTypography.prose)
+                        .foregroundStyle(theme.subtleInk)
+                }
+
+                // Visual Before / After Validation Card
+                YuckCard(padding: 18) {
+                    VStack(alignment: .leading, spacing: 14) {
+                        SlidingSegmentControl(
+                            options: [(false, "What the front claims"), (true, "What's on the back")],
+                            selection: $showTruthSide
+                        )
+
+                        if !showTruthSide {
+                            HStack(spacing: 14) {
+                                FloatingSpotArt(name: "art_cat_snacks", size: 70)
+                                VStack(alignment: .leading, spacing: 4) {
+                                    Text("\"Baked Natural Crunch\"")
+                                        .font(YuckTypography.sectionHeadline)
+                                        .foregroundStyle(theme.ink)
+                                    Text("Looks harmless on the shelf. Big green leaf on the bag.")
+                                        .font(YuckTypography.proseSmall)
+                                        .foregroundStyle(theme.subtleInk)
+                                }
+                            }
+                            .padding(.vertical, 4)
+                            .transition(.opacity.combined(with: .move(edge: .leading)))
+                        } else {
+                            VStack(spacing: 0) {
+                                YuckListRow(
+                                    leadingDotColor: EmeraldPalette.scoreBad,
+                                    title: "Artificial dyes (Red 40, Yellow 5)",
+                                    subtitle: "Synthetic petroleum-based food coloring"
+                                ) { EmptyView() }
+                                YuckListRow(
+                                    leadingDotColor: EmeraldPalette.scoreBad,
+                                    title: "Canola & corn oil",
+                                    subtitle: "Refined industrial seed oils"
+                                ) { EmptyView() }
+                                YuckListRow(
+                                    leadingDotColor: EmeraldPalette.scorePoor,
+                                    title: "Maltodextrin & MSG",
+                                    subtitle: "Ultra-processed flavor enhancers",
+                                    showDivider: false
+                                ) { EmptyView() }
+                            }
+                            .transition(.opacity.combined(with: .move(edge: .trailing)))
+                        }
+                    }
+                }
+
+                Text("In 4 quick questions, Yuck! learns what *you* want to avoid so you never have to squint at fine print again.")
+                    .font(YuckTypography.proseSmall)
+                    .foregroundStyle(theme.subtleInk)
+                    .padding(.horizontal, 4)
+            }
+            .padding(.horizontal, 20)
+            .padding(.top, 12)
+            .padding(.bottom, 104)
+        }
+        .safeAreaInset(edge: .bottom) {
+            OnboardingStickyCTA(title: "Let's Set Up Your Guide", action: onContinue)
+        }
+    }
+}
+
+struct OnboardingStep3Goals: View {
     @Environment(AppState.self) private var appState
     @Environment(\.emeraldTheme) private var theme
     @Binding var hapticTrigger: Int
     let onContinue: () -> Void
 
+    private let primaryGoals: [HealthGoal] = [.cleanEating, .radiantSkin, .familySafety, .gutBalance]
+
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 20) {
+        ScrollView(showsIndicators: false) {
+            VStack(alignment: .leading, spacing: 18) {
                 VStack(alignment: .leading, spacing: 8) {
-                    Text("PERSONALIZATION · 01")
-                        .editorialEyebrow(EmeraldPalette.vibrant)
-                    Text("What matters most in your basket?")
-                        .font(YuckTypography.editorialDisplay)
+                    Text("What matters most to you?")
+                        .font(YuckTypography.screenTitle)
                         .foregroundStyle(theme.ink)
-                    Text("Select one or more priorities to calibrate ingredient weighting.")
+                    Text("Pick one or more — this tells our AI what to check first.")
                         .font(YuckTypography.prose)
                         .foregroundStyle(theme.subtleInk)
                 }
-                .padding(.horizontal, 22)
 
-                VStack(spacing: 0) {
-                    ForEach(HealthGoal.allCases) { goal in
-                        let isSelected = appState.profile.goals.contains(goal)
-                        Button {
+                VStack(spacing: 12) {
+                    ForEach(primaryGoals) { goal in
+                        let selected = appState.profile.goals.contains(goal)
+                        YuckChoiceCard(
+                            title: goal.plainTitle,
+                            subtitle: goal.plainSubtitle,
+                            artwork: goal.artwork,
+                            isSelected: selected
+                        ) {
                             hapticTrigger += 1
-                            if isSelected {
-                                if appState.profile.goals.count > 1 {
-                                    appState.profile.goals.removeAll { $0 == goal }
-                                }
-                            } else {
-                                appState.profile.goals.append(goal)
-                            }
-                        } label: {
-                            AccentRailRow(
-                                railColor: isSelected ? EmeraldPalette.vibrant : theme.hairline,
-                                eyebrow: nil,
-                                title: goal.rawValue,
-                                subtitle: nil
-                            ) {
-                                HStack(spacing: 12) {
-                                    EditorialSpotArt(name: goal.artwork, size: 42)
-                                    BotanicalCheckCircle(checked: isSelected)
+                            withAnimation(YuckMotion.snappy) {
+                                if selected {
+                                    if appState.profile.goals.count > 1 {
+                                        appState.profile.goals.removeAll { $0 == goal }
+                                    }
+                                } else {
+                                    appState.profile.goals.append(goal)
                                 }
                             }
                         }
-                        .buttonStyle(.plain)
-                        .padding(.horizontal, 22)
-                        .background(isSelected ? theme.softBand : Color.clear)
                     }
                 }
             }
-            .padding(.top, 14)
-            .padding(.bottom, 100)
+            .padding(.horizontal, 20)
+            .padding(.top, 12)
+            .padding(.bottom, 104)
         }
         .safeAreaInset(edge: .bottom) {
             OnboardingStickyCTA(
-                title: "Continue (\(appState.profile.goals.count) selected)",
+                title: "Continue",
                 isDisabled: appState.profile.goals.isEmpty,
                 action: onContinue
             )
@@ -131,327 +241,123 @@ struct OnboardingStep2Goals: View {
     }
 }
 
-struct OnboardingStep3Diet: View {
-    @Environment(AppState.self) private var appState
-    @Environment(\.emeraldTheme) private var theme
-    @Binding var hapticTrigger: Int
-    let onContinue: () -> Void
-    @State private var didAdvance: Bool = false
-
-    var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 20) {
-                VStack(alignment: .leading, spacing: 8) {
-                    Text("DIETARY LENS · 02")
-                        .editorialEyebrow(EmeraldPalette.vibrant)
-                    Text("How do you prefer to eat?")
-                        .font(YuckTypography.editorialDisplay)
-                        .foregroundStyle(theme.ink)
-                    Text("Tap a framework — Yuck will flag hidden conflicts automatically.")
-                        .font(YuckTypography.prose)
-                        .foregroundStyle(theme.subtleInk)
-                }
-                .padding(.horizontal, 22)
-
-                VStack(spacing: 0) {
-                    ForEach(DietFramework.allCases) { diet in
-                        let selected = appState.profile.diet == diet
-                        Button {
-                            guard !didAdvance else { return }
-                            didAdvance = true
-                            appState.profile.diet = diet
-                            hapticTrigger += 1
-                            DispatchQueue.main.asyncAfter(deadline: .now() + 0.14) {
-                                onContinue()
-                                didAdvance = false
-                            }
-                        } label: {
-                            AccentRailRow(
-                                railColor: selected ? EmeraldPalette.vibrant : theme.hairline,
-                                eyebrow: nil,
-                                title: diet.rawValue,
-                                subtitle: nil
-                            ) {
-                                HStack(spacing: 12) {
-                                    EditorialSpotArt(name: diet.artwork, size: 44)
-                                    YuckIconView(icon: .arrowRight, size: 16, color: selected ? EmeraldPalette.vibrant : theme.subtleInk)
-                                }
-                            }
-                        }
-                        .buttonStyle(.plain)
-                        .padding(.horizontal, 22)
-                        .background(selected ? theme.softBand : Color.clear)
-                    }
-                }
-            }
-            .padding(.top, 14)
-            .padding(.bottom, 40)
-        }
-    }
-}
-
-struct OnboardingStep4Skin: View {
-    @Environment(AppState.self) private var appState
-    @Environment(\.emeraldTheme) private var theme
-    @Binding var hapticTrigger: Int
-    let onContinue: () -> Void
-    @State private var didAdvance: Bool = false
-
-    var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 20) {
-                VStack(alignment: .leading, spacing: 8) {
-                    Text("SKINCARE LENS · 03")
-                        .editorialEyebrow(EmeraldPalette.vibrant)
-                    Text("What is your skin profile?")
-                        .font(YuckTypography.editorialDisplay)
-                        .foregroundStyle(theme.ink)
-                    Text("We adapt pore-clogging, fragrance, and barrier ratings when you scan skincare.")
-                        .font(YuckTypography.prose)
-                        .foregroundStyle(theme.subtleInk)
-                }
-                .padding(.horizontal, 22)
-
-                VStack(spacing: 0) {
-                    ForEach(SkinProfile.allCases) { skin in
-                        let selected = appState.profile.skinProfile == skin
-                        Button {
-                            guard !didAdvance else { return }
-                            didAdvance = true
-                            appState.profile.skinProfile = skin
-                            hapticTrigger += 1
-                            DispatchQueue.main.asyncAfter(deadline: .now() + 0.14) {
-                                onContinue()
-                                didAdvance = false
-                            }
-                        } label: {
-                            AccentRailRow(
-                                railColor: selected ? EmeraldPalette.vibrant : theme.hairline,
-                                eyebrow: nil,
-                                title: skin.rawValue,
-                                subtitle: nil
-                            ) {
-                                HStack(spacing: 12) {
-                                    EditorialSpotArt(name: skin.artwork, size: 44)
-                                    YuckIconView(icon: .arrowRight, size: 16, color: selected ? EmeraldPalette.vibrant : theme.subtleInk)
-                                }
-                            }
-                        }
-                        .buttonStyle(.plain)
-                        .padding(.horizontal, 22)
-                        .background(selected ? theme.softBand : Color.clear)
-                    }
-                }
-            }
-            .padding(.top, 14)
-            .padding(.bottom, 40)
-        }
-    }
-}
-
-struct OnboardingStep5Shields: View {
+struct OnboardingStep4Avoid: View {
     @Environment(AppState.self) private var appState
     @Environment(\.emeraldTheme) private var theme
     @Binding var hapticTrigger: Int
     let onContinue: () -> Void
 
+    @State private var customToken: String = ""
+    private let quickAllergens = ["Peanuts", "Milk", "Soy", "Wheat", "Palm Oil"]
+
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 20) {
+        ScrollView(showsIndicators: false) {
+            VStack(alignment: .leading, spacing: 18) {
                 VStack(alignment: .leading, spacing: 8) {
-                    Text("TOXIN SHIELD · 04")
-                        .editorialEyebrow(EmeraldPalette.vibrant)
-                    Text("Which ingredients do you avoid?")
-                        .font(YuckTypography.editorialDisplay)
+                    Text("Anything you always avoid?")
+                        .font(YuckTypography.screenTitle)
                         .foregroundStyle(theme.ink)
-                    Text("Active shields tighten score caps and spotlight hidden offenders.")
+                    Text("We'll spotlight these right at the top whenever you scan.")
                         .font(YuckTypography.prose)
                         .foregroundStyle(theme.subtleInk)
                 }
-                .padding(.horizontal, 22)
 
-                VStack(spacing: 0) {
+                VStack(spacing: 10) {
                     ForEach(ToxinShield.allCases) { shield in
                         let active = appState.profile.activeShields.contains(shield)
-                        Button {
+                        YuckChoiceCard(
+                            title: shield.plainTitle,
+                            subtitle: shield.plainSubtitle,
+                            artwork: shield.artwork,
+                            isSelected: active
+                        ) {
                             hapticTrigger += 1
-                            if active {
-                                appState.profile.activeShields.removeAll { $0 == shield }
-                            } else {
-                                appState.profile.activeShields.append(shield)
-                            }
-                        } label: {
-                            AccentRailRow(
-                                railColor: active ? EmeraldPalette.vibrant : theme.hairline,
-                                eyebrow: active ? "SHIELD ACTIVE" : "OPTIONAL",
-                                title: shield.rawValue,
-                                subtitle: nil
-                            ) {
-                                HStack(spacing: 12) {
-                                    EditorialSpotArt(name: shield.artwork, size: 44)
-                                    BotanicalCheckCircle(checked: active)
+                            withAnimation(YuckMotion.snappy) {
+                                if active {
+                                    appState.profile.activeShields.removeAll { $0 == shield }
+                                } else {
+                                    appState.profile.activeShields.append(shield)
                                 }
                             }
                         }
-                        .buttonStyle(.plain)
-                        .padding(.horizontal, 22)
-                        .background(active ? theme.softBand : Color.clear)
+                    }
+                }
+
+                // Simple Optional Allergies & Custom Ingredients Card
+                YuckCard(padding: 16) {
+                    VStack(alignment: .leading, spacing: 12) {
+                        Text("Allergies or personal avoid list (optional)")
+                            .font(YuckTypography.subheadline)
+                            .foregroundStyle(theme.ink)
+
+                        FlowChipWrap(items: quickAllergens, selected: appState.profile.personalBlacklist) { token in
+                            hapticTrigger += 1
+                            withAnimation(YuckMotion.snappy) {
+                                appState.toggleBlacklistToken(token)
+                            }
+                        }
+
+                        HStack(spacing: 10) {
+                            TextField("Type an ingredient (e.g. Gelatin)...", text: $customToken)
+                                .font(YuckTypography.proseSmall)
+                                .padding(.horizontal, 12)
+                                .frame(height: 40)
+                                .background(theme.softBand)
+                                .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+
+                            Button("Add") {
+                                let clean = customToken.trimmingCharacters(in: .whitespacesAndNewlines)
+                                if !clean.isEmpty {
+                                    appState.toggleBlacklistToken(clean)
+                                    customToken = ""
+                                    hapticTrigger += 1
+                                }
+                            }
+                            .font(YuckTypography.proseSmall)
+                            .foregroundStyle(.white)
+                            .padding(.horizontal, 14)
+                            .frame(height: 40)
+                            .background(EmeraldPalette.deepForest)
+                            .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                        }
                     }
                 }
             }
-            .padding(.top, 14)
-            .padding(.bottom, 100)
+            .padding(.horizontal, 20)
+            .padding(.top, 12)
+            .padding(.bottom, 104)
         }
         .safeAreaInset(edge: .bottom) {
-            OnboardingStickyCTA(title: "Lock Toxin Shields", action: onContinue)
+            OnboardingStickyCTA(title: "Looks Good — Next", action: onContinue)
         }
     }
 }
 
-struct OnboardingStep6Blacklist: View {
-    @Environment(AppState.self) private var appState
+private struct FlowChipWrap: View {
     @Environment(\.emeraldTheme) private var theme
-    @Binding var hapticTrigger: Int
-    @State private var customText: String = ""
-    let onContinue: () -> Void
+    let items: [String]
+    let selected: [String]
+    let onTap: (String) -> Void
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 20) {
-                VStack(alignment: .leading, spacing: 8) {
-                    Text("ZERO TOLERANCE · 05")
-                        .editorialEyebrow(EmeraldPalette.vibrant)
-                    Text("Personal Blacklist")
-                        .font(YuckTypography.editorialDisplay)
-                        .foregroundStyle(theme.ink)
-                    Text("Any item containing a blacklisted ingredient triggers a high-priority top alert.")
-                        .font(YuckTypography.prose)
-                        .foregroundStyle(theme.subtleInk)
-                }
-                .padding(.horizontal, 22)
-
-                HStack(spacing: 12) {
-                    TextField("Add custom ingredient (e.g. Soy, BHT)...", text: $customText)
-                        .font(YuckTypography.prose)
-                        .padding(.vertical, 10)
-                        .overlay(alignment: .bottom) { HairlineRule() }
-                    Button("Add") {
-                        let clean = customText.trimmingCharacters(in: .whitespacesAndNewlines)
-                        if !clean.isEmpty {
-                            appState.toggleBlacklistToken(clean)
-                            customText = ""
-                            hapticTrigger += 1
-                        }
+        LazyVGrid(columns: [GridItem(.adaptive(minimum: 95), spacing: 8)], spacing: 8) {
+            ForEach(items, id: \.self) { token in
+                let isBanned = selected.contains { $0.caseInsensitiveCompare(token) == .orderedSame }
+                Button {
+                    onTap(token)
+                } label: {
+                    HStack(spacing: 5) {
+                        YuckIconView(icon: isBanned ? .checkMark : .plusAdd, size: 11, color: isBanned ? .white : theme.subtleInk)
+                        Text(token)
+                            .font(YuckTypography.caption)
+                            .lineLimit(1)
                     }
-                    .font(YuckTypography.proseStrong)
-                    .foregroundStyle(EmeraldPalette.vibrant)
+                    .foregroundStyle(isBanned ? .white : theme.ink)
+                    .frame(maxWidth: .infinity, minHeight: 34)
+                    .background(isBanned ? EmeraldPalette.deepForest : theme.softBand)
+                    .clipShape(Capsule())
                 }
-                .padding(.horizontal, 22)
-
-                LazyVGrid(columns: [GridItem(.adaptive(minimum: 125), spacing: 10)], spacing: 10) {
-                    ForEach(UserProfile.presetBlacklistTokens, id: \.self) { token in
-                        let banned = appState.profile.personalBlacklist.contains { $0.caseInsensitiveCompare(token) == .orderedSame }
-                        Button {
-                            appState.toggleBlacklistToken(token)
-                            hapticTrigger += 1
-                        } label: {
-                            HStack(spacing: 6) {
-                                YuckIconView(icon: banned ? .banBlacklist : .plusAdd, size: 13, color: banned ? .white : theme.subtleInk)
-                                Text(token)
-                                    .font(YuckTypography.nunito(13, weight: banned ? .bold : .semiBold))
-                                    .lineLimit(1)
-                            }
-                            .foregroundStyle(banned ? .white : theme.ink)
-                            .padding(.horizontal, 12)
-                            .frame(maxWidth: .infinity, minHeight: 38)
-                            .background(banned ? EmeraldPalette.deepForest : theme.softBand)
-                            .clipShape(Capsule())
-                        }
-                        .buttonStyle(.plain)
-                    }
-                }
-                .padding(.horizontal, 22)
-            }
-            .padding(.top, 14)
-            .padding(.bottom, 100)
-        }
-        .safeAreaInset(edge: .bottom) {
-            OnboardingStickyCTA(title: "Save Blacklist (\(appState.profile.personalBlacklist.count))", action: onContinue)
-        }
-    }
-}
-
-struct OnboardingStep7Cadence: View {
-    @Environment(AppState.self) private var appState
-    @Environment(\.emeraldTheme) private var theme
-    @Binding var hapticTrigger: Int
-    let onContinue: () -> Void
-    @State private var didAdvance: Bool = false
-
-    var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 20) {
-                HStack {
-                    Spacer()
-                    EditorialSpotArt(name: "art_swap_basket_clean", size: 132)
-                    Spacer()
-                }
-                VStack(alignment: .leading, spacing: 8) {
-                    Text("HABIT RHYTHM · 06")
-                        .editorialEyebrow(EmeraldPalette.vibrant)
-                    Text("When do you reach for Yuck most?")
-                        .font(YuckTypography.editorialDisplay)
-                        .foregroundStyle(theme.ink)
-                }
-                .padding(.horizontal, 22)
-
-                VStack(spacing: 0) {
-                    ForEach(ShoppingCadence.allCases) { cadence in
-                        let selected = appState.profile.shoppingCadence == cadence
-                        Button {
-                            guard !didAdvance else { return }
-                            didAdvance = true
-                            appState.profile.shoppingCadence = cadence
-                            hapticTrigger += 1
-                            DispatchQueue.main.asyncAfter(deadline: .now() + 0.14) {
-                                onContinue()
-                                didAdvance = false
-                            }
-                        } label: {
-                            AccentRailRow(
-                                railColor: selected ? EmeraldPalette.vibrant : theme.hairline,
-                                eyebrow: nil,
-                                title: cadence.rawValue,
-                                subtitle: nil
-                            ) {
-                                YuckIconView(icon: .arrowRight, size: 17, color: selected ? EmeraldPalette.vibrant : theme.subtleInk)
-                            }
-                        }
-                        .buttonStyle(.plain)
-                        .padding(.horizontal, 22)
-                        .background(selected ? theme.softBand : Color.clear)
-                    }
-                }
-            }
-            .padding(.top, 8)
-        }
-    }
-}
-
-struct BotanicalCheckCircle: View {
-    @Environment(\.emeraldTheme) private var theme
-    let checked: Bool
-
-    var body: some View {
-        ZStack {
-            Circle()
-                .fill(checked ? EmeraldPalette.vibrant : .clear)
-                .frame(width: 24, height: 24)
-            Circle()
-                .stroke(checked ? EmeraldPalette.vibrant : theme.hairline, lineWidth: 1.5)
-                .frame(width: 24, height: 24)
-            if checked {
-                YuckIconView(icon: .checkMark, size: 12, color: .white, lineWidth: 2.2)
+                .buttonStyle(TactilePressStyle())
             }
         }
     }
@@ -466,15 +372,15 @@ struct OnboardingStickyCTA: View {
     var body: some View {
         VStack(spacing: 0) {
             LinearGradient(
-                colors: [theme.canvas.opacity(0), theme.canvas.opacity(0.95), theme.canvas],
+                colors: [theme.canvas.opacity(0), theme.canvas.opacity(0.96), theme.canvas],
                 startPoint: .top,
                 endPoint: .bottom
             )
             .frame(height: 18)
 
-            EditorialPrimaryButton(title: title, isDisabled: isDisabled, action: action)
-                .padding(.horizontal, 22)
-                .padding(.bottom, 16)
+            YuckPrimaryButton(title: title, isDisabled: isDisabled, action: action)
+                .padding(.horizontal, 20)
+                .padding(.bottom, 14)
                 .background(theme.canvas)
         }
     }
