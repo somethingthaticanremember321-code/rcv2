@@ -242,6 +242,61 @@ struct YuckPrimaryButton: View {
     }
 }
 
+/// Visual product thumbnail showing real scanned package photo when available,
+/// falling back immediately to bespoke transparent category artwork (e.g. chips, drinks, skincare).
+struct ProductThumbView: View {
+    @Environment(\.emeraldTheme) private var theme
+
+    let productName: String
+    var categoryBucket: String = ""
+    var isCosmetic: Bool = false
+    var imageURL: String? = nil
+    var size: CGFloat = 50
+
+    private var fallbackAsset: String {
+        BetterScansEngine.productArtwork(
+            name: productName,
+            bucket: categoryBucket,
+            isCosmetic: isCosmetic
+        )
+    }
+
+    var body: some View {
+        let radius = size * 0.28
+        ZStack {
+            RoundedRectangle(cornerRadius: radius, style: .continuous)
+                .fill(theme.softBand)
+
+            if let imageURL, !imageURL.isEmpty, let url = URL(string: imageURL) {
+                AsyncImage(url: url) { phase in
+                    switch phase {
+                    case .success(let img):
+                        img
+                            .resizable()
+                            .scaledToFill()
+                    default:
+                        Image(fallbackAsset)
+                            .resizable()
+                            .scaledToFit()
+                            .padding(size * 0.08)
+                    }
+                }
+            } else {
+                Image(fallbackAsset)
+                    .resizable()
+                    .scaledToFit()
+                    .padding(size * 0.08)
+            }
+        }
+        .frame(width: size, height: size)
+        .clipShape(RoundedRectangle(cornerRadius: radius, style: .continuous))
+        .overlay {
+            RoundedRectangle(cornerRadius: radius, style: .continuous)
+                .stroke(theme.hairline.opacity(0.9), lineWidth: 1)
+        }
+    }
+}
+
 struct YuckSecondaryButton: View {
     @Environment(\.emeraldTheme) private var theme
     let title: String

@@ -139,45 +139,65 @@ struct BetterScansView: View {
     }
 
     private func upgradeRow(_ item: UpgradeChecklistItem, showDivider: Bool) -> some View {
-        YuckListRow(
-            leadingDotColor: theme.verdictColor(for: item.cleanSwapScore),
-            title: item.cleanSwapName,
-            subtitle: "Replaces \(item.poorProductName) · \(item.poorScore) → \(item.cleanSwapScore)",
-            showDivider: showDivider
-        ) {
-            HStack(spacing: 8) {
-                Button {
-                    let entry = ShoppingListItem(
-                        name: item.cleanSwapName,
-                        brand: item.cleanSwapBrand,
-                        expectedScore: item.cleanSwapScore,
-                        categoryBucket: item.categoryBucket
-                    )
-                    modelContext.insert(entry)
-                    try? modelContext.save()
-                    hapticCount += 1
-                } label: {
-                    Text("+ List")
-                        .font(YuckTypography.caption)
-                        .foregroundStyle(theme.interactiveTint)
-                        .padding(.horizontal, 10)
-                        .padding(.vertical, 6)
-                        .background(theme.softBand)
-                        .clipShape(Capsule())
+        VStack(spacing: 0) {
+            HStack(spacing: 12) {
+                ProductThumbView(
+                    productName: item.cleanSwapName,
+                    categoryBucket: item.categoryBucket,
+                    isCosmetic: item.categoryBucket == "Skincare" || item.categoryBucket == "Haircare" || item.categoryBucket == "Body",
+                    size: 46
+                )
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(item.cleanSwapName)
+                        .font(YuckTypography.listTitle)
+                        .foregroundStyle(theme.ink)
+                        .lineLimit(2)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Text("Replaces \(item.poorProductName) · \(item.poorScore) → \(item.cleanSwapScore)")
+                        .font(YuckTypography.proseSmall)
+                        .foregroundStyle(theme.subtleInk)
+                        .lineLimit(2)
                 }
-                .accessibilityLabel("Add to shopping list")
-
-                Button {
-                    hapticCount += 1
-                    withAnimation(YuckMotion.bouncy) {
-                        item.isCompleted.toggle()
-                        item.completedAt = item.isCompleted ? Date() : nil
+                Spacer(minLength: 4)
+                HStack(spacing: 8) {
+                    Button {
+                        let entry = ShoppingListItem(
+                            name: item.cleanSwapName,
+                            brand: item.cleanSwapBrand,
+                            expectedScore: item.cleanSwapScore,
+                            categoryBucket: item.categoryBucket
+                        )
+                        modelContext.insert(entry)
                         try? modelContext.save()
+                        hapticCount += 1
+                    } label: {
+                        Text("+ List")
+                            .font(YuckTypography.caption)
+                            .foregroundStyle(theme.interactiveTint)
+                            .padding(.horizontal, 10)
+                            .padding(.vertical, 6)
+                            .background(theme.softBand)
+                            .clipShape(Capsule())
                     }
-                    ReviewPromptManager.requestIfDelighted(completedUpgrades: upgrades.filter(\.isCompleted).count, totalScans: scans.count)
-                } label: {
-                    BotanicalCheckCircle(checked: item.isCompleted)
+                    .accessibilityLabel("Add to shopping list")
+
+                    Button {
+                        hapticCount += 1
+                        withAnimation(YuckMotion.bouncy) {
+                            item.isCompleted.toggle()
+                            item.completedAt = item.isCompleted ? Date() : nil
+                            try? modelContext.save()
+                        }
+                        ReviewPromptManager.requestIfDelighted(completedUpgrades: upgrades.filter(\.isCompleted).count, totalScans: scans.count)
+                    } label: {
+                        BotanicalCheckCircle(checked: item.isCompleted)
+                    }
                 }
+            }
+            .padding(.vertical, 10)
+
+            if showDivider {
+                YuckDivider(leadingInset: 58)
             }
         }
     }

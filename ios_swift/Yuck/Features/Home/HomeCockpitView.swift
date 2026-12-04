@@ -243,13 +243,30 @@ struct HomeCockpitView: View {
                                             totalScans: scans.count
                                         )
                                     } label: {
-                                        YuckListRow(
-                                            leadingDotColor: EmeraldPalette.vibrant,
-                                            title: item.cleanSwapName,
-                                            subtitle: "Swap for \(item.poorProductName) (+\(item.scoreDelta) pts)",
-                                            showDivider: idx < topUpgrades.count - 1
-                                        ) {
+                                        HStack(spacing: 12) {
+                                            ProductThumbView(
+                                                productName: item.cleanSwapName,
+                                                categoryBucket: item.categoryBucket,
+                                                isCosmetic: item.categoryBucket == "Skincare" || item.categoryBucket == "Haircare" || item.categoryBucket == "Body",
+                                                size: 44
+                                            )
+                                            VStack(alignment: .leading, spacing: 2) {
+                                                Text(item.cleanSwapName)
+                                                    .font(YuckTypography.listTitle)
+                                                    .foregroundStyle(theme.ink)
+                                                    .lineLimit(2)
+                                                    .fixedSize(horizontal: false, vertical: true)
+                                                Text("Swap for \(item.poorProductName) (+\(item.scoreDelta) pts)")
+                                                    .font(YuckTypography.proseSmall)
+                                                    .foregroundStyle(theme.subtleInk)
+                                                    .lineLimit(1)
+                                            }
+                                            Spacer(minLength: 4)
                                             BotanicalCheckCircle(checked: item.isCompleted)
+                                        }
+                                        .padding(.vertical, 10)
+                                        if idx < topUpgrades.count - 1 {
+                                            YuckDivider(leadingInset: 56)
                                         }
                                     }
                                     .buttonStyle(.plain)
@@ -315,15 +332,33 @@ struct HomeCockpitView: View {
                                     Button {
                                         appState.selectedVerdictRecord = record
                                     } label: {
-                                        YuckListRow(
-                                            leadingDotColor: theme.verdictColor(for: record.score),
-                                            title: record.productName,
-                                            subtitle: record.brand.isEmpty ? record.categoryBucket : record.brand,
-                                            showDivider: idx < recent.count - 1
-                                        ) {
-                                            HStack(spacing: 8) {
+                                        VStack(spacing: 0) {
+                                            HStack(spacing: 12) {
+                                                ProductThumbView(
+                                                    productName: record.productName,
+                                                    categoryBucket: record.categoryBucket,
+                                                    isCosmetic: record.isCosmetic,
+                                                    imageURL: record.decodedFacts?.imageURL,
+                                                    size: 46
+                                                )
+                                                VStack(alignment: .leading, spacing: 2) {
+                                                    Text(record.productName)
+                                                        .font(YuckTypography.listTitle)
+                                                        .foregroundStyle(theme.ink)
+                                                        .lineLimit(2)
+                                                        .fixedSize(horizontal: false, vertical: true)
+                                                    Text(record.brand.isEmpty ? record.categoryBucket : record.brand)
+                                                        .font(YuckTypography.proseSmall)
+                                                        .foregroundStyle(theme.subtleInk)
+                                                        .lineLimit(1)
+                                                }
+                                                Spacer(minLength: 4)
                                                 YuckScoreBadge(score: record.score)
                                                 YuckIconView(icon: .arrowRight, size: 13, color: theme.subtleInk)
+                                            }
+                                            .padding(.vertical, 10)
+                                            if idx < recent.count - 1 {
+                                                YuckDivider(leadingInset: 58)
                                             }
                                         }
                                     }

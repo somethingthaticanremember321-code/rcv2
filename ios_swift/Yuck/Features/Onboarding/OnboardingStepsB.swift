@@ -145,8 +145,12 @@ struct OnboardingStep7AhaDemo: View {
                 // Live Interactive Product Card
                 YuckCard(padding: 20) {
                     VStack(alignment: .leading, spacing: 16) {
-                        HStack(spacing: 16) {
-                            AnimatedScoreRing(score: verdict.score, size: 90, lineWidth: 9)
+                        HStack(spacing: 14) {
+                            ProductThumbView(
+                                productName: facts.name,
+                                categoryBucket: "Snacks",
+                                size: 58
+                            )
 
                             VStack(alignment: .leading, spacing: 4) {
                                 HStack(spacing: 6) {
@@ -158,7 +162,7 @@ struct OnboardingStep7AhaDemo: View {
                                         .foregroundStyle(theme.verdictColor(for: verdict.score))
                                 }
                                 Text(facts.name)
-                                    .font(YuckTypography.sectionHeadline)
+                                    .font(YuckTypography.subheadline)
                                     .foregroundStyle(theme.ink)
                                     .fixedSize(horizontal: false, vertical: true)
                                 Text(facts.brand)
@@ -166,6 +170,8 @@ struct OnboardingStep7AhaDemo: View {
                                     .foregroundStyle(theme.subtleInk)
                             }
                             .frame(maxWidth: .infinity, alignment: .leading)
+
+                            AnimatedScoreRing(score: verdict.score, size: 64, lineWidth: 7)
                         }
 
                         YuckDivider()

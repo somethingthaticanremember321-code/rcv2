@@ -110,6 +110,7 @@ struct ProductFacts: Codable, Sendable, Equatable {
     var isVegan: Bool?
     var isGlutenFree: Bool?
     var isDataIncomplete: Bool
+    var imageURL: String? = nil
     var sources: [String: FactSource]
 
     init(
@@ -127,6 +128,7 @@ struct ProductFacts: Codable, Sendable, Equatable {
         isVegan: Bool? = nil,
         isGlutenFree: Bool? = nil,
         isDataIncomplete: Bool = false,
+        imageURL: String? = nil,
         sources: [String: FactSource] = [:]
     ) {
         self.barcode = barcode
@@ -143,6 +145,7 @@ struct ProductFacts: Codable, Sendable, Equatable {
         self.isVegan = isVegan
         self.isGlutenFree = isGlutenFree
         self.isDataIncomplete = isDataIncomplete
+        self.imageURL = imageURL
         self.sources = sources
     }
 }

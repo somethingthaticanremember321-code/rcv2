@@ -194,6 +194,10 @@ enum ProductLookupService {
 
             let isIncomplete = ingredientsText.isEmpty && (nutrition?.sugarG == nil && nutrition?.kcal == nil)
 
+            let resolvedImageURL = (product["image_front_url"] as? String)
+                ?? (product["image_front_small_url"] as? String)
+                ?? (product["image_url"] as? String)
+
             let facts = ProductFacts(
                 barcode: barcode,
                 name: cleanName,
@@ -207,6 +211,7 @@ enum ProductLookupService {
                 novaGroup: nova,
                 isOrganic: isOrganic,
                 isDataIncomplete: isIncomplete,
+                imageURL: resolvedImageURL,
                 sources: ["database": .database]
             )
 
@@ -216,7 +221,7 @@ enum ProductLookupService {
                 brand: brand,
                 isCosmetic: resolvedCosmetic,
                 facts: facts,
-                imageURL: product["image_front_url"] as? String
+                imageURL: resolvedImageURL
             )
         } catch {
             return nil

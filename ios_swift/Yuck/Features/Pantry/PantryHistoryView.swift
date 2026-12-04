@@ -134,9 +134,13 @@ struct PantryHistoryView: View {
                             appState.selectedVerdictRecord = rec
                         } label: {
                             HStack(spacing: 12) {
-                                Circle()
-                                    .fill(theme.verdictColor(for: rec.score))
-                                    .frame(width: 10, height: 10)
+                                ProductThumbView(
+                                    productName: rec.productName,
+                                    categoryBucket: rec.categoryBucket,
+                                    isCosmetic: rec.isCosmetic,
+                                    imageURL: rec.decodedFacts?.imageURL,
+                                    size: 48
+                                )
 
                                 VStack(alignment: .leading, spacing: 2) {
                                     Text(rec.productName)

@@ -45,6 +45,16 @@ enum BetterScansEngine {
         }
     }
 
+    static func productArtwork(name: String, bucket: String, isCosmetic: Bool) -> String {
+        let inferred = inferCategoryBucket(
+            name: name,
+            isCosmetic: isCosmetic,
+            factsCategory: isCosmetic ? .cosmetic : .food
+        )
+        let resolvedBucket = bucket.isEmpty || bucket == "Pantry" ? inferred : bucket
+        return artwork(forCategoryBucket: resolvedBucket)
+    }
+
     static func buildSuggestedUpgrade(
         poorScanId: UUID,
         productName: String,

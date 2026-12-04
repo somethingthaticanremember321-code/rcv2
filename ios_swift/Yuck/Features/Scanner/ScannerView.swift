@@ -173,9 +173,13 @@ struct ScannerView: View {
                         dismiss()
                     } label: {
                         HStack(spacing: 12) {
-                            Circle()
-                                .fill(theme.verdictColor(for: latest.score))
-                                .frame(width: 11, height: 11)
+                            ProductThumbView(
+                                productName: latest.productName,
+                                categoryBucket: latest.categoryBucket,
+                                isCosmetic: latest.isCosmetic,
+                                imageURL: latest.decodedFacts?.imageURL,
+                                size: 46
+                            )
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(latest.productName)
                                     .font(YuckTypography.listTitle)
