@@ -41,7 +41,7 @@ struct BetterScansView: View {
     var body: some View {
         VStack(spacing: 0) {
             VStack(alignment: .leading, spacing: 14) {
-                HStack(alignment: .center) {
+                HStack(alignment: .center, spacing: 12) {
                     VStack(alignment: .leading, spacing: 3) {
                         Text("Clean Swaps")
                             .font(YuckTypography.screenTitle)
@@ -49,9 +49,10 @@ struct BetterScansView: View {
                         Text("Upgrade low-scoring items at a glance.")
                             .font(YuckTypography.proseSmall)
                             .foregroundStyle(theme.subtleInk)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
-                    Spacer()
-                    FloatingSpotArt(name: "art_swap_winner_crown", size: 58)
+                    Spacer(minLength: 8)
+                    FloatingSpotArt(name: "art_swap_winner_crown", size: 54)
                 }
 
                 SlidingSegmentControl(
@@ -134,12 +135,12 @@ struct BetterScansView: View {
             }
         }
         .padding(.horizontal, 20)
-        .padding(.bottom, 24)
+        .padding(.bottom, 108)
     }
 
     private func upgradeRow(_ item: UpgradeChecklistItem, showDivider: Bool) -> some View {
         YuckListRow(
-            leadingDotColor: item.isCompleted ? EmeraldPalette.vibrant : theme.warnInk,
+            leadingDotColor: theme.verdictColor(for: item.cleanSwapScore),
             title: item.cleanSwapName,
             subtitle: "Replaces \(item.poorProductName) · \(item.poorScore) → \(item.cleanSwapScore)",
             showDivider: showDivider
@@ -156,10 +157,13 @@ struct BetterScansView: View {
                     try? modelContext.save()
                     hapticCount += 1
                 } label: {
-                    ZStack {
-                        Circle().fill(theme.softBand).frame(width: 32, height: 32)
-                        YuckIconView(icon: .plusAdd, size: 14, color: theme.ink)
-                    }
+                    Text("+ List")
+                        .font(YuckTypography.caption)
+                        .foregroundStyle(theme.interactiveTint)
+                        .padding(.horizontal, 10)
+                        .padding(.vertical, 6)
+                        .background(theme.softBand)
+                        .clipShape(Capsule())
                 }
                 .accessibilityLabel("Add to shopping list")
 

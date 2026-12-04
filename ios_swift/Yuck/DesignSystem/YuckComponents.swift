@@ -84,11 +84,12 @@ struct YuckListRow<Trailing: View>: View {
         VStack(spacing: 0) {
             HStack(alignment: .center, spacing: 12) {
                 if let icon {
+                    let activeTint = iconTint ?? theme.interactiveTint
                     ZStack {
                         RoundedRectangle(cornerRadius: 11, style: .continuous)
-                            .fill((iconTint ?? EmeraldPalette.vibrant).opacity(0.12))
+                            .fill(activeTint.opacity(0.14))
                             .frame(width: 36, height: 36)
-                        YuckIconView(icon: icon, size: 17, color: iconTint ?? EmeraldPalette.deepForest)
+                        YuckIconView(icon: icon, size: 17, color: activeTint)
                     }
                 } else if let leadingDotColor {
                     Circle()
@@ -192,16 +193,18 @@ struct BotanicalCheckCircle: View {
         ZStack {
             Circle()
                 .fill(checked ? EmeraldPalette.vibrant : theme.softBand)
-                .frame(width: 26, height: 26)
+                .frame(width: 28, height: 28)
             Circle()
                 .stroke(checked ? EmeraldPalette.vibrant : theme.hairline, lineWidth: 1.5)
-                .frame(width: 26, height: 26)
-            if checked {
-                YuckIconView(icon: .checkMark, size: 13, color: .white, lineWidth: 2.3)
-                    .transition(.scale.combined(with: .opacity))
-            }
+                .frame(width: 28, height: 28)
+            YuckIconView(
+                icon: .checkMark,
+                size: 13,
+                color: checked ? .white : theme.subtleInk.opacity(0.45),
+                lineWidth: checked ? 2.3 : 1.7
+            )
         }
-        .scaleEffect(checked ? 1.04 : 1.0)
+        .scaleEffect(checked ? 1.05 : 1.0)
         .animation(YuckMotion.bouncy, value: checked)
     }
 }

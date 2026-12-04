@@ -77,10 +77,12 @@ enum DietFramework: String, Codable, CaseIterable, Sendable, Identifiable {
 
     var artwork: String {
         switch self {
-        case .wholeFood, .halal, .none: return "art_diet_wholefood"
-        case .plantBased:               return "art_diet_plantbased"
-        case .lowSugar:                 return "art_diet_lowsugar"
-        case .glutenFree:               return "art_diet_glutenfree"
+        case .wholeFood:  return "art_diet_wholefood"
+        case .plantBased: return "art_diet_plantbased"
+        case .lowSugar:   return "art_diet_lowsugar"
+        case .glutenFree: return "art_diet_glutenfree"
+        case .halal:      return "art_cat_pantry"
+        case .none:       return "art_cat_breakfast"
         }
     }
 }
@@ -116,10 +118,11 @@ enum SkinProfile: String, Codable, CaseIterable, Sendable, Identifiable {
 
     var artwork: String {
         switch self {
-        case .oilyAcne:              return "art_skin_oily_drop"
-        case .dryDehydrated:         return "art_skin_dry_petal"
-        case .sensitive:             return "art_skin_sensitive_leaf"
-        case .combination, .balanced:return "art_skin_balanced_dew"
+        case .oilyAcne:      return "art_skin_oily_drop"
+        case .dryDehydrated: return "art_skin_dry_petal"
+        case .sensitive:     return "art_skin_sensitive_leaf"
+        case .combination:   return "art_cat_skincare"
+        case .balanced:      return "art_skin_balanced_dew"
         }
     }
 }
@@ -158,10 +161,12 @@ enum ToxinShield: String, Codable, CaseIterable, Sendable, Identifiable {
 
     var artwork: String {
         switch self {
-        case .seedOils:                             return "art_shield_seed_oil"
-        case .syntheticDyes, .artificialSweeteners: return "art_shield_synthetic_dye"
-        case .endocrineDisruptors, .fragranceParfum:return "art_shield_endocrine"
-        case .gutEmulsifiers:                       return "art_shield_ultra_proc"
+        case .seedOils:             return "art_shield_seed_oil"
+        case .syntheticDyes:        return "art_shield_synthetic_dye"
+        case .gutEmulsifiers:       return "art_shield_ultra_proc"
+        case .endocrineDisruptors:  return "art_shield_endocrine"
+        case .artificialSweeteners: return "art_ai_chemist_flask"
+        case .fragranceParfum:      return "art_cat_bodycare"
         }
     }
 }

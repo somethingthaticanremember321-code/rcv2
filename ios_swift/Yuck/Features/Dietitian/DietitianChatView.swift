@@ -201,8 +201,9 @@ struct DietitianChatView: View {
                     } label: {
                         HStack(spacing: 6) {
                             YuckIconView(icon: .checklistSprout, size: 13, color: .white)
-                            Text("Save swap: \(swapName) (\(msg.suggestedSwapScore ?? 90))")
+                            Text("Save \(swapName) · \(msg.suggestedSwapScore ?? 86)/100")
                                 .font(YuckTypography.caption)
+                                .lineLimit(1)
                         }
                         .foregroundStyle(.white)
                         .padding(.horizontal, 12)

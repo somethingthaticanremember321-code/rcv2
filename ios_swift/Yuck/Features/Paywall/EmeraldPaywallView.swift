@@ -26,9 +26,9 @@ struct EmeraldPaywallView: View {
         let monthlyPriceText = monthlyPkg?.storeProduct.localizedPriceString ?? "$2.99"
 
         ScrollView(showsIndicators: false) {
-            VStack(alignment: .leading, spacing: 18) {
-                // Hero Emerald Card with Close Button
-                VStack(alignment: .leading, spacing: 14) {
+            VStack(alignment: .leading, spacing: 14) {
+                // Compact Rounded Emerald Hero Card (clean vector icon emblem — no pasted white panes)
+                VStack(alignment: .leading, spacing: 10) {
                     HStack {
                         Text("YUCK! PRO")
                             .font(YuckTypography.caption)
@@ -46,26 +46,32 @@ struct EmeraldPaywallView: View {
                             ZStack {
                                 Circle()
                                     .fill(.white.opacity(0.16))
-                                    .frame(width: 34, height: 34)
-                                YuckIconView(icon: .closeCross, size: 14, color: .white)
+                                    .frame(width: 32, height: 32)
+                                YuckIconView(icon: .closeCross, size: 13, color: .white)
                             }
                         }
                         .accessibilityLabel("Close Paywall")
                     }
 
-                    HStack(spacing: 14) {
-                        VStack(alignment: .leading, spacing: 6) {
+                    HStack(spacing: 12) {
+                        VStack(alignment: .leading, spacing: 4) {
                             Text(appState.t("paywall_title"))
-                                .font(YuckTypography.screenTitle)
+                                .font(YuckTypography.dmSans(24, weight: .bold))
                                 .foregroundStyle(.white)
-                            Text("Unlimited scans, cleaner swaps, AI dietitian & zero ads forever.")
+                            Text("Unlimited scans, clean swaps & Yuck AI — zero ads forever.")
                                 .font(YuckTypography.proseSmall)
                                 .foregroundStyle(EmeraldPalette.mintWhisper)
                         }
-                        FloatingSpotArt(name: "art_paywall_pro_botanical", size: 84)
+                        Spacer(minLength: 4)
+                        ZStack {
+                            Circle()
+                                .fill(Color.white.opacity(0.14))
+                                .frame(width: 60, height: 60)
+                            FloatingSpotArt(name: "art_swap_winner_crown", size: 48)
+                        }
                     }
                 }
-                .padding(20)
+                .padding(18)
                 .background(
                     LinearGradient(
                         colors: [EmeraldPalette.deepForest, Color(hex: 0x0C4536)],
@@ -73,43 +79,43 @@ struct EmeraldPaywallView: View {
                         endPoint: .bottomTrailing
                     )
                 )
-                .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
-                .shadow(color: EmeraldPalette.deepForest.opacity(0.24), radius: 14, y: 6)
+                .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+                .shadow(color: EmeraldPalette.deepForest.opacity(0.22), radius: 12, y: 5)
 
-                // Clear 3 Benefits Card
-                YuckCard(padding: 16) {
+                // Concise 3 Benefits Card
+                YuckCard(padding: 14) {
                     VStack(spacing: 0) {
                         YuckListRow(
                             icon: .scanFrame,
                             iconTint: EmeraldPalette.vibrant,
                             title: "Unlimited barcode & label scans",
-                            subtitle: "Check every aisle without running out of daily scans"
+                            subtitle: "Check every aisle without daily caps"
                         ) { EmptyView() }
 
                         YuckListRow(
                             icon: .dietitianSpark,
-                            iconTint: EmeraldPalette.deepForest,
-                            title: "Personal AI Nutrition & Skin Helper",
-                            subtitle: "Ask questions about any product or ingredient list"
+                            iconTint: EmeraldPalette.vibrant,
+                            title: "Personal AI food & skincare helper",
+                            subtitle: "Instant plain-English answers & label help"
                         ) { EmptyView() }
 
                         YuckListRow(
                             icon: .checklistSprout,
                             iconTint: EmeraldPalette.vibrant,
-                            title: "Clean swaps & side-by-side compare",
-                            subtitle: "Track healthier grocery and skincare upgrades",
+                            title: "Track swaps & compare items",
+                            subtitle: "Side-by-side winners and clean grocery list",
                             showDivider: false
                         ) { EmptyView() }
                     }
                 }
 
-                // Plan Cards (Guideline 3.1.2 Transparent Pricing)
-                VStack(spacing: 12) {
+                // Compact Plan Cards (Both fully visible above sticky CTA)
+                VStack(spacing: 10) {
                     planCard(
                         selected: selectedPlanAnnual,
                         badge: "BEST VALUE · 3-DAY FREE TRIAL",
                         title: "\(annualPriceText) / year",
-                        detail: "3 days free, then \(annualPriceText) billed yearly. Cancel anytime."
+                        detail: "3 days free, then \(annualPriceText)/year. Cancel anytime."
                     ) {
                         withAnimation(YuckMotion.snappy) { selectedPlanAnnual = true }
                     }
@@ -124,19 +130,14 @@ struct EmeraldPaywallView: View {
                     }
                 }
 
-                // Gentle Trial Reminder Toggle
-                YuckCard(padding: 14) {
+                // Trial Reminder Toggle
+                YuckCard(padding: 12) {
                     Toggle(isOn: $reminderOptIn) {
-                        HStack(spacing: 12) {
-                            YuckIconView(icon: .bellDigest, size: 18, color: EmeraldPalette.deepForest)
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text("Remind me before my trial ends")
-                                    .font(YuckTypography.listTitle)
-                                    .foregroundStyle(theme.ink)
-                                Text("Heads-up alert 24 hours before billing starts")
-                                    .font(YuckTypography.caption)
-                                    .foregroundStyle(theme.subtleInk)
-                            }
+                        HStack(spacing: 10) {
+                            YuckIconView(icon: .bellDigest, size: 17, color: theme.interactiveTint)
+                            Text("Remind me 24h before trial ends")
+                                .font(YuckTypography.proseSmall)
+                                .foregroundStyle(theme.ink)
                         }
                     }
                     .tint(EmeraldPalette.vibrant)
@@ -146,64 +147,75 @@ struct EmeraldPaywallView: View {
                     Text(statusBanner)
                         .font(YuckTypography.proseSmall)
                         .foregroundStyle(theme.warnInk)
-                        .padding(.horizontal, 4)
-                }
-
-                // Primary CTA + Free Continuation + Legal
-                VStack(spacing: 10) {
-                    YuckPrimaryButton(
-                        title: selectedPlanAnnual
-                            ? "Try 3 Days Free (\(annualPriceText)/yr)"
-                            : "Subscribe Monthly (\(monthlyPriceText)/mo)",
-                        icon: .arrowRight,
-                        isDisabled: purchase.isLoading
-                    ) {
-                        Task {
-                            let targetPkg = selectedPlanAnnual ? annualPkg : monthlyPkg
-                            if let pkg = targetPkg {
-                                let ok = await purchase.purchase(package: pkg)
-                                if ok {
-                                    if reminderOptIn && selectedPlanAnnual {
-                                        scheduleTrialReminderIfAuthorized()
-                                    }
-                                    closePaywall()
-                                } else if let err = purchase.lastError {
-                                    statusBanner = err
-                                }
-                            } else {
-                                statusBanner = "Loading App Store products — please retry or continue free."
-                                await purchase.refreshCustomerAndOfferings()
-                            }
-                        }
-                    }
-
-                    YuckSecondaryButton(title: appState.t("paywall_free_scans")) {
-                        closePaywall()
-                    }
-
-                    HStack(spacing: 18) {
-                        Button(appState.t("restore_purchases")) {
-                            Task {
-                                let restored = await purchase.restorePurchases()
-                                statusBanner = restored ? "Pro restored ✓" : "No active subscription found for this Apple ID."
-                                if restored { closePaywall() }
-                            }
-                        }
-                        if let termsURL = URL(string: "https://yuck-5e75e.web.app/terms") {
-                            Link(appState.t("terms_of_use"), destination: termsURL)
-                        }
-                        if let privacyURL = URL(string: "https://yuck-5e75e.web.app/privacy") {
-                            Link(appState.t("privacy_policy"), destination: privacyURL)
-                        }
-                    }
-                    .font(YuckTypography.caption)
-                    .foregroundStyle(theme.subtleInk)
-                    .frame(maxWidth: .infinity)
-                    .padding(.top, 4)
                 }
             }
-            .padding(20)
+            .padding(.horizontal, 20)
+            .padding(.top, 10)
             .padding(.bottom, 16)
+        }
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            VStack(spacing: 8) {
+                LinearGradient(
+                    colors: [theme.canvas.opacity(0), theme.canvas.opacity(0.96), theme.canvas],
+                    startPoint: .top,
+                    endPoint: .bottom
+                )
+                .frame(height: 12)
+
+                YuckPrimaryButton(
+                    title: selectedPlanAnnual
+                        ? "Try 3 Days Free (\(annualPriceText)/yr)"
+                        : "Subscribe Monthly (\(monthlyPriceText)/mo)",
+                    icon: .arrowRight,
+                    isDisabled: purchase.isLoading
+                ) {
+                    Task {
+                        let targetPkg = selectedPlanAnnual ? annualPkg : monthlyPkg
+                        if let pkg = targetPkg {
+                            let ok = await purchase.purchase(package: pkg)
+                            if ok {
+                                if reminderOptIn && selectedPlanAnnual {
+                                    scheduleTrialReminderIfAuthorized()
+                                }
+                                closePaywall()
+                            } else if let err = purchase.lastError {
+                                statusBanner = err
+                            }
+                        } else {
+                            statusBanner = "Loading App Store products — please retry or continue free."
+                            await purchase.refreshCustomerAndOfferings()
+                        }
+                    }
+                }
+
+                Button(appState.t("paywall_free_scans")) {
+                    closePaywall()
+                }
+                .font(YuckTypography.proseSmall)
+                .foregroundStyle(theme.ink)
+                .padding(.vertical, 4)
+
+                HStack(spacing: 18) {
+                    Button(appState.t("restore_purchases")) {
+                        Task {
+                            let restored = await purchase.restorePurchases()
+                            statusBanner = restored ? "Pro restored ✓" : "No active subscription found for this Apple ID."
+                            if restored { closePaywall() }
+                        }
+                    }
+                    if let termsURL = URL(string: "https://yuck-5e75e.web.app/terms") {
+                        Link(appState.t("terms_of_use"), destination: termsURL)
+                    }
+                    if let privacyURL = URL(string: "https://yuck-5e75e.web.app/privacy") {
+                        Link(appState.t("privacy_policy"), destination: privacyURL)
+                    }
+                }
+                .font(YuckTypography.caption)
+                .foregroundStyle(theme.subtleInk)
+                .padding(.bottom, 10)
+            }
+            .padding(.horizontal, 20)
+            .background(theme.canvas)
         }
         .background(theme.canvas.ignoresSafeArea())
         .onAppear {
@@ -214,25 +226,25 @@ struct EmeraldPaywallView: View {
     private func planCard(selected: Bool, badge: String, title: String, detail: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             HStack {
-                VStack(alignment: .leading, spacing: 4) {
+                VStack(alignment: .leading, spacing: 2) {
                     Text(badge)
                         .font(YuckTypography.caption)
                         .foregroundStyle(selected ? EmeraldPalette.vibrant : theme.subtleInk)
                     Text(title)
-                        .font(YuckTypography.tabularLarge)
+                        .font(YuckTypography.dmSans(22, weight: .bold).monospacedDigit())
                         .foregroundStyle(theme.ink)
                     Text(detail)
-                        .font(YuckTypography.proseSmall)
+                        .font(YuckTypography.caption)
                         .foregroundStyle(theme.subtleInk)
                 }
                 Spacer()
                 BotanicalCheckCircle(checked: selected)
             }
-            .padding(16)
+            .padding(14)
             .background(selected ? theme.mistBand : theme.card)
-            .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+            .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
             .overlay {
-                RoundedRectangle(cornerRadius: 20, style: .continuous)
+                RoundedRectangle(cornerRadius: 18, style: .continuous)
                     .stroke(selected ? EmeraldPalette.vibrant : theme.hairline, lineWidth: selected ? 2 : 1)
             }
         }

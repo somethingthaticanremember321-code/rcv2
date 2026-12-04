@@ -114,17 +114,17 @@ struct HomeCockpitView: View {
                                 .font(YuckTypography.caption)
                                 .foregroundStyle(EmeraldPalette.mintWhisper)
 
-                            Text(scans.isEmpty ? "Start your pantry score" : "Grade \(pantryGrade.letterGrade) · Healthy trajectory")
+                            Text(scans.isEmpty ? "Start your pantry score" : "Grade \(pantryGrade.letterGrade) · \(gradeHeadline(for: pantryGrade.averageScore))")
                                 .font(YuckTypography.sectionHeadline)
                                 .foregroundStyle(.white)
-                                .lineLimit(2)
+                                .fixedSize(horizontal: false, vertical: true)
 
                             Text(scans.isEmpty
-                                 ? "Scan food or skincare to see what stays and what to swap."
-                                 : "\(scans.count) items checked · \(completedUpgrades.count) cleaner swaps")
+                                 ? "Scan any food or skincare to see what stays and what to swap."
+                                 : "\(scans.count) checked · \(pendingUpgrades.count) swap\(pendingUpgrades.count == 1 ? "" : "s") ready")
                                 .font(YuckTypography.proseSmall)
                                 .foregroundStyle(.white.opacity(0.84))
-                                .lineLimit(2)
+                                .fixedSize(horizontal: false, vertical: true)
                         }
                         .frame(maxWidth: .infinity, alignment: .leading)
 
@@ -181,7 +181,7 @@ struct HomeCockpitView: View {
                         quickActionPill(icon: .ocrDocument, title: "Read back label") {
                             appState.openScanner(mode: .ocr)
                         }
-                        quickActionPill(icon: .compareScale, title: "Compare 2 items") {
+                        quickActionPill(icon: .compareScale, title: "Compare items") {
                             appState.openScanner(mode: .compare)
                         }
                     }
@@ -284,9 +284,10 @@ struct HomeCockpitView: View {
                                     Text("Try 3 sample items")
                                         .font(YuckTypography.subheadline)
                                         .foregroundStyle(theme.ink)
-                                    Text("Compare Nacho Chips (22) vs Siete Chips (90) and CeraVe Cleanser.")
+                                    Text("Compare Nacho Chips (29) vs Siete Chips (86) and La Roche-Posay.")
                                         .font(YuckTypography.proseSmall)
                                         .foregroundStyle(theme.subtleInk)
+                                        .fixedSize(horizontal: false, vertical: true)
 
                                     Button {
                                         withAnimation(YuckMotion.snappy) {
@@ -335,7 +336,7 @@ struct HomeCockpitView: View {
                 .staggeredEntrance(3)
             }
             .padding(.horizontal, 20)
-            .padding(.bottom, 22)
+            .padding(.bottom, 108)
         }
         .background(theme.canvas)
         .sensoryFeedback(.success, trigger: hapticCount)
@@ -347,17 +348,25 @@ struct HomeCockpitView: View {
         }
     }
 
+    private func gradeHeadline(for score: Int) -> String {
+        if score >= 80 { return "Looking very clean" }
+        if score >= 60 { return "Solid progress" }
+        return "Room for clean swaps"
+    }
+
     private func quickActionPill(icon: YuckIcon, title: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             HStack(spacing: 8) {
-                YuckIconView(icon: icon, size: 15, color: EmeraldPalette.deepForest)
+                YuckIconView(icon: icon, size: 15, color: theme.interactiveTint)
                 Text(title)
                     .font(YuckTypography.proseSmall)
                     .foregroundStyle(theme.ink)
-                Spacer()
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.85)
+                Spacer(minLength: 0)
             }
             .padding(.horizontal, 14)
-            .frame(maxWidth: .infinity, minHeight: 42)
+            .frame(maxWidth: .infinity, minHeight: 44)
             .background(theme.card)
             .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
             .overlay {

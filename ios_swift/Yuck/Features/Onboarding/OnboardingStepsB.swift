@@ -6,7 +6,6 @@ struct OnboardingStep5Diet: View {
     @Environment(\.emeraldTheme) private var theme
     @Binding var hapticTrigger: Int
     let onContinue: () -> Void
-    @State private var didAdvance: Bool = false
 
     var body: some View {
         ScrollView(showsIndicators: false) {
@@ -30,21 +29,20 @@ struct OnboardingStep5Diet: View {
                             isSelected: selected,
                             showCheckmark: true
                         ) {
-                            guard !didAdvance else { return }
-                            didAdvance = true
-                            appState.profile.diet = diet
-                            hapticTrigger += 1
-                            DispatchQueue.main.asyncAfter(deadline: .now() + 0.16) {
-                                onContinue()
-                                didAdvance = false
+                            withAnimation(YuckMotion.snappy) {
+                                appState.profile.diet = diet
                             }
+                            hapticTrigger += 1
                         }
                     }
                 }
             }
             .padding(.horizontal, 20)
             .padding(.top, 12)
-            .padding(.bottom, 32)
+            .padding(.bottom, 116)
+        }
+        .safeAreaInset(edge: .bottom) {
+            OnboardingStickyCTA(title: "Continue", action: onContinue)
         }
     }
 }
@@ -55,7 +53,6 @@ struct OnboardingStep6Skin: View {
     @Binding var hapticTrigger: Int
     let onContinue: () -> Void
     let onSkipSkin: () -> Void
-    @State private var didAdvance: Bool = false
 
     var body: some View {
         ScrollView(showsIndicators: false) {
@@ -79,17 +76,26 @@ struct OnboardingStep6Skin: View {
                             isSelected: selected,
                             showCheckmark: true
                         ) {
-                            guard !didAdvance else { return }
-                            didAdvance = true
-                            appState.profile.skinProfile = skin
-                            hapticTrigger += 1
-                            DispatchQueue.main.asyncAfter(deadline: .now() + 0.16) {
-                                onContinue()
-                                didAdvance = false
+                            withAnimation(YuckMotion.snappy) {
+                                appState.profile.skinProfile = skin
                             }
+                            hapticTrigger += 1
                         }
                     }
                 }
+            }
+            .padding(.horizontal, 20)
+            .padding(.top, 12)
+            .padding(.bottom, 130)
+        }
+        .safeAreaInset(edge: .bottom) {
+            VStack(spacing: 8) {
+                LinearGradient(
+                    colors: [theme.canvas.opacity(0), theme.canvas.opacity(0.96), theme.canvas],
+                    startPoint: .top,
+                    endPoint: .bottom
+                )
+                .frame(height: 16)
 
                 Button("I only plan to scan food →") {
                     appState.profile.skinProfile = .balanced
@@ -97,12 +103,13 @@ struct OnboardingStep6Skin: View {
                 }
                 .font(YuckTypography.proseSmall)
                 .foregroundStyle(EmeraldPalette.vibrant)
-                .frame(maxWidth: .infinity)
-                .padding(.top, 4)
+                .padding(.bottom, 2)
+
+                YuckPrimaryButton(title: "Continue", action: onContinue)
+                    .padding(.horizontal, 20)
+                    .padding(.bottom, 14)
             }
-            .padding(.horizontal, 20)
-            .padding(.top, 12)
-            .padding(.bottom, 32)
+            .background(theme.canvas)
         }
     }
 }
@@ -116,8 +123,10 @@ struct OnboardingStep7AhaDemo: View {
     let onContinue: () -> Void
 
     var body: some View {
+        let poorVerdict = ScoringEngine.scoreProduct(DemoProducts.demoPoorSnackFacts, profile: appState.profile)
+        let cleanVerdict = ScoringEngine.scoreProduct(DemoProducts.demoCleanSwapFacts, profile: appState.profile)
         let facts = demoSwapped ? DemoProducts.demoCleanSwapFacts : DemoProducts.demoPoorSnackFacts
-        let verdict = ScoringEngine.scoreProduct(facts, profile: appState.profile)
+        let verdict = demoSwapped ? cleanVerdict : poorVerdict
 
         ScrollView(showsIndicators: false) {
             VStack(alignment: .leading, spacing: 18) {
@@ -127,8 +136,8 @@ struct OnboardingStep7AhaDemo: View {
                         .foregroundStyle(theme.ink)
 
                     Text(demoSwapped
-                         ? "One tap finds an 80+ upgrade without guesswork."
-                         : "Tap below to watch a 22/100 snack become a 90/100 clean swap.")
+                         ? "One tap finds a cleaner pick without guesswork."
+                         : "Tap below to watch a \(poorVerdict.score)/100 snack become an \(cleanVerdict.score)/100 clean swap.")
                         .font(YuckTypography.prose)
                         .foregroundStyle(theme.subtleInk)
                 }
@@ -144,13 +153,14 @@ struct OnboardingStep7AhaDemo: View {
                                     Circle()
                                         .fill(theme.verdictColor(for: verdict.score))
                                         .frame(width: 9, height: 9)
-                                    Text(demoSwapped ? "Excellent · Clean Swap" : "Bad · Skip this")
+                                    Text(demoSwapped ? "\(theme.plainVerdictLabel(for: verdict.score)) · Clean Swap" : "\(theme.plainVerdictLabel(for: verdict.score)) · Skip this")
                                         .font(YuckTypography.caption)
                                         .foregroundStyle(theme.verdictColor(for: verdict.score))
                                 }
                                 Text(facts.name)
                                     .font(YuckTypography.sectionHeadline)
                                     .foregroundStyle(theme.ink)
+                                    .fixedSize(horizontal: false, vertical: true)
                                 Text(facts.brand)
                                     .font(YuckTypography.proseSmall)
                                     .foregroundStyle(theme.subtleInk)
@@ -197,7 +207,7 @@ struct OnboardingStep7AhaDemo: View {
                             VStack(spacing: 0) {
                                 YuckListRow(
                                     leadingDotColor: EmeraldPalette.scoreBad,
-                                    title: "Artificial dyes (Red 40, Yellow 5)",
+                                    title: "Artificial dyes (Red 40, Yellow 5 & 6)",
                                     subtitle: "On your personal avoid list"
                                 ) { EmptyView() }
                                 YuckListRow(
@@ -213,7 +223,7 @@ struct OnboardingStep7AhaDemo: View {
             }
             .padding(.horizontal, 20)
             .padding(.top, 12)
-            .padding(.bottom, 104)
+            .padding(.bottom, 116)
         }
         .safeAreaInset(edge: .bottom) {
             if !demoSwapped {
@@ -233,6 +243,7 @@ struct OnboardingStep7AhaDemo: View {
 struct OnboardingStep8ReadyAndCamera: View {
     @Environment(AppState.self) private var appState
     @Environment(\.emeraldTheme) private var theme
+    @Environment(\.yuckAnimationsEnabled) private var animationsEnabled
     let isActive: Bool
     var initialReady: Bool = false
     let onContinue: () -> Void
@@ -247,7 +258,7 @@ struct OnboardingStep8ReadyAndCamera: View {
     }
 
     var body: some View {
-        VStack(spacing: 22) {
+        VStack(spacing: 18) {
             Spacer()
 
             if !isReady {
@@ -260,8 +271,8 @@ struct OnboardingStep8ReadyAndCamera: View {
                 }
                 .transition(.opacity.combined(with: .scale(scale: 0.96)))
             } else {
-                VStack(spacing: 18) {
-                    FloatingSpotArt(name: "art_scan_camera_warmup", size: 164, breathing: true)
+                VStack(spacing: 16) {
+                    FloatingSpotArt(name: "art_scan_camera_warmup", size: 150, breathing: true)
 
                     VStack(spacing: 8) {
                         Text("Your scanner is ready!")
@@ -269,7 +280,7 @@ struct OnboardingStep8ReadyAndCamera: View {
                             .multilineTextAlignment(.center)
                             .foregroundStyle(theme.ink)
 
-                        Text("Point your camera at any barcode or nutrition label to check ingredients in 1 second.")
+                        Text("Point your camera at any barcode or ingredient label to get your score in 1 second.")
                             .font(YuckTypography.prose)
                             .multilineTextAlignment(.center)
                             .foregroundStyle(theme.subtleInk)
@@ -313,8 +324,12 @@ struct OnboardingStep8ReadyAndCamera: View {
         }
         .task(id: isActive) {
             guard isActive else { return }
+            if initialReady || !animationsEnabled {
+                isReady = true
+                return
+            }
             isReady = false
-            try? await Task.sleep(for: .milliseconds(750))
+            try? await Task.sleep(for: .milliseconds(650))
             withAnimation(YuckMotion.gentle) {
                 isReady = true
             }

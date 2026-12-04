@@ -62,7 +62,7 @@ struct OnboardingStep1Welcome: View {
                         .multilineTextAlignment(.center)
                         .foregroundStyle(theme.ink)
 
-                    Text("Scan any barcode or ingredient list to get a simple 0–100 score and cleaner alternatives in seconds.")
+                    Text("Scan any barcode or label for a simple 0–100 score and cleaner swaps in seconds.")
                         .font(YuckTypography.prose)
                         .multilineTextAlignment(.center)
                         .foregroundStyle(theme.subtleInk)
@@ -79,7 +79,7 @@ struct OnboardingStep1Welcome: View {
 
                         YuckListRow(
                             icon: .checklistSprout,
-                            iconTint: EmeraldPalette.deepForest,
+                            iconTint: EmeraldPalette.vibrant,
                             title: "Better swaps you'll actually buy",
                             subtitle: "No guilt — every low score pairs with cleaner choices",
                             showDivider: false
@@ -325,7 +325,7 @@ struct OnboardingStep4Avoid: View {
             }
             .padding(.horizontal, 20)
             .padding(.top, 12)
-            .padding(.bottom, 104)
+            .padding(.bottom, 124)
         }
         .safeAreaInset(edge: .bottom) {
             OnboardingStickyCTA(title: "Looks Good — Next", action: onContinue)

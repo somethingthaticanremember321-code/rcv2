@@ -53,9 +53,9 @@ struct ProductVerdictView: View {
                     YuckCard(padding: 20) {
                         VStack(alignment: .leading, spacing: 18) {
                             HStack(alignment: .center, spacing: 16) {
-                                AnimatedScoreRing(score: verdict.score, size: 96, lineWidth: 9)
+                                AnimatedScoreRing(score: verdict.score, size: 92, lineWidth: 9)
 
-                                VStack(alignment: .leading, spacing: 4) {
+                                VStack(alignment: .leading, spacing: 5) {
                                     HStack(spacing: 6) {
                                         Circle()
                                             .fill(theme.verdictColor(for: verdict.score))
@@ -68,15 +68,14 @@ struct ProductVerdictView: View {
                                     Text(record.productName)
                                         .font(YuckTypography.sectionHeadline)
                                         .foregroundStyle(theme.ink)
-                                        .lineLimit(2)
+                                        .lineLimit(3)
+                                        .fixedSize(horizontal: false, vertical: true)
 
                                     Text(record.brand.isEmpty ? record.categoryBucket : "\(record.brand) · \(record.categoryBucket)")
                                         .font(YuckTypography.proseSmall)
                                         .foregroundStyle(theme.subtleInk)
                                 }
                                 .frame(maxWidth: .infinity, alignment: .leading)
-
-                                FloatingSpotArt(name: verdict.verdict.artworkName, size: 58)
                             }
 
                             YuckDivider()
@@ -139,15 +138,24 @@ struct ProductVerdictView: View {
                     // What to watch out for (Negatives)
                     if !verdict.negatives.isEmpty {
                         VStack(alignment: .leading, spacing: 8) {
-                            Text("What to watch out for")
-                                .font(YuckTypography.sectionHeadline)
-                                .foregroundStyle(theme.ink)
-                                .padding(.horizontal, 4)
+                            HStack {
+                                Text("What to watch out for")
+                                    .font(YuckTypography.sectionHeadline)
+                                    .foregroundStyle(theme.ink)
+                                Spacer()
+                                if !verdict.isCosmetic {
+                                    Text("per 100 g")
+                                        .font(YuckTypography.caption)
+                                        .foregroundStyle(theme.subtleInk)
+                                }
+                            }
+                            .padding(.horizontal, 4)
 
                             YuckCard(padding: 16) {
                                 VStack(spacing: 0) {
                                     ForEach(Array(verdict.negatives.enumerated()), id: \.element.id) { idx, row in
                                         let dotColor = row.level == .bad ? theme.badInk : theme.warnInk
+                                        let displayVal = row.id == "personal_blacklist" ? "Flagged" : row.valueText
                                         Button {
                                             inspectedItem = InspectableIngredient(
                                                 name: row.detailItems.first ?? appState.t(row.labelKey),
@@ -164,7 +172,7 @@ struct ProductVerdictView: View {
                                                 showDivider: idx < verdict.negatives.count - 1
                                             ) {
                                                 HStack(spacing: 6) {
-                                                    Text(row.valueText)
+                                                    Text(displayVal)
                                                         .font(YuckTypography.proseStrong)
                                                         .foregroundStyle(dotColor)
                                                     YuckIconView(icon: .arrowRight, size: 12, color: theme.subtleInk)
@@ -182,10 +190,18 @@ struct ProductVerdictView: View {
                     // What's good (Positives)
                     if !verdict.positives.isEmpty {
                         VStack(alignment: .leading, spacing: 8) {
-                            Text("What's good")
-                                .font(YuckTypography.sectionHeadline)
-                                .foregroundStyle(theme.ink)
-                                .padding(.horizontal, 4)
+                            HStack {
+                                Text("What's good")
+                                    .font(YuckTypography.sectionHeadline)
+                                    .foregroundStyle(theme.ink)
+                                Spacer()
+                                if !verdict.isCosmetic {
+                                    Text("per 100 g")
+                                        .font(YuckTypography.caption)
+                                        .foregroundStyle(theme.subtleInk)
+                                }
+                            }
+                            .padding(.horizontal, 4)
 
                             YuckCard(padding: 16) {
                                 VStack(spacing: 0) {

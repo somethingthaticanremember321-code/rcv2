@@ -131,15 +131,27 @@ struct ScannerView: View {
                     )
                     .ignoresSafeArea(edges: .bottom)
                 } else {
-                    VStack(spacing: 14) {
-                        FloatingSpotArt(name: "art_scan_barcode_beam", size: 120)
+                    VStack(spacing: 16) {
+                        ZStack {
+                            Circle()
+                                .fill(
+                                    RadialGradient(
+                                        colors: [EmeraldPalette.mintWhisper.opacity(0.32), .clear],
+                                        center: .center,
+                                        startRadius: 10,
+                                        endRadius: 86
+                                    )
+                                )
+                                .frame(width: 170, height: 170)
+                            FloatingSpotArt(name: "art_scan_barcode_beam", size: 126, breathing: true)
+                        }
                         Text("Point your iPhone at any barcode")
                             .font(YuckTypography.subheadline)
                             .foregroundStyle(.white)
                         Text("You can also search by product name or barcode below.")
                             .font(YuckTypography.proseSmall)
                             .multilineTextAlignment(.center)
-                            .foregroundStyle(.white.opacity(0.72))
+                            .foregroundStyle(.white.opacity(0.75))
                             .padding(.horizontal, 36)
                     }
                     .padding(.bottom, 120)
@@ -168,8 +180,9 @@ struct ScannerView: View {
                                 Text(latest.productName)
                                     .font(YuckTypography.listTitle)
                                     .foregroundStyle(theme.ink)
-                                    .lineLimit(1)
-                                Text("Last scanned · Tap to view full breakdown")
+                                    .lineLimit(2)
+                                    .fixedSize(horizontal: false, vertical: true)
+                                Text("Last scanned · Tap to view breakdown")
                                     .font(YuckTypography.caption)
                                     .foregroundStyle(theme.subtleInk)
                             }
@@ -186,7 +199,7 @@ struct ScannerView: View {
 
                 HStack(spacing: 10) {
                     YuckIconView(icon: .searchLens, size: 16, color: theme.subtleInk)
-                    TextField("Type barcode or product name...", text: $manualQuery)
+                    TextField("Search product or barcode...", text: $manualQuery)
                         .font(YuckTypography.prose)
                         .foregroundStyle(theme.ink)
                         .submitLabel(.search)

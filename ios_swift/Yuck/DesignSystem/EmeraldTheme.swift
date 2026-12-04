@@ -22,12 +22,12 @@ enum EmeraldPalette {
 
     // Deep Pine Dark Surfaces
     static let darkCanvas     = Color(hex: 0x081612)
-    static let darkCard       = Color(hex: 0x10251F)
-    static let darkSoft       = Color(hex: 0x16322A)
-    static let darkMist       = Color(hex: 0x1D4137)
-    static let darkHairline   = Color(hex: 0x20473C)
+    static let darkCard       = Color(hex: 0x142C24)
+    static let darkSoft       = Color(hex: 0x1A382E)
+    static let darkMist       = Color(hex: 0x20473B)
+    static let darkHairline   = Color(hex: 0x285447)
     static let darkInk        = Color(hex: 0xF0F6F4)
-    static let darkSubtleInk  = Color(hex: 0x95B4A9)
+    static let darkSubtleInk  = Color(hex: 0x9BBAB0)
 
     // Traffic-light Semantic Score Dots (used strictly on score indicators & alerts)
     static let scoreExcellent = Color(hex: 0x4CB572) // Crisp Botanical Emerald
@@ -63,6 +63,7 @@ struct EmeraldThemeValues: Sendable {
     var accent: Color { EmeraldPalette.vibrant }
     var mint: Color { EmeraldPalette.mintWhisper }
     var deep: Color { EmeraldPalette.deepForest }
+    var interactiveTint: Color { isDark ? EmeraldPalette.mintWhisper : EmeraldPalette.deepForest }
 
     var cardShadow: Color {
         isDark ? Color.black.opacity(0.28) : EmeraldPalette.deepForest.opacity(0.065)

@@ -81,35 +81,38 @@ struct PantryHistoryView: View {
                         .stroke(theme.hairline, lineWidth: 1)
                 }
 
-                // Rounded Filter Chips
-                ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(spacing: 8) {
-                        ForEach(PantryFilter.allCases, id: \.self) { f in
-                            let selected = filter == f
-                            Button {
-                                withAnimation(YuckMotion.snappy) {
-                                    filter = f
-                                }
-                            } label: {
-                                Text(f.rawValue)
-                                    .font(YuckTypography.caption)
-                                    .foregroundStyle(selected ? .white : theme.ink)
-                                    .padding(.horizontal, 13)
-                                    .padding(.vertical, 7)
-                                    .background(selected ? EmeraldPalette.deepForest : theme.card)
-                                    .clipShape(Capsule())
-                                    .overlay {
-                                        Capsule().stroke(selected ? EmeraldPalette.deepForest : theme.hairline, lineWidth: 1)
-                                    }
-                            }
-                            .buttonStyle(TactilePressStyle())
-                        }
-                    }
-                }
-            }
             .padding(.horizontal, 20)
             .padding(.top, 10)
             .padding(.bottom, 10)
+
+            // Edge-to-edge scrolling rounded filter chips
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 8) {
+                    ForEach(PantryFilter.allCases, id: \.self) { f in
+                        let selected = filter == f
+                        Button {
+                            withAnimation(YuckMotion.snappy) {
+                                filter = f
+                            }
+                        } label: {
+                            Text(f.rawValue)
+                                .font(YuckTypography.caption)
+                                .foregroundStyle(selected ? .white : theme.ink)
+                                .padding(.horizontal, 14)
+                                .padding(.vertical, 8)
+                                .background(selected ? EmeraldPalette.deepForest : theme.card)
+                                .clipShape(Capsule())
+                                .overlay {
+                                    Capsule().stroke(selected ? EmeraldPalette.deepForest : theme.hairline, lineWidth: 1)
+                                }
+                        }
+                        .buttonStyle(TactilePressStyle())
+                    }
+                }
+                .padding(.horizontal, 20)
+                .padding(.vertical, 4)
+            }
+            .padding(.bottom, 6)
 
             if filteredScans.isEmpty {
                 VStack(spacing: 16) {
@@ -139,7 +142,8 @@ struct PantryHistoryView: View {
                                     Text(rec.productName)
                                         .font(YuckTypography.listTitle)
                                         .foregroundStyle(theme.ink)
-                                        .lineLimit(1)
+                                        .lineLimit(2)
+                                        .fixedSize(horizontal: false, vertical: true)
                                     Text(rec.brand.isEmpty ? rec.categoryBucket : "\(rec.brand) · \(rec.categoryBucket)")
                                         .font(YuckTypography.proseSmall)
                                         .foregroundStyle(theme.subtleInk)
@@ -187,6 +191,7 @@ struct PantryHistoryView: View {
                 }
                 .listStyle(.plain)
                 .scrollContentBackground(.hidden)
+                .safeAreaPadding(.bottom, 96)
             }
         }
         .background(theme.canvas)

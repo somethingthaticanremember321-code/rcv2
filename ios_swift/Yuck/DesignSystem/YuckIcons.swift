@@ -306,8 +306,9 @@ struct YuckIconShape: Shape {
 
         case .globeLang:
             path.addEllipse(in: CGRect(x: ox + 0.16 * m, y: oy + 0.16 * m, width: 0.68 * m, height: 0.68 * m))
-            path.move(to: p(0.16, 0.50)); path.addLine(to: p(0.84, 0.50))
-            path.move(to: p(0.50, 0.16)); path.addLine(to: p(0.50, 0.84))
+            path.addEllipse(in: CGRect(x: ox + 0.34 * m, y: oy + 0.16 * m, width: 0.32 * m, height: 0.68 * m))
+            path.move(to: p(0.18, 0.38)); path.addLine(to: p(0.82, 0.38))
+            path.move(to: p(0.18, 0.62)); path.addLine(to: p(0.82, 0.62))
 
         case .bellDigest:
             path.move(to: p(0.24, 0.68))

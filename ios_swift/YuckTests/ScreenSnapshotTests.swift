@@ -31,8 +31,8 @@ final class ScreenSnapshotTests: XCTestCase {
             isCosmetic: false,
             score: poorVerdict.score,
             verdictRaw: poorVerdict.verdict.rawValue,
-            roast: "Tasty crunch packed with synthetic dyes and refined oils.",
-            overview: "Uses multiple artificial food dyes (Red 40, Yellow 5, Yellow 6) alongside corn, canola, and sunflower seed oils.",
+            roast: poorVerdict.roast ?? "Tasty crunch packed with synthetic dyes and refined oils.",
+            overview: poorVerdict.overview,
             facts: poorFacts,
             verdict: poorVerdict
         )
@@ -50,8 +50,8 @@ final class ScreenSnapshotTests: XCTestCase {
             isCosmetic: false,
             score: cleanVerdict.score,
             verdictRaw: cleanVerdict.verdict.rawValue,
-            roast: "Simple 5-ingredient cassava chips fried cleanly in avocado oil.",
-            overview: "Clean whole-food ingredients with pure avocado oil, organic certification, and zero synthetic additives.",
+            roast: cleanVerdict.roast ?? "Clean label gold. Keep this staple in your basket.",
+            overview: cleanVerdict.overview,
             facts: cleanFacts,
             verdict: cleanVerdict
         )
@@ -100,10 +100,10 @@ final class ScreenSnapshotTests: XCTestCase {
             let msg1 = ChatMessageRecord(role: "user", content: "What should I swap out from my recent scans?")
             let msg2 = ChatMessageRecord(
                 role: "assistant",
-                content: "Your Nacho Cheese Tortilla Chips scored 22/100 because of Red 40, Yellow 6, and refined seed oils. Swap to Siete Sea Salt Avocado Oil Chips (90/100) for a clean 5-ingredient crunch.",
-                suggestedSwapName: "Sea Salt Tortilla Chips (Avocado Oil)",
+                content: "Your Nacho Cheese Tortilla Chips scored \(poorRec.score)/100 because of Red 40, Yellow 5 & 6, and refined seed oils. Swap to Siete Sea Salt Tortilla Chips (\(cleanRec.score)/100) for a clean 5-ingredient crunch.",
+                suggestedSwapName: "Siete Sea Salt Chips",
                 suggestedSwapBrand: "Siete",
-                suggestedSwapScore: 90
+                suggestedSwapScore: cleanRec.score
             )
             ctx.insert(upg1)
             ctx.insert(shop1)

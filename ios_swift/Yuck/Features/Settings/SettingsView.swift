@@ -191,6 +191,7 @@ struct SettingsView: View {
                     }
                 }
                 .padding(20)
+                .padding(.bottom, 24)
             }
             .background(theme.canvas)
             .toolbar {
