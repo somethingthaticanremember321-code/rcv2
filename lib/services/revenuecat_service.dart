@@ -12,7 +12,13 @@ class RevenueCatService {
   // Pass live iOS public key via --dart-define=REVENUECAT_IOS_KEY=appl_...
   static const String _apiKeyIOS = String.fromEnvironment('REVENUECAT_IOS_KEY', defaultValue: '');
 
-  /// Initialize RevenueCat. Call once in main() before runApp.
+  static void Function(UserPlan)? _onPlanSynced;
+
+  static void setOnPlanSynced(void Function(UserPlan) callback) {
+    _onPlanSynced = callback;
+  }
+
+  /// Initialize RevenueCat. Call once in background startup or before paywall usage.
   static Future<void> initialize() async {
     await Purchases.setLogLevel(LogLevel.warn);
 
@@ -114,7 +120,7 @@ class RevenueCatService {
     try {
       final result = await Purchases.purchase(PurchaseParams.package(package));
       final customerInfo = result.customerInfo;
-      _syncPlanFromCustomerInfo(customerInfo);
+      _syncPlanFromCustomerInfo(customerInfo, logPurchase: true);
       return customerInfo;
     } on PlatformException catch (e) {
       final errorCode = PurchasesErrorHelper.getErrorCode(e);
@@ -157,7 +163,10 @@ class RevenueCatService {
   }
 
   /// Syncs the local Hive plan state from RevenueCat CustomerInfo.
-  static void _syncPlanFromCustomerInfo(CustomerInfo customerInfo) {
+  static void _syncPlanFromCustomerInfo(
+    CustomerInfo customerInfo, {
+    bool logPurchase = false,
+  }) {
     var newPlan = UserPlan.free;
 
     if (customerInfo.entitlements.all['yearly']?.isActive == true) {
@@ -171,10 +180,13 @@ class RevenueCatService {
       final box = Hive.box('settings');
       box.put('userPlan', newPlan.name);
     }
+    _onPlanSynced?.call(newPlan);
     debugPrint('RevenueCat: Synced local plan to ${newPlan.name}');
     if (newPlan != UserPlan.free) {
       AdsService.disposeAd();
-      AnalyticsService.logPurchaseComplete(newPlan.name);
+      if (logPurchase) {
+        AnalyticsService.logPurchaseComplete(newPlan.name);
+      }
     }
   }
 }

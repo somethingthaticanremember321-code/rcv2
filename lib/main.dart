@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
@@ -56,52 +57,24 @@ void main() async {
 
   await UsageService.init();
 
-  // Initialize Firebase
+  // Initialize Firebase & local SDK configs only before runApp so cold start never stalls
   await Firebase.initializeApp(
     options: DefaultFirebaseOptions.currentPlatform,
   );
 
-  // Initialize Supabase + anonymous session before RevenueCat UID linking
+  // Initialize Supabase local client synchronously (network anonymous session runs after frame 1)
   await Supabase.initialize(
     url: 'https://ltxehjhxigulawmknxrx.supabase.co',
     publishableKey: 'sb_publishable_hWiQx-5Ux1JA_CssBi_qbw_RbtentwU',
   );
-  final supabaseUid = await AiGateway.ensureAnonymousSession();
 
-  // Initialize RevenueCat SDK & link Supabase identity BEFORE deciding ad preload
-  await RevenueCatService.initialize();
-  await RevenueCatService.syncUserIdentity(supabaseUid);
-
-  final savedPlan = settingsBox.get('userPlan', defaultValue: 'free');
-  final isPro = savedPlan == 'pro' || savedPlan == 'yearly';
-  await AdsService.initialize(
-    shouldPreload: !isPro && UsageService.canWatchAdForScan(),
-  );
-
-  // Initialize AI Service
   try {
     await AIService.initializeModel();
   } catch (e) {
     debugPrint("AI Service initialization failed: $e");
   }
 
-  // remote config
-  try {
-    final remoteConfig = FirebaseRemoteConfig.instance;
-    await remoteConfig.setConfigSettings(RemoteConfigSettings(
-      fetchTimeout: const Duration(seconds: 30),
-      minimumFetchInterval: const Duration(hours: 1),
-    ));
-    await remoteConfig.setDefaults(const {
-      "paywall_price_text": "20 QAR Lifetime",
-      "paywall_subtitle": "Unlock unlimited scans forever. No subscriptions.",
-    });
-    await remoteConfig.fetchAndActivate();
-  } catch (e) {
-    debugPrint("Remote config failed to init: $e");
-  }
-
-  // Initialize PostHog with strict privacy masking enabled
+  // Initialize PostHog with strict privacy masking enabled before PostHogWidget mounts
   try {
     final posthogConfig = PostHogConfig('phc_CfnjTMP3ZUUP4gBjC6o7LgULB5AbssASQYxNDEHtnm82');
     posthogConfig.host = 'https://us.i.posthog.com';
@@ -123,7 +96,9 @@ void main() async {
         lower.contains('permissionrequestinprogress') ||
         lower.contains('another permission request is already in progress') ||
         lower.contains('controllerinitializing') ||
-        lower.contains('the mobilescannercontroller is still initializing');
+        lower.contains('controlleruninitialized') ||
+        lower.contains('the mobilescannercontroller is still initializing') ||
+        lower.contains('the mobilescannercontroller has not been initialized');
   }
 
   FlutterError.onError = (errorDetails) {
@@ -145,7 +120,55 @@ void main() async {
     return true;
   };
 
-  runApp(const ProviderScope(child: MyApp()));
+  final container = ProviderContainer();
+  RevenueCatService.setOnPlanSynced((plan) {
+    container.read(userPlanProvider.notifier).state = plan;
+  });
+
+  runApp(UncontrolledProviderScope(container: container, child: const MyApp()));
+
+  // Run all network-bound SDK initialization cleanly after the first frame renders.
+  unawaited(_bootstrapNetworkServices(settingsBox));
+}
+
+Future<void> _bootstrapNetworkServices(Box settingsBox) async {
+  try {
+    await RevenueCatService.initialize();
+  } catch (e) {
+    debugPrint('RevenueCat init error: $e');
+  }
+
+  try {
+    final supabaseUid = await AiGateway.ensureAnonymousSession();
+    await RevenueCatService.syncUserIdentity(supabaseUid);
+  } catch (e) {
+    debugPrint('Supabase/RevenueCat identity sync error: $e');
+  }
+
+  try {
+    final savedPlan = settingsBox.get('userPlan', defaultValue: 'free');
+    final isPro = savedPlan == 'pro' || savedPlan == 'yearly';
+    await AdsService.initialize(
+      shouldPreload: !isPro && UsageService.canWatchAdForScan(),
+    );
+  } catch (e) {
+    debugPrint('AdsService init error: $e');
+  }
+
+  try {
+    final remoteConfig = FirebaseRemoteConfig.instance;
+    await remoteConfig.setConfigSettings(RemoteConfigSettings(
+      fetchTimeout: const Duration(seconds: 10),
+      minimumFetchInterval: const Duration(hours: 1),
+    ));
+    await remoteConfig.setDefaults(const {
+      "paywall_price_text": "20 QAR Lifetime",
+      "paywall_subtitle": "Unlock unlimited scans forever. No subscriptions.",
+    });
+    await remoteConfig.fetchAndActivate();
+  } catch (e) {
+    debugPrint("Remote config failed to init: $e");
+  }
 }
 
 class MyApp extends ConsumerWidget {
@@ -215,14 +238,17 @@ class _AppShellState extends ConsumerState<AppShell> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _checkPrivacy();
       _initOfflineDB();
-      // Reset all re-engagement notification timers on every app open.
-      NotificationService.scheduleAllReminders(
-        currentStreak: GamificationService.dailyStreak,
-      ).then((_) {
-        // Schedule monthly report reminder sequentially
-        return NotificationService.scheduleMonthlyReport();
-      }).catchError((e) {
-        debugPrint('Notification scheduling caught error: $e');
+      // Defer notification init & timezone DB load briefly so frame 1 and
+      // camera permission prompts never contend or trigger ANRs.
+      Future<void>.delayed(const Duration(seconds: 3), () async {
+        try {
+          await NotificationService.scheduleAllReminders(
+            currentStreak: GamificationService.dailyStreak,
+          );
+          await NotificationService.scheduleMonthlyReport();
+        } catch (e) {
+          debugPrint('Notification scheduling caught error: $e');
+        }
       });
       // Check for a Play Store update silently in the background.
       _checkForUpdate();

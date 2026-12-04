@@ -122,9 +122,21 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen> {
     super.dispose();
   }
 
-  void _toggleTorch() {
-    setState(() => _torchEnabled = !_torchEnabled);
-    _cameraController.toggleTorch();
+  Future<void> _toggleTorch() async {
+    if (!_cameraController.value.isInitialized ||
+        !_cameraController.value.isRunning) {
+      return;
+    }
+    final next = !_torchEnabled;
+    setState(() => _torchEnabled = next);
+    try {
+      await _cameraController.toggleTorch();
+    } catch (e) {
+      debugPrint('MobileScanner toggleTorch error ignored: $e');
+      if (mounted) {
+        setState(() => _torchEnabled = !next);
+      }
+    }
   }
 
   void _toggleSound() {

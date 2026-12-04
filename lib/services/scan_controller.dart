@@ -12,6 +12,7 @@ import '../models/scan_item.dart';
 import '../providers/user_provider.dart';
 import 'ai_gateway.dart';
 import 'ai_service.dart';
+import 'analytics_service.dart';
 import 'label_ocr_service.dart';
 import 'product_lookup_service.dart';
 import 'scoring_service.dart';
@@ -164,6 +165,7 @@ class ScanController extends StateNotifier<ScanState> {
       if (!mounted || opId != _activeOperationId) return;
 
       if (lookupResult['networkError'] == true) {
+        AnalyticsService.logScanFailure('network_error');
         state = ScanState(
           status: ScanStatus.error,
           barcode: barcode,
@@ -174,6 +176,7 @@ class ScanController extends StateNotifier<ScanState> {
       }
 
       if (lookupResult['found'] != true) {
+        AnalyticsService.logScanFailure('not_found');
         state = ScanState(
           status: ScanStatus.notFound,
           barcode: barcode,
@@ -297,6 +300,7 @@ class ScanController extends StateNotifier<ScanState> {
       }
 
       if (initialFacts.isDataIncomplete) {
+        AnalyticsService.logScanSuccess(barcode);
         state = ScanState(
           status: ScanStatus.needsLabelScan,
           barcode: barcode,
@@ -306,6 +310,8 @@ class ScanController extends StateNotifier<ScanState> {
         return;
       }
 
+      AnalyticsService.logScanSuccess(barcode);
+      AnalyticsService.logScanResultShown(barcode, initialVerdict.score);
       state = ScanState(
         status: ScanStatus.scored,
         barcode: barcode,
