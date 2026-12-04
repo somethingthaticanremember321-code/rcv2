@@ -1,0 +1,13 @@
+{
+  "images": [
+    {
+      "filename": "art_empty_pantry_jar.png",
+      "idiom": "universal",
+      "scale": "1x"
+    }
+  ],
+  "info": {
+    "author": "xcode",
+    "version": 1
+  }
+}

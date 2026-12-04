@@ -1,0 +1,13 @@
+{
+  "images": [
+    {
+      "filename": "art_skin_oily_drop.png",
+      "idiom": "universal",
+      "scale": "1x"
+    }
+  ],
+  "info": {
+    "author": "xcode",
+    "version": 1
+  }
+}

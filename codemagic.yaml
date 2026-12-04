@@ -1,20 +1,114 @@
 workflows:
-  ios-release:
-    name: Yuck! iOS Release (TestFlight)
+  ios-swift-release:
+    name: Yuck! Native SwiftUI iOS Release (TestFlight)
     instance_type: mac_mini_m2
     max_build_duration: 60
 
-    # Configure an App Store Connect API key integration named "Yuck_ASC"
-    # in Codemagic UI: Teams/Account settings -> Integrations -> App Store Connect.
     integrations:
       app_store_connect: Yuck_ASC
 
     environment:
       groups:
-        # Create an environment variable group named "yuck_secrets" in Codemagic UI
-        # containing:
-        #   - REVENUECAT_IOS_KEY=appl_...
-        #   - CERTIFICATE_PRIVATE_KEY=(2048-bit RSA PEM private key)
+        - yuck_secrets
+      vars:
+        BUNDLE_ID: "com.zyad.yuck"
+        APP_STORE_APPLE_ID: 6840601343
+      xcode: latest
+
+    scripts:
+      - name: Guard RevenueCat & signing secrets
+        script: |
+          set -e
+          if [ -z "${REVENUECAT_IOS_KEY:-}" ]; then
+            echo "ERROR: REVENUECAT_IOS_KEY is empty in yuck_secrets."
+            exit 1
+          fi
+          case "$REVENUECAT_IOS_KEY" in
+            appl_*)
+              echo "OK: REVENUECAT_IOS_KEY verified."
+              ;;
+            *)
+              echo "ERROR: REVENUECAT_IOS_KEY must start with appl_."
+              exit 1
+              ;;
+          esac
+          if [ -z "${CERTIFICATE_PRIVATE_KEY:-}" ]; then
+            echo "ERROR: CERTIFICATE_PRIVATE_KEY is empty."
+            exit 1
+          fi
+
+      - name: Generate Xcode project via XcodeGen
+        script: |
+          set -e
+          brew list xcodegen >/dev/null 2>&1 || brew install xcodegen
+          cd ios_swift
+          xcodegen generate
+          ls -la Yuck.xcodeproj
+
+      - name: Run Swift XCTest suite on iOS Simulator
+        script: |
+          set -e
+          cd ios_swift
+          SIM_ID=$(xcrun simctl list devices available | grep -E "iPhone (16|15|14)" | head -n1 | grep -oE "[A-F0-9-]{36}" || true)
+          if [ -z "$SIM_ID" ]; then
+            SIM_ID=$(xcrun simctl list devices available | grep "iPhone" | head -n1 | grep -oE "[A-F0-9-]{36}")
+          fi
+          echo "Running YuckTests on Simulator: $SIM_ID"
+          xcodebuild test \
+            -project Yuck.xcodeproj \
+            -scheme Yuck \
+            -destination "platform=iOS Simulator,id=$SIM_ID" \
+            CODE_SIGNING_ALLOWED=NO \
+            REVENUECAT_IOS_KEY="appl_simulator_test_placeholder"
+
+      - name: Fetch App Store Connect signing files
+        script: |
+          set -e
+          keychain initialize
+          app-store-connect fetch-signing-files "$BUNDLE_ID" \
+            --type IOS_APP_STORE \
+            --create \
+            --certificate-key=@env:CERTIFICATE_PRIVATE_KEY
+          keychain add-certificates
+          cd ios_swift
+          xcode-project use-profiles
+
+      - name: Build and export signed Release IPA
+        script: |
+          set -e
+          cd ios_swift
+          xcodebuild archive \
+            -project Yuck.xcodeproj \
+            -scheme Yuck \
+            -configuration Release \
+            -archivePath "$CM_BUILD_DIR/Yuck.xcarchive" \
+            REVENUECAT_IOS_KEY="$REVENUECAT_IOS_KEY"
+
+          xcodebuild -exportArchive \
+            -archivePath "$CM_BUILD_DIR/Yuck.xcarchive" \
+            -exportPath "$CM_BUILD_DIR/ipa" \
+            -exportOptionsPlist /Users/builder/export_options.plist
+
+    artifacts:
+      - $CM_BUILD_DIR/ipa/*.ipa
+      - $HOME/Library/Developer/Xcode/DerivedData/**/Build/**/*.dSYM
+
+    publishing:
+      app_store_connect:
+        auth: integration
+        submit_to_testflight: true
+        submit_to_app_store: false
+
+  ios-release:
+    name: Yuck! iOS Release (TestFlight)
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+
+    integrations:
+      app_store_connect: Yuck_ASC
+
+    environment:
+      groups:
         - yuck_secrets
       vars:
         BUNDLE_ID: "com.zyad.yuck"
@@ -46,13 +140,6 @@ workflows:
             exit 1
           fi
           echo "OK: CERTIFICATE_PRIVATE_KEY is present."
-
-          if [ ! -f "ios/Runner/GoogleService-Info.plist" ]; then
-            echo "WARNING: ios/Runner/GoogleService-Info.plist is missing (note: .gitignore excludes it by default)."
-            echo "WARNING: Drop GoogleService-Info.plist into ios/Runner/ (and make sure CI has access) if native Firebase iOS services require it."
-          else
-            echo "OK: ios/Runner/GoogleService-Info.plist found."
-          fi
 
       - name: Install Flutter dependencies
         script: |
@@ -118,8 +205,6 @@ workflows:
 
       - name: Build release Android App Bundle
         script: |
-          # Note: android/app/build.gradle.kts requires android/key.properties + upload keystore
-          # (both are gitignored; provide them via Codemagic secrets/files before release builds).
           flutter build appbundle --release
 
     artifacts:
