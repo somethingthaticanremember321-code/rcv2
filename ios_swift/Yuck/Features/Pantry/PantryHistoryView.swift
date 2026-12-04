@@ -80,7 +80,7 @@ struct PantryHistoryView: View {
                     RoundedRectangle(cornerRadius: 14, style: .continuous)
                         .stroke(theme.hairline, lineWidth: 1)
                 }
-
+            }
             .padding(.horizontal, 20)
             .padding(.top, 10)
             .padding(.bottom, 10)

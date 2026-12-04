@@ -112,18 +112,27 @@ struct ShelfCompareView: View {
             }
         } label: {
             YuckCard(padding: 14) {
-                VStack(alignment: .leading, spacing: 6) {
+                VStack(alignment: .leading, spacing: 8) {
                     Text(title)
                         .font(YuckTypography.caption)
                         .foregroundStyle(theme.subtleInk)
+                    if let s = selected.wrappedValue {
+                        HStack(spacing: 8) {
+                            ProductThumbView(
+                                productName: s.productName,
+                                categoryBucket: s.categoryBucket,
+                                isCosmetic: s.isCosmetic,
+                                imageURL: s.decodedFacts?.imageURL,
+                                size: 38
+                            )
+                            YuckScoreBadge(score: s.score)
+                        }
+                    }
                     Text(selected.wrappedValue?.productName ?? "Choose item")
                         .font(YuckTypography.listTitle)
                         .foregroundStyle(theme.ink)
                         .lineLimit(2)
                         .multilineTextAlignment(.leading)
-                    if let s = selected.wrappedValue {
-                        YuckScoreBadge(score: s.score)
-                    }
                 }
             }
         }
