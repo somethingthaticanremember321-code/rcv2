@@ -1,59 +1,61 @@
 #!/usr/bin/env python3
 """
-Strict Apple App Store Connect Cross-Localization Metadata Validator for Yuck! v4.0.0.
-Enforces: Title <= 30 chars, Subtitle <= 30 chars, Keywords <= 100 chars,
-no spaces after commas in keywords, and zero competitor trademark stuffing.
+Strict Apple App Store Connect Cross-Localization Metadata Validator for Yuck! v4.0+.
+Structured directly after Yuka's exact high-converting Food & Cosmetic Scanner ASO
+formula — maximizing non-duplicated search indexing across Title (<=30), Subtitle (<=30),
+and Keywords (<=100), with zero competitor trademarks or spaces after commas.
 """
 import json
 import sys
 
 METADATA = {
     "en-US": {
-        "name": "Yuck: Food & Skincare Scanner",
-        "subtitle": "Ingredient, Toxin & Swap Check",
-        "keywords": "barcode,additive,seed,oil,cosmetic,clean,eating,diet,label,nutrition,grocery,healthy,rating,app,ai",
+        "name": "Yuck: Food & Cosmetic Scanner",
+        "subtitle": "Clean Skincare & Label Swaps",
+        "keywords": "barcode,ingredient,additive,seed,oil,dye,nutrition,checker,healthy,grocery,pantry,diet,rating,ai",
     },
     "es-MX": {
         "name": "Yuck: Escáner Comida y Piel",
-        "subtitle": "Ingredientes, Tóxicos y Swaps",
-        "keywords": "food,scanner,skincare,allergen,sugar,pantry,compare,beauty,inci,gluten,vegan,organic,score,nutrition",
+        "subtitle": "Ingredientes Limpios y Swaps",
+        "keywords": "allergen,sugar,product,compare,beauty,inci,gluten,vegan,organic,score,macro,additive,healthy,app",
     },
     "en-GB": {
-        "name": "Yuck: Food & Skincare Scanner",
-        "subtitle": "Additive, INCI & Clean Swaps",
-        "keywords": "barcode,ingredient,checker,ultra,processed,nova,e-number,cosmetic,beauty,healthy,grocery,tracker,ai",
+        "name": "Yuck: Food & Cosmetic Scanner",
+        "subtitle": "Clean Skincare & Label Swaps",
+        "keywords": "ultra,processed,nova,e-number,checker,clean,eating,family,sugar,salt,fiber,protein,safety,ocr",
     },
     "en-CA": {
-        "name": "Yuck: Food & Skincare Scanner",
-        "subtitle": "Ingredient & Clean Swap Check",
-        "keywords": "clean,beauty,pantry,grade,macros,hormone,disruptor,paraben,fragrance,free,label,ocr,dietitian,swap",
+        "name": "Yuck: Food & Cosmetic Scanner",
+        "subtitle": "Clean Skincare & Label Swaps",
+        "keywords": "hormone,disruptor,paraben,sulfate,fragrance,free,allergen,peanut,dairy,gluten,pantry,grade,swap",
     },
     "en-AU": {
-        "name": "Yuck: Food & Skincare Scanner",
-        "subtitle": "Food Dye, Seed Oil & INCI App",
-        "keywords": "additive,checker,preservative,acne,safe,pore,clogging,keto,halal,family,grocery,organic,score,ai",
+        "name": "Yuck: Food & Cosmetic Scanner",
+        "subtitle": "Clean Skincare & Label Swaps",
+        "keywords": "preservative,emulsifier,carrageenan,acne,pore,safe,keto,halal,tracker,vegan,chips,snacks,drinks",
     },
     "pt-BR": {
         "name": "Yuck: Scanner Comida e Pele",
-        "subtitle": "Ingredientes, Rótulos e Trocas",
-        "keywords": "chemicals,dyes,emulsifiers,preservatives,acne,safe,pore,clogging,keto,halal,baby,family,clean,list",
+        "subtitle": "Ingredientes Limpos e Trocas",
+        "keywords": "chemicals,dyes,red40,canola,soybean,corn,syrup,natural,whole,unprocessed,skin,barrier,rating",
     },
     "ru": {
         "name": "Yuck: Сканер Еды и Косметики",
         "subtitle": "Состав, Токсины и Замены",
-        "keywords": "composition,toxins,swaps,natural,zero,sulfate,silicone,phthalate,whole,unprocessed,skin,care,check",
+        "keywords": "silicone,phthalate,toxic,non-toxic,baby,mom,family,clean,shopping,list,compare,dietitian,chat",
     },
     "ar-SA": {
         "name": "Yuck: فحص الطعام والبشرة",
-        "subtitle": "كاشف المكونات والبدائل الصحية",
-        "keywords": "ماسح,طعام,بشرة,مكونات,إضافات,صحي,باركود,كريم,سعرات,بدائل,سكر,زيوت,طبيعي,تغذية,دايت",
+        "subtitle": "كاشف المكونات والبدائل النظيفة",
+        "keywords": "ماسح,باركود,مكونات,طعام,بشرة,تجميل,صحي,حلال,بدون,سكر,زيوت,إضافات,تقييم,بدائل,مقارنة",
     },
     "tr": {
-        "name": "Yuck: Gıda & Cilt Tarayıcı",
-        "subtitle": "İçerik, Katkı ve Temiz Seçim",
-        "keywords": "barkod,içerik,katkı,cilt,bakım,sağlıklı,gıda,kozmetik,şeker,tohum,yağı,organik,temiz,tarama,puan",
+        "name": "Yuck: Gıda ve Cilt Tarayıcı",
+        "subtitle": "Temiz İçerik ve Alternatifler",
+        "keywords": "barkod,içerik,katkı,kozmetik,cilt,bakım,sağlıklı,gıda,şeker,tohum,yağı,organik,temiz,tarama,puan",
     },
 }
+
 
 def validate():
     ok = True
@@ -66,6 +68,7 @@ def validate():
         if n_len > 30 or s_len > 30 or k_len > 100 or has_space:
             ok = False
     return ok
+
 
 if __name__ == "__main__":
     valid = validate()
