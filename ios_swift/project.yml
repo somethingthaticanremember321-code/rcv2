@@ -46,7 +46,7 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: com.zyad.yuck
         PRODUCT_NAME: Yuck
         MARKETING_VERSION: "4.0.0"
-        CURRENT_PROJECT_VERSION: "121"
+        CURRENT_PROJECT_VERSION: "122"
         INFOPLIST_FILE: Yuck/Resources/Info.plist
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         GENERATE_INFOPLIST_FILE: NO
