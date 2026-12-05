@@ -5,9 +5,12 @@ struct SettingsView: View {
     @Environment(\.emeraldTheme) private var theme
     @Environment(\.dismiss) private var dismiss
 
+    var isModal: Bool = false
+
     @State private var newBlacklistItem: String = ""
     @State private var restoreStatus: String? = nil
     @State private var showPaywallSheet: Bool = false
+    @State private var showReportsSheet: Bool = false
 
     var body: some View {
         NavigationStack {
@@ -18,7 +21,64 @@ struct SettingsView: View {
                         .foregroundStyle(theme.ink)
                         .padding(.horizontal, 4)
 
-                    // Appearance & Language Card
+                    // Profile Card: Health Goal + Diet + Skin Type (Dual Food & Cosmetic!)
+                    YuckCard(padding: 16) {
+                        VStack(spacing: 0) {
+                            YuckListRow(
+                                icon: .appleWhole,
+                                iconTint: EmeraldPalette.vibrant,
+                                title: "Health Focus",
+                                subtitle: appState.profile.goals.first?.plainTitle ?? "Eat cleaner food"
+                            ) {
+                                Menu("Change") {
+                                    ForEach(HealthGoal.allCases) { goal in
+                                        Button(goal.plainTitle) {
+                                            appState.profile.goals = [goal]
+                                        }
+                                    }
+                                }
+                                .font(YuckTypography.proseSmall)
+                                .foregroundStyle(EmeraldPalette.vibrant)
+                            }
+
+                            YuckListRow(
+                                icon: .checklistSprout,
+                                iconTint: EmeraldPalette.deepForest,
+                                title: "Dietary Preference",
+                                subtitle: appState.profile.diet.plainTitle
+                            ) {
+                                Menu("Change") {
+                                    ForEach(DietFramework.allCases) { diet in
+                                        Button(diet.plainTitle) {
+                                            appState.profile.diet = diet
+                                        }
+                                    }
+                                }
+                                .font(YuckTypography.proseSmall)
+                                .foregroundStyle(EmeraldPalette.vibrant)
+                            }
+
+                            YuckListRow(
+                                icon: .cosmeticDrop,
+                                iconTint: EmeraldPalette.vibrant,
+                                title: "Your Skin Type",
+                                subtitle: appState.profile.skinProfile.plainTitle,
+                                showDivider: false
+                            ) {
+                                Menu("Change") {
+                                    ForEach(SkinProfile.allCases) { skin in
+                                        Button(skin.plainTitle) {
+                                            appState.profile.skinProfile = skin
+                                        }
+                                    }
+                                }
+                                .font(YuckTypography.proseSmall)
+                                .foregroundStyle(EmeraldPalette.vibrant)
+                            }
+                        }
+                    }
+
+                    // Appearance, Serving Mode & Feedback Tone
                     YuckCard(padding: 16) {
                         VStack(spacing: 0) {
                             YuckListRow(
@@ -53,15 +113,33 @@ struct SettingsView: View {
                             }
 
                             YuckListRow(
+                                icon: .compareScale,
+                                iconTint: EmeraldPalette.vibrant,
+                                title: "Default Serving View",
+                                subtitle: appState.profile.usePerServing ? "Per Serving when available" : "Per 100 g standard"
+                            ) {
+                                Toggle("", isOn: Binding(
+                                    get: { appState.profile.usePerServing },
+                                    set: { appState.profile.usePerServing = $0 }
+                                ))
+                                .labelsHidden()
+                                .tint(EmeraldPalette.vibrant)
+                            }
+
+                            YuckListRow(
                                 icon: .dietitianSpark,
                                 iconTint: EmeraldPalette.deepForest,
-                                title: "Feedback Tone",
-                                subtitle: appState.profile.aiPersonality.plainTitle,
+                                title: "AI Roast & Tone",
+                                subtitle: appState.profile.showFunnyRoast ? appState.profile.aiPersonality.plainTitle : "Serious clinical mode",
                                 showDivider: false
                             ) {
                                 Menu("Change") {
+                                    Button(appState.profile.showFunnyRoast ? "Turn Off Roast" : "Turn On Roast") {
+                                        appState.profile.showFunnyRoast.toggle()
+                                    }
                                     ForEach(AIPersonality.allCases) { mood in
                                         Button(mood.plainTitle) {
+                                            appState.profile.showFunnyRoast = true
                                             appState.profile.aiPersonality = mood
                                         }
                                     }
@@ -69,6 +147,40 @@ struct SettingsView: View {
                                 .font(YuckTypography.proseSmall)
                                 .foregroundStyle(EmeraldPalette.vibrant)
                             }
+                        }
+                    }
+
+                    // Reports & Ingredient Guides Card
+                    YuckCard(padding: 16) {
+                        VStack(spacing: 0) {
+                            Button {
+                                showReportsSheet = true
+                            } label: {
+                                YuckListRow(
+                                    icon: .pantryJar,
+                                    iconTint: EmeraldPalette.deepForest,
+                                    title: "Weekly & Monthly Reports",
+                                    subtitle: "Score trends, clean swaps & exposure breakdown"
+                                ) {
+                                    YuckIconView(icon: .arrowRight, size: 14, color: theme.subtleInk)
+                                }
+                            }
+                            .buttonStyle(.plain)
+
+                            NavigationLink {
+                                LearnGuideView()
+                            } label: {
+                                YuckListRow(
+                                    icon: .flaskToxin,
+                                    iconTint: EmeraldPalette.vibrant,
+                                    title: "Ingredients & Additives Guide",
+                                    subtitle: "Learn about E-numbers, seed oils & cosmetic INCI",
+                                    showDivider: false
+                                ) {
+                                    YuckIconView(icon: .arrowRight, size: 14, color: theme.subtleInk)
+                                }
+                            }
+                            .buttonStyle(.plain)
                         }
                     }
 
@@ -80,7 +192,7 @@ struct SettingsView: View {
                                 .foregroundStyle(theme.ink)
 
                             HStack(spacing: 8) {
-                                TextField("Add ingredient (e.g. Soy)...", text: $newBlacklistItem)
+                                TextField("Add ingredient (e.g. Fragrance, Soy)...", text: $newBlacklistItem)
                                     .font(YuckTypography.proseSmall)
                                     .padding(.horizontal, 12)
                                     .frame(height: 40)
@@ -126,7 +238,7 @@ struct SettingsView: View {
                                     icon: .crownWinner,
                                     iconTint: EmeraldPalette.vibrant,
                                     title: appState.isPro ? "Yuck! Pro Active" : "Upgrade to Yuck! Pro",
-                                    subtitle: appState.isPro ? "Unlimited ad-free access" : "\(appState.remainingFreeScans) free scans remaining"
+                                    subtitle: appState.isPro ? "Unlimited ad-free scans & AI" : "\(appState.remainingFreeScans) free scans remaining"
                                 ) {
                                     YuckIconView(icon: .arrowRight, size: 14, color: theme.subtleInk)
                                 }
@@ -174,13 +286,13 @@ struct SettingsView: View {
 
                             Button {
                                 appState.profile.hasCompletedOnboarding = false
-                                dismiss()
+                                if isModal { dismiss() }
                             } label: {
                                 YuckListRow(
                                     icon: .homeLeaf,
                                     iconTint: EmeraldPalette.vibrant,
                                     title: "Replay Welcome Guide",
-                                    subtitle: "Re-pick your goals & avoid list",
+                                    subtitle: "Re-pick your food & skin goals",
                                     showDivider: false
                                 ) {
                                     YuckIconView(icon: .arrowRight, size: 14, color: theme.subtleInk)
@@ -190,22 +302,28 @@ struct SettingsView: View {
                         }
                     }
                 }
-                .padding(20)
-                .padding(.bottom, 24)
+                .padding(.horizontal, 20)
+                .padding(.top, 10)
+                .padding(.bottom, isModal ? 32 : 108)
             }
             .background(theme.canvas)
             .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button { dismiss() } label: {
-                        ZStack {
-                            Circle().fill(theme.card).frame(width: 34, height: 34)
-                            YuckIconView(icon: .closeCross, size: 14, color: theme.ink)
+                if isModal {
+                    ToolbarItem(placement: .topBarTrailing) {
+                        Button { dismiss() } label: {
+                            ZStack {
+                                Circle().fill(theme.card).frame(width: 34, height: 34)
+                                YuckIconView(icon: .closeCross, size: 14, color: theme.ink)
+                            }
                         }
                     }
                 }
             }
             .sheet(isPresented: $showPaywallSheet) {
                 EmeraldPaywallView(isFromOnboarding: false)
+            }
+            .sheet(isPresented: $showReportsSheet) {
+                PantryReportsView()
             }
         }
     }

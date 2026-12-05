@@ -7,6 +7,11 @@ struct RootTabView: View {
     var body: some View {
         @Bindable var bindable = appState
 
+        let notFoundBinding = Binding<Bool>(
+            get: { appState.pendingNotFoundBarcode != nil && !appState.isScannerPresented },
+            set: { if !$0 { appState.pendingNotFoundBarcode = nil } }
+        )
+
         ZStack {
             theme.canvas.ignoresSafeArea()
 
@@ -14,12 +19,12 @@ struct RootTabView: View {
                 switch appState.activeTab {
                 case .home:
                     HomeCockpitView()
-                case .checklist:
-                    BetterScansView()
-                case .pantry:
-                    PantryHistoryView()
+                case .activity:
+                    ActivityView()
                 case .dietitian:
                     DietitianChatView()
+                case .settings:
+                    SettingsView(isModal: false)
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -41,6 +46,33 @@ struct RootTabView: View {
         }) { record in
             ProductVerdictView(record: record)
         }
+        .sheet(item: $bindable.pendingLabelPrompt) { prompt in
+            ScanLabelPromptSheet(prompt: prompt)
+                .presentationDetents([.large])
+        }
+        .sheet(isPresented: notFoundBinding) {
+            if let code = appState.pendingNotFoundBarcode {
+                NotFoundSheet(barcode: code)
+                    .presentationDetents([.large])
+            }
+        }
+        .sheet(isPresented: $bindable.isSearchSheetPresented) {
+            SearchSheetView()
+                .presentationDetents([.large])
+        }
+        .sheet(isPresented: $bindable.isCompareSheetPresented) {
+            NavigationStack {
+                ShelfCompareView()
+                    .navigationTitle("Compare Products")
+                    .navigationBarTitleDisplayMode(.inline)
+                    .toolbar {
+                        ToolbarItem(placement: .topBarTrailing) {
+                            Button("Close") { appState.isCompareSheetPresented = false }
+                                .foregroundStyle(EmeraldPalette.vibrant)
+                        }
+                    }
+            }
+        }
         .sheet(isPresented: $bindable.isPaywallPresented) {
             EmeraldPaywallView(isFromOnboarding: false)
         }
@@ -60,7 +92,7 @@ private struct FloatingTabDock: View {
     var body: some View {
         HStack(spacing: 4) {
             tabItem(.home, icon: .homeLeaf, label: appState.t("tab_home"))
-            tabItem(.checklist, icon: .checklistSprout, label: appState.t("tab_checklist"))
+            tabItem(.activity, icon: .pantryJar, label: appState.t("tab_activity"))
 
             // Center Scan Action
             Button {
@@ -86,8 +118,8 @@ private struct FloatingTabDock: View {
             .accessibilityLabel(appState.t("tab_scan"))
             .frame(width: 64)
 
-            tabItem(.pantry, icon: .pantryJar, label: appState.t("tab_pantry"))
             tabItem(.dietitian, icon: .dietitianSpark, label: appState.t("tab_dietitian"))
+            tabItem(.settings, icon: .filterSliders, label: appState.t("tab_settings"))
         }
         .padding(.horizontal, 10)
         .padding(.vertical, 8)

@@ -71,17 +71,17 @@ struct OnboardingStep1Welcome: View {
                 YuckCard(padding: 16) {
                     VStack(spacing: 0) {
                         YuckListRow(
-                            icon: .shieldCheck,
+                            icon: .appleWhole,
                             iconTint: EmeraldPalette.vibrant,
-                            title: "Plain-English ingredient checks",
-                            subtitle: "Spots sneaky sugars, seed oils, dyes & harsh skin irritants"
+                            title: "Food, snacks & drinks",
+                            subtitle: "Spots sneaky sugars, seed oils, dyes & ultra-processed gums"
                         ) { EmptyView() }
 
                         YuckListRow(
-                            icon: .checklistSprout,
+                            icon: .cosmeticDrop,
                             iconTint: EmeraldPalette.vibrant,
-                            title: "Better swaps you'll actually buy",
-                            subtitle: "No guilt — every low score pairs with cleaner choices",
+                            title: "Cosmetics, skincare & haircare",
+                            subtitle: "Catches parabens, sulfates, fragrance allergens & pore-cloggers",
                             showDivider: false
                         ) { EmptyView() }
                     }
@@ -248,7 +248,7 @@ struct OnboardingStep4Avoid: View {
     let onContinue: () -> Void
 
     @State private var customToken: String = ""
-    private let quickAllergens = ["Peanuts", "Milk", "Soy", "Wheat", "Palm Oil"]
+    private let quickAllergens = ["Peanuts", "Milk", "Soy", "Parabens", "Fragrance", "Palm Oil"]
 
     var body: some View {
         ScrollView(showsIndicators: false) {

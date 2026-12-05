@@ -47,4 +47,14 @@ enum DemoProducts {
         cosmeticIngredients: CosmeticDatabase.extractIngredients(from: "Aqua, Glycerin, Niacinamide, Ceramide NP, Panthenol, Tocopherol, Squalane"),
         sources: ["database": .database]
     )
+
+    static let demoPoorCosmeticFacts = ProductFacts(
+        barcode: "0305730150425",
+        name: "Scented Radiance Body Lotion",
+        brand: "Conventional Glow",
+        category: .cosmetic,
+        ingredientsText: "Aqua, Glycerin, Fragrance (Parfum), Propylparaben, Butylparaben, Alcohol Denat, Sodium Lauryl Sulfate",
+        cosmeticIngredients: CosmeticDatabase.extractIngredients(from: "Aqua, Glycerin, Fragrance (Parfum), Propylparaben, Butylparaben, Alcohol Denat, Sodium Lauryl Sulfate"),
+        sources: ["database": .database]
+    )
 }

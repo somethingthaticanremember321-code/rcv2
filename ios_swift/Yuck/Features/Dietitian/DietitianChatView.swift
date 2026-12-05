@@ -114,7 +114,20 @@ struct DietitianChatView: View {
                         }
                     }
                     .padding(.horizontal, 20)
-                    .padding(.vertical, 10)
+                    .padding(.top, 10)
+                    .padding(.bottom, 10)
+                }
+                .onAppear {
+                    if let pending = appState.pendingDietitianPrompt, !pending.isEmpty {
+                        appState.pendingDietitianPrompt = nil
+                        sendPrompt(pending)
+                    }
+                }
+                .onChange(of: appState.pendingDietitianPrompt) { _, next in
+                    if let pending = next, !pending.isEmpty {
+                        appState.pendingDietitianPrompt = nil
+                        sendPrompt(pending)
+                    }
                 }
                 .onChange(of: messages.count) { _, _ in
                     if let last = messages.last {

@@ -1,6 +1,78 @@
 import SwiftUI
 import AVFoundation
 
+struct OnboardingStepDietAndSkin: View {
+    @Environment(AppState.self) private var appState
+    @Environment(\.emeraldTheme) private var theme
+    @Binding var hapticTrigger: Int
+    let onContinue: () -> Void
+
+    var body: some View {
+        ScrollView(showsIndicators: false) {
+            VStack(alignment: .leading, spacing: 20) {
+                VStack(alignment: .leading, spacing: 8) {
+                    Text("Your food & skin profile")
+                        .font(YuckTypography.screenTitle)
+                        .foregroundStyle(theme.ink)
+                    Text("Yuck! uses both to score groceries and beauty formulas accurately.")
+                        .font(YuckTypography.prose)
+                        .foregroundStyle(theme.subtleInk)
+                }
+
+                VStack(alignment: .leading, spacing: 8) {
+                    Text("Food Preference")
+                        .font(YuckTypography.caption)
+                        .foregroundStyle(EmeraldPalette.vibrant)
+                    ForEach(DietFramework.allCases) { diet in
+                        let selected = appState.profile.diet == diet
+                        YuckChoiceCard(
+                            title: diet.plainTitle,
+                            subtitle: diet.plainSubtitle,
+                            artwork: diet.artwork,
+                            compact: true,
+                            isSelected: selected,
+                            showCheckmark: true
+                        ) {
+                            withAnimation(YuckMotion.snappy) {
+                                appState.profile.diet = diet
+                            }
+                            hapticTrigger += 1
+                        }
+                    }
+                }
+
+                VStack(alignment: .leading, spacing: 8) {
+                    Text("Skin Type (for Skincare & Cosmetics)")
+                        .font(YuckTypography.caption)
+                        .foregroundStyle(EmeraldPalette.vibrant)
+                    ForEach(SkinProfile.allCases) { skin in
+                        let selected = appState.profile.skinProfile == skin
+                        YuckChoiceCard(
+                            title: skin.plainTitle,
+                            subtitle: skin.plainSubtitle,
+                            artwork: skin.artwork,
+                            compact: true,
+                            isSelected: selected,
+                            showCheckmark: true
+                        ) {
+                            withAnimation(YuckMotion.snappy) {
+                                appState.profile.skinProfile = skin
+                            }
+                            hapticTrigger += 1
+                        }
+                    }
+                }
+            }
+            .padding(.horizontal, 20)
+            .padding(.top, 8)
+            .padding(.bottom, 108)
+        }
+        .safeAreaInset(edge: .bottom) {
+            OnboardingStickyCTA(title: "Continue", action: onContinue)
+        }
+    }
+}
+
 struct OnboardingStep5Diet: View {
     @Environment(AppState.self) private var appState
     @Environment(\.emeraldTheme) private var theme

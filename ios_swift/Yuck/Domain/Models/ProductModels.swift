@@ -171,6 +171,7 @@ struct Alternative: Codable, Sendable, Identifiable, Equatable {
     var reason: String? = nil
     var cleanHighlights: [String] = []
     var barcode: String? = nil
+    var imageURL: String? = nil
 }
 
 struct ScoreBreakdown: Codable, Sendable, Equatable {

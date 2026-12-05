@@ -19,15 +19,90 @@ struct ProductVerdictView: View {
     @State private var inspectedItem: InspectableIngredient? = nil
     @State private var isSharePresented: Bool = false
     @State private var addedToast: String? = nil
+    @State private var showPerServing: Bool = false
+    @State private var breakdownExpanded: Bool = true
+    @State private var didSyncDefaultServing: Bool = false
 
     var body: some View {
-        let facts = record.decodedFacts ?? ProductFacts(name: record.productName, brand: record.brand)
+        let facts = record.decodedFacts ?? ProductFacts(
+            barcode: record.barcode,
+            name: record.productName,
+            brand: record.brand,
+            category: record.isCosmetic ? .cosmetic : .food
+        )
         let verdict = record.decodedVerdict ?? ScoringEngine.scoreProduct(facts, profile: appState.profile)
+        let servingFactor: Double = {
+            guard showPerServing, let sg = facts.servingSizeG, sg > 0 else { return 1.0 }
+            return sg / 100.0
+        }()
+        let unitLabel: String = {
+            if showPerServing, let sg = facts.servingSizeG, sg > 0 {
+                return "per serving (\(Int(sg.rounded()))g)"
+            }
+            return "per 100 g"
+        }()
 
         NavigationStack {
             ScrollView(showsIndicators: false) {
                 VStack(alignment: .leading, spacing: 16) {
-                    // Blacklist Alert Banner
+                    // Non-blocking AI Enrichment Status Pill
+                    if appState.isEnrichingVerdict {
+                        HStack(spacing: 8) {
+                            ProgressView()
+                                .scaleEffect(0.8)
+                                .tint(EmeraldPalette.deepForest)
+                            Text("Refining ingredients & cleaner swaps...")
+                                .font(YuckTypography.caption)
+                                .foregroundStyle(EmeraldPalette.deepForest)
+                        }
+                        .padding(.horizontal, 14)
+                        .padding(.vertical, 8)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .background(EmeraldPalette.mintWhisper.opacity(0.45))
+                        .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+                    }
+
+                    // Estimate Warning Banner (Anti-Misinfo Transparency)
+                    if verdict.hasEstimates {
+                        YuckCard(
+                            background: theme.warnBand,
+                            cornerRadius: 18,
+                            padding: 14,
+                            borderColor: theme.warnInk.opacity(0.35)
+                        ) {
+                            HStack(spacing: 12) {
+                                YuckIconView(icon: .ocrDocument, size: 19, color: theme.warnInk)
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text("Estimated score (missing full label)")
+                                        .font(YuckTypography.caption)
+                                        .foregroundStyle(theme.warnInk)
+                                    Text("Scan the back label to verify every ingredient.")
+                                        .font(YuckTypography.proseSmall)
+                                        .foregroundStyle(theme.ink)
+                                }
+                                Spacer()
+                                Button {
+                                    appState.pendingLabelPrompt = PendingLabelPrompt(
+                                        barcode: record.barcode,
+                                        facts: facts,
+                                        verdict: verdict
+                                    )
+                                    dismiss()
+                                } label: {
+                                    Text("Scan Label")
+                                        .font(YuckTypography.caption)
+                                        .foregroundStyle(.white)
+                                        .padding(.horizontal, 10)
+                                        .padding(.vertical, 6)
+                                        .background(EmeraldPalette.deepForest)
+                                        .clipShape(Capsule())
+                                }
+                                .buttonStyle(TactilePressStyle())
+                            }
+                        }
+                    }
+
+                    // Personal Blacklist Alert Banner
                     if !verdict.triggeredBlacklistMatches.isEmpty {
                         YuckCard(
                             background: theme.badBand,
@@ -49,7 +124,7 @@ struct ProductVerdictView: View {
                         }
                     }
 
-                    // Visual Product Hero Card (Product Imagery + Full Title + Animated Score Ring)
+                    // Visual Product Hero Card (Packshot + Title + Score Ring + Quick Actions)
                     YuckCard(padding: 18) {
                         VStack(alignment: .leading, spacing: 16) {
                             HStack(alignment: .center, spacing: 14) {
@@ -69,6 +144,9 @@ struct ProductVerdictView: View {
                                         Text(appState.t(verdict.verdict.localizedKey))
                                             .font(YuckTypography.caption)
                                             .foregroundStyle(theme.verdictColor(for: verdict.score))
+                                        Text("· \(record.isCosmetic ? "Beauty" : "Food")")
+                                            .font(YuckTypography.caption)
+                                            .foregroundStyle(theme.subtleInk)
                                     }
 
                                     Text(record.productName)
@@ -86,7 +164,7 @@ struct ProductVerdictView: View {
                                 AnimatedScoreRing(score: verdict.score, size: 68, lineWidth: 7)
                             }
 
-                            if let roast = verdict.roast, !roast.isEmpty {
+                            if appState.profile.showFunnyRoast, let roast = verdict.roast, !roast.isEmpty {
                                 Text(roast)
                                     .font(YuckTypography.proseStrong)
                                     .foregroundStyle(theme.ink)
@@ -97,7 +175,7 @@ struct ProductVerdictView: View {
                                     .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
                             }
 
-                            HStack(spacing: 10) {
+                            HStack(spacing: 8) {
                                 actionPill(
                                     icon: .heartSave,
                                     label: record.isFavorite ? "Saved" : "Save",
@@ -106,9 +184,12 @@ struct ProductVerdictView: View {
                                     record.isFavorite.toggle()
                                     try? modelContext.save()
                                 }
+                                actionPill(icon: .dietitianSpark, label: "Ask AI") {
+                                    appState.askAIAboutProduct(record)
+                                }
                                 actionPill(icon: .compareScale, label: "Compare") {
                                     appState.comparePrefillRecord = record
-                                    appState.pendingPostDismissAction = .showScanner(.compare)
+                                    appState.pendingPostDismissAction = .showCompare
                                     dismiss()
                                 }
                                 actionPill(icon: .shareUp, label: "Share") {
@@ -119,8 +200,19 @@ struct ProductVerdictView: View {
                     }
                     .staggeredEntrance(0)
 
-                    // Visual Quick Glance Tiles (Replaces long wall of prose)
-                    let quickTiles = buildQuickTiles(facts: facts, verdict: verdict)
+                    // Per 100g / Per Serving Toggle (Food only when serving info available)
+                    if !verdict.isCosmetic && (facts.servingSizeG ?? 0) > 0 {
+                        SlidingSegmentControl(
+                            options: [
+                                (false, "Per 100 g"),
+                                (true, "Per Serving (\(Int((facts.servingSizeG ?? 30).rounded()))g)")
+                            ],
+                            selection: $showPerServing
+                        )
+                    }
+
+                    // Quick Glance 2x2 Metric Tiles
+                    let quickTiles = buildQuickTiles(facts: facts, verdict: verdict, factor: servingFactor, unitLabel: unitLabel)
                     if !quickTiles.isEmpty {
                         LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)], spacing: 10) {
                             ForEach(quickTiles) { tile in
@@ -150,6 +242,16 @@ struct ProductVerdictView: View {
                         .staggeredEntrance(1)
                     }
 
+                    // Score Breakdown Card (60 Nutrition / 30 Additives / 10 Processing + Fairness Cap)
+                    if let bd = verdict.breakdown {
+                        scoreBreakdownSection(bd, score: verdict.score)
+                    }
+
+                    // Energy Split Bar (Caloric macro split for Food)
+                    if !verdict.isCosmetic, let nut = facts.nutrition, hasMacroData(nut) {
+                        energySplitSection(nut, factor: servingFactor)
+                    }
+
                     // What to watch out for (Negatives)
                     if !verdict.negatives.isEmpty {
                         VStack(alignment: .leading, spacing: 8) {
@@ -159,7 +261,7 @@ struct ProductVerdictView: View {
                                     .foregroundStyle(theme.ink)
                                 Spacer()
                                 if !verdict.isCosmetic {
-                                    Text("per 100 g")
+                                    Text(unitLabel)
                                         .font(YuckTypography.caption)
                                         .foregroundStyle(theme.subtleInk)
                                 }
@@ -170,14 +272,15 @@ struct ProductVerdictView: View {
                                 VStack(spacing: 0) {
                                     ForEach(Array(verdict.negatives.enumerated()), id: \.element.id) { idx, row in
                                         let dotColor = row.level == .bad ? theme.badInk : theme.warnInk
-                                        let displayVal = row.id == "personal_blacklist" ? "Flagged" : row.valueText
+                                        let displayVal = formattedFactValue(row: row, factor: servingFactor)
                                         Button {
                                             inspectedItem = InspectableIngredient(
                                                 name: row.detailItems.first ?? appState.t(row.labelKey),
                                                 subtitle: row.detailItems.joined(separator: ", "),
                                                 riskLevel: row.level == .bad ? .high : .moderate,
-                                                regulatoryNote: AdditiveDatabase.getMetadata(for: row.detailItems.first ?? row.id)?.concern
-                                                    ?? "Flagged based on your active ingredient preferences."
+                                                regulatoryNote: CosmeticDatabase.evaluateIngredient(row.detailItems.first ?? row.id).explanation
+                                                    ?? AdditiveDatabase.getMetadata(for: row.detailItems.first ?? row.id)?.concern
+                                                    ?? "Flagged based on ingredient safety thresholds & your active avoid rules."
                                             )
                                         } label: {
                                             YuckListRow(
@@ -211,7 +314,7 @@ struct ProductVerdictView: View {
                                     .foregroundStyle(theme.ink)
                                 Spacer()
                                 if !verdict.isCosmetic {
-                                    Text("per 100 g")
+                                    Text(unitLabel)
                                         .font(YuckTypography.caption)
                                         .foregroundStyle(theme.subtleInk)
                                 }
@@ -227,7 +330,7 @@ struct ProductVerdictView: View {
                                             subtitle: row.detailItems.isEmpty ? nil : row.detailItems.prefix(3).joined(separator: ", "),
                                             showDivider: idx < verdict.positives.count - 1
                                         ) {
-                                            Text(row.valueText)
+                                            Text(formattedFactValue(row: row, factor: servingFactor))
                                                 .font(YuckTypography.proseStrong)
                                                 .foregroundStyle(EmeraldPalette.vibrant)
                                         }
@@ -238,7 +341,22 @@ struct ProductVerdictView: View {
                         .staggeredEntrance(3)
                     }
 
-                    // Recommended Clean Swaps with Product Imagery
+                    // In Short Overview Card
+                    if !verdict.overview.isEmpty {
+                        YuckCard(padding: 16) {
+                            VStack(alignment: .leading, spacing: 6) {
+                                Text("In short")
+                                    .font(YuckTypography.caption)
+                                    .foregroundStyle(EmeraldPalette.vibrant)
+                                Text(verdict.overview)
+                                    .font(YuckTypography.proseSmall)
+                                    .foregroundStyle(theme.ink)
+                                    .fixedSize(horizontal: false, vertical: true)
+                            }
+                        }
+                    }
+
+                    // Cleaner Swaps (Tappable to preview full alternative!)
                     if !verdict.alternatives.isEmpty {
                         VStack(alignment: .leading, spacing: 8) {
                             HStack {
@@ -254,22 +372,37 @@ struct ProductVerdictView: View {
                                 VStack(spacing: 0) {
                                     ForEach(Array(verdict.alternatives.enumerated()), id: \.element.id) { idx, alt in
                                         HStack(spacing: 12) {
-                                            ProductThumbView(
-                                                productName: alt.name,
-                                                categoryBucket: record.categoryBucket,
-                                                isCosmetic: record.isCosmetic,
-                                                size: 44
-                                            )
-                                            VStack(alignment: .leading, spacing: 2) {
-                                                Text(alt.name)
-                                                    .font(YuckTypography.listTitle)
-                                                    .foregroundStyle(theme.ink)
-                                                    .lineLimit(2)
-                                                Text("\(alt.brand) · \(alt.score)/100")
-                                                    .font(YuckTypography.caption)
-                                                    .foregroundStyle(EmeraldPalette.vibrant)
+                                            Button {
+                                                appState.openSwapPreview(
+                                                    alternative: alt,
+                                                    isCosmetic: record.isCosmetic,
+                                                    modelContext: modelContext
+                                                )
+                                            } label: {
+                                                HStack(spacing: 12) {
+                                                    ProductThumbView(
+                                                        productName: alt.name,
+                                                        categoryBucket: record.categoryBucket,
+                                                        isCosmetic: record.isCosmetic,
+                                                        imageURL: alt.imageURL,
+                                                        size: 44
+                                                    )
+                                                    VStack(alignment: .leading, spacing: 2) {
+                                                        Text(alt.name)
+                                                            .font(YuckTypography.listTitle)
+                                                            .foregroundStyle(theme.ink)
+                                                            .lineLimit(2)
+                                                            .multilineTextAlignment(.leading)
+                                                        Text("\(alt.brand) · \(alt.score)/100")
+                                                            .font(YuckTypography.caption)
+                                                            .foregroundStyle(EmeraldPalette.vibrant)
+                                                    }
+                                                }
                                             }
+                                            .buttonStyle(.plain)
+
                                             Spacer(minLength: 4)
+
                                             Button {
                                                 withAnimation(YuckMotion.bouncy) {
                                                     addAlternativeToChecklist(alt)
@@ -303,12 +436,32 @@ struct ProductVerdictView: View {
                         }
                         .staggeredEntrance(4)
                     }
+
+                    // Wrong Category? 1-Tap Food <-> Cosmetic Switcher (matches Android ProductSheet 12.5)
+                    Button {
+                        withAnimation(YuckMotion.snappy) {
+                            appState.toggleProductCategory(for: record, modelContext: modelContext)
+                        }
+                    } label: {
+                        Text(record.isCosmetic ? "Wrong type? Switch to Food & Drink" : "Wrong type? Switch to Cosmetic & Beauty")
+                            .font(YuckTypography.proseSmall)
+                            .foregroundStyle(theme.subtleInk)
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 12)
+                    }
+                    .buttonStyle(.plain)
                 }
                 .padding(.horizontal, 20)
                 .padding(.top, 8)
                 .padding(.bottom, 32)
             }
             .background(theme.canvas)
+            .onAppear {
+                if !didSyncDefaultServing {
+                    didSyncDefaultServing = true
+                    showPerServing = appState.profile.usePerServing && (facts.servingSizeG ?? 0) > 0
+                }
+            }
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button { dismiss() } label: {
@@ -328,6 +481,164 @@ struct ProductVerdictView: View {
         }
     }
 
+    // MARK: - Subviews: Score Breakdown & Energy Split
+
+    private func scoreBreakdownSection(_ bd: ScoreBreakdown, score: Int) -> some View {
+        YuckCard(padding: 16) {
+            VStack(alignment: .leading, spacing: 12) {
+                Button {
+                    withAnimation(YuckMotion.snappy) { breakdownExpanded.toggle() }
+                } label: {
+                    HStack {
+                        Text("Score Breakdown")
+                            .font(YuckTypography.subheadline)
+                            .foregroundStyle(theme.ink)
+                        Spacer()
+                        Text("\(score)/100")
+                            .font(YuckTypography.caption)
+                            .foregroundStyle(EmeraldPalette.vibrant)
+                        YuckIconView(
+                            icon: .chevronDown,
+                            size: 13,
+                            color: theme.subtleInk
+                        )
+                        .rotationEffect(.degrees(breakdownExpanded ? 180 : 0))
+                    }
+                }
+                .buttonStyle(.plain)
+
+                if breakdownExpanded {
+                    breakdownBar(title: "Nutrition Quality", value: bd.nutrition, max: 60, color: EmeraldPalette.vibrant)
+                    breakdownBar(title: "Additives & Safety", value: bd.additives, max: 30, color: EmeraldPalette.scorePoor)
+                    breakdownBar(title: "Processing Level", value: bd.processing, max: 10, color: EmeraldPalette.deepForest)
+
+                    if let capped = bd.cappedAt {
+                        HStack(spacing: 8) {
+                            YuckIconView(icon: .shieldCheck, size: 14, color: theme.badInk)
+                            Text("Fairness cap applied: capped at \(capped)/100 due to high-risk ingredients or sugar.")
+                                .font(YuckTypography.caption)
+                                .foregroundStyle(theme.badInk)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                        .padding(10)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .background(theme.badBand)
+                        .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                    }
+                }
+            }
+        }
+    }
+
+    private func breakdownBar(title: String, value: Double, max: Double, color: Color) -> some View {
+        let fraction = Swift.max(0, Swift.min(1, value / max))
+        return VStack(alignment: .leading, spacing: 5) {
+            HStack {
+                Text(title)
+                    .font(YuckTypography.caption)
+                    .foregroundStyle(theme.ink)
+                Spacer()
+                Text("\(Int(value.rounded())) / \(Int(max)) pts")
+                    .font(YuckTypography.caption)
+                    .foregroundStyle(color)
+            }
+            GeometryReader { geo in
+                ZStack(alignment: .leading) {
+                    Capsule().fill(theme.softBand).frame(height: 7)
+                    Capsule().fill(color).frame(width: Swift.max(8, geo.size.width * fraction), height: 7)
+                }
+            }
+            .frame(height: 7)
+        }
+    }
+
+    private func hasMacroData(_ nut: NutritionPer100) -> Bool {
+        let c = nut.carbsG ?? 0
+        let f = nut.fatG ?? 0
+        let p = nut.proteinG ?? 0
+        return (c * 4 + f * 9 + p * 4) > 5
+    }
+
+    private func energySplitSection(_ nut: NutritionPer100, factor: Double) -> some View {
+        let cCal = (nut.carbsG ?? 0) * 4
+        let fCal = (nut.fatG ?? 0) * 9
+        let pCal = (nut.proteinG ?? 0) * 4
+        let total = Swift.max(1.0, cCal + fCal + pCal)
+        let cPct = Int((cCal / total * 100).rounded())
+        let fPct = Int((fCal / total * 100).rounded())
+        let pPct = Swift.max(0, 100 - cPct - fPct)
+
+        return YuckCard(padding: 16) {
+            VStack(alignment: .leading, spacing: 12) {
+                HStack {
+                    Text("Energy Split")
+                        .font(YuckTypography.subheadline)
+                        .foregroundStyle(theme.ink)
+                    Spacer()
+                    if let kcal = nut.kcal {
+                        Text("\(Int((kcal * factor).rounded())) kcal")
+                            .font(YuckTypography.caption)
+                            .foregroundStyle(theme.subtleInk)
+                    }
+                }
+
+                GeometryReader { geo in
+                    HStack(spacing: 2) {
+                        if cPct > 0 {
+                            Rectangle()
+                                .fill(Color(hex: 0xF39C12))
+                                .frame(width: geo.size.width * CGFloat(cPct) / 100)
+                        }
+                        if fPct > 0 {
+                            Rectangle()
+                                .fill(Color(hex: 0xE74C3C))
+                                .frame(width: geo.size.width * CGFloat(fPct) / 100)
+                        }
+                        if pPct > 0 {
+                            Rectangle()
+                                .fill(EmeraldPalette.vibrant)
+                                .frame(maxWidth: .infinity)
+                        }
+                    }
+                    .clipShape(Capsule())
+                }
+                .frame(height: 10)
+
+                HStack {
+                    macroLegend(label: "Carbs", pct: cPct, grams: (nut.carbsG ?? 0) * factor, color: Color(hex: 0xF39C12))
+                    Spacer()
+                    macroLegend(label: "Fat", pct: fPct, grams: (nut.fatG ?? 0) * factor, color: Color(hex: 0xE74C3C))
+                    Spacer()
+                    macroLegend(label: "Protein", pct: pPct, grams: (nut.proteinG ?? 0) * factor, color: EmeraldPalette.vibrant)
+                }
+            }
+        }
+    }
+
+    private func macroLegend(label: String, pct: Int, grams: Double, color: Color) -> some View {
+        HStack(spacing: 6) {
+            Circle().fill(color).frame(width: 8, height: 8)
+            VStack(alignment: .leading, spacing: 1) {
+                Text("\(label) \(pct)%")
+                    .font(YuckTypography.caption)
+                    .foregroundStyle(theme.ink)
+                Text(String(format: "%.1f g", grams))
+                    .font(YuckTypography.nunito(11, weight: .medium))
+                    .foregroundStyle(theme.subtleInk)
+            }
+        }
+    }
+
+    // MARK: - Helpers
+
+    private func formattedFactValue(row: FactRowData, factor: Double) -> String {
+        if row.id == "personal_blacklist" { return "Flagged" }
+        guard factor != 1.0, let val = row.value else { return row.valueText }
+        let scaled = val * factor
+        if row.id == "calories" { return "\(Int(scaled.rounded())) kcal" }
+        return String(format: "%.1f g", scaled)
+    }
+
     private struct QuickMetricTile: Identifiable {
         let id: String
         let icon: YuckIcon
@@ -336,7 +647,7 @@ struct ProductVerdictView: View {
         let color: Color
     }
 
-    private func buildQuickTiles(facts: ProductFacts, verdict: ProductVerdict) -> [QuickMetricTile] {
+    private func buildQuickTiles(facts: ProductFacts, verdict: ProductVerdict, factor: Double, unitLabel: String) -> [QuickMetricTile] {
         var tiles: [QuickMetricTile] = []
         if facts.category == .cosmetic {
             let helpers = facts.cosmeticIngredients.filter { $0.concerns.contains(.helper) }.count
@@ -350,10 +661,12 @@ struct ProductVerdictView: View {
             tiles.append(QuickMetricTile(id: "irritants", icon: .shieldCheck, value: irritants == 0 ? "Clean" : "\(irritants) flagged", label: "Harsh actives", color: irritants == 0 ? EmeraldPalette.vibrant : theme.badInk))
         } else {
             if let sugar = facts.nutrition?.sugarG {
-                tiles.append(QuickMetricTile(id: "sugar", icon: .sugarCube, value: String(format: "%.1f g", sugar), label: "Sugar / 100 g", color: sugar > 12 ? theme.badInk : (sugar > 5 ? theme.warnInk : EmeraldPalette.vibrant)))
+                let s = sugar * factor
+                tiles.append(QuickMetricTile(id: "sugar", icon: .sugarCube, value: String(format: "%.1f g", s), label: "Sugar (\(unitLabel))", color: sugar > 12 ? theme.badInk : (sugar > 5 ? theme.warnInk : EmeraldPalette.vibrant)))
             }
             if let kcal = facts.nutrition?.kcal {
-                tiles.append(QuickMetricTile(id: "kcal", icon: .flameEnergy, value: "\(Int(kcal.rounded())) kcal", label: "Energy / 100 g", color: kcal > 400 ? theme.warnInk : EmeraldPalette.vibrant))
+                let k = kcal * factor
+                tiles.append(QuickMetricTile(id: "kcal", icon: .flameEnergy, value: "\(Int(k.rounded())) kcal", label: "Energy", color: kcal > 400 ? theme.warnInk : EmeraldPalette.vibrant))
             }
             tiles.append(QuickMetricTile(
                 id: "additives",
@@ -363,7 +676,7 @@ struct ProductVerdictView: View {
                 color: facts.additives.isEmpty ? EmeraldPalette.vibrant : theme.badInk
             ))
             if let fib = facts.nutrition?.fiberG, fib >= 2 {
-                tiles.append(QuickMetricTile(id: "fiber", icon: .fiberWheat, value: String(format: "%.1f g", fib), label: "Fiber / 100 g", color: EmeraldPalette.vibrant))
+                tiles.append(QuickMetricTile(id: "fiber", icon: .fiberWheat, value: String(format: "%.1f g", fib * factor), label: "Fiber", color: EmeraldPalette.vibrant))
             } else {
                 let hasSeed = ScoringEngine.detectSeedOils(ingredients: facts.ingredientsText, productName: facts.name)
                 tiles.append(QuickMetricTile(
@@ -380,11 +693,12 @@ struct ProductVerdictView: View {
 
     private func actionPill(icon: YuckIcon, label: String, active: Bool = false, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            HStack(spacing: 6) {
-                YuckIconView(icon: icon, size: 14, color: active ? .white : theme.interactiveTint)
+            HStack(spacing: 4) {
+                YuckIconView(icon: icon, size: 13, color: active ? .white : theme.interactiveTint)
                 Text(label)
-                    .font(YuckTypography.caption)
+                    .font(YuckTypography.nunito(12, weight: .bold))
                     .foregroundStyle(active ? .white : theme.ink)
+                    .lineLimit(1)
             }
             .frame(maxWidth: .infinity, minHeight: 38)
             .background(active ? EmeraldPalette.vibrant : theme.softBand)
@@ -414,6 +728,6 @@ struct ProductVerdictView: View {
         modelContext.insert(upg)
         modelContext.insert(shop)
         try? modelContext.save()
-        addedToast = "Added \(alt.name) to Swaps & Grocery List ✓"
+        addedToast = "Added \(alt.name) to Clean Swaps ✓"
     }
 }

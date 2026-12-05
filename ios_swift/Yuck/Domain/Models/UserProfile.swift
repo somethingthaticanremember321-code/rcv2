@@ -209,6 +209,52 @@ struct UserProfile: Codable, Sendable, Equatable {
     var languageCode: String
     var colorTheme: AppColorTheme
     var hasCompletedOnboarding: Bool
+    var usePerServing: Bool
+    var showFunnyRoast: Bool
+
+    init(
+        goals: [HealthGoal],
+        diet: DietFramework,
+        skinProfile: SkinProfile,
+        activeShields: [ToxinShield],
+        personalBlacklist: [String],
+        shoppingCadence: ShoppingCadence,
+        aiPersonality: AIPersonality,
+        languageCode: String,
+        colorTheme: AppColorTheme,
+        hasCompletedOnboarding: Bool,
+        usePerServing: Bool = false,
+        showFunnyRoast: Bool = true
+    ) {
+        self.goals = goals
+        self.diet = diet
+        self.skinProfile = skinProfile
+        self.activeShields = activeShields
+        self.personalBlacklist = personalBlacklist
+        self.shoppingCadence = shoppingCadence
+        self.aiPersonality = aiPersonality
+        self.languageCode = languageCode
+        self.colorTheme = colorTheme
+        self.hasCompletedOnboarding = hasCompletedOnboarding
+        self.usePerServing = usePerServing
+        self.showFunnyRoast = showFunnyRoast
+    }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.goals = try c.decodeIfPresent([HealthGoal].self, forKey: .goals) ?? [.cleanEating]
+        self.diet = try c.decodeIfPresent(DietFramework.self, forKey: .diet) ?? .none
+        self.skinProfile = try c.decodeIfPresent(SkinProfile.self, forKey: .skinProfile) ?? .balanced
+        self.activeShields = try c.decodeIfPresent([ToxinShield].self, forKey: .activeShields) ?? [.seedOils, .syntheticDyes, .endocrineDisruptors]
+        self.personalBlacklist = try c.decodeIfPresent([String].self, forKey: .personalBlacklist) ?? ["Red 40", "Canola Oil"]
+        self.shoppingCadence = try c.decodeIfPresent(ShoppingCadence.self, forKey: .shoppingCadence) ?? .weekly
+        self.aiPersonality = try c.decodeIfPresent(AIPersonality.self, forKey: .aiPersonality) ?? .brutalHonest
+        self.languageCode = try c.decodeIfPresent(String.self, forKey: .languageCode) ?? "en"
+        self.colorTheme = try c.decodeIfPresent(AppColorTheme.self, forKey: .colorTheme) ?? .lightEmerald
+        self.hasCompletedOnboarding = try c.decodeIfPresent(Bool.self, forKey: .hasCompletedOnboarding) ?? false
+        self.usePerServing = try c.decodeIfPresent(Bool.self, forKey: .usePerServing) ?? false
+        self.showFunnyRoast = try c.decodeIfPresent(Bool.self, forKey: .showFunnyRoast) ?? true
+    }
 
     static let `default` = UserProfile(
         goals: [.cleanEating],

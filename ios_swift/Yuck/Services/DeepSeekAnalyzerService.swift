@@ -55,8 +55,12 @@ enum DeepSeekAnalyzerService {
             additives: AdditiveDatabase.extractAdditives(from: verifiedIngredients),
             cosmeticIngredients: ProductLookupService.isLikelyCosmetic(productName) ? CosmeticDatabase.extractIngredients(from: verifiedIngredients) : [],
             isDataIncomplete: verifiedIngredients.isEmpty,
+            imageURL: existingFacts?.imageURL,
             sources: verifiedIngredients.isEmpty ? ["ai": .aiEstimate] : ["label": .label]
         )
+        if resolvedFacts.imageURL == nil, let existingImg = existingFacts?.imageURL {
+            resolvedFacts.imageURL = existingImg
+        }
 
         var aiOverview = ""
         var aiRoast: String? = nil
@@ -207,6 +211,72 @@ enum DeepSeekAnalyzerService {
         }
 
         return (cleanText, swapName, swapBrand, swapScore)
+    }
+
+    static func findCleanSwaps(
+        for query: String,
+        isCosmetic: Bool,
+        profile: UserProfile
+    ) async -> [Alternative] {
+        let lang = languageName(for: profile.languageCode)
+        let prompt = """
+        You are an independent ingredient safety & clean-product expert.
+        The user wants healthier, cleaner alternatives to: "\(query)"
+        Category hint: \(isCosmetic ? "Cosmetic / Skincare / Personal Care" : "Food or Beverage")
+        User preferences:
+        - Goals: \(profile.primaryGoalString)
+        - Diet: \(profile.diet.rawValue)
+        - Skin profile: \(profile.skinProfile.rawValue)
+        - Avoid list: \(profile.personalBlacklist.joined(separator: ", "))
+
+        Suggest 3 REAL, commercially available clean alternatives (never invent brands).
+        Write concise reasons in \(lang).
+        Output RAW JSON ONLY:
+        {
+          "swaps": [
+            {
+              "name": "Real Product Name",
+              "brand": "Real Brand Name",
+              "score": 92,
+              "reason": "Clean short reason why it wins",
+              "highlights": ["Fragrance-free", "Seed-oil free"]
+            }
+          ]
+        }
+        """
+
+        let raw = await SupabaseAIGateway.shared.complete(
+            kind: "swaps",
+            messages: [
+                ["role": "system", "content": "Output raw valid JSON only. No markdown fences."],
+                ["role": "user", "content": prompt]
+            ],
+            timeout: 20
+        )
+
+        if let parsed = extractJSON(from: raw), let items = parsed["swaps"] as? [[String: Any]] {
+            let results: [Alternative] = items.compactMap { item in
+                let name = (item["name"] as? String ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+                let brand = (item["brand"] as? String ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+                let reason = (item["reason"] as? String ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+                let score = (item["score"] as? NSNumber)?.intValue ?? 88
+                let highlights = (item["highlights"] as? [String]) ?? []
+                guard !name.isEmpty else { return nil }
+                return Alternative(
+                    name: name,
+                    brand: brand,
+                    score: max(75, min(99, score)),
+                    verdict: score >= 75 ? .excellent : .good,
+                    reason: reason,
+                    cleanHighlights: highlights
+                )
+            }
+            if !results.isEmpty { return results }
+        }
+
+        return VerifiedSwapsDatabase
+            .findSwaps(for: query, isCosmetic: isCosmetic)
+            .map { $0.toAlternative() }
     }
 
     private static func buildAnalysisPrompt(

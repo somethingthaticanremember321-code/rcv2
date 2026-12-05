@@ -12,4 +12,10 @@ final class ProductLookupClassifierTests: XCTestCase {
         XCTAssertFalse(ProductLookupService.isValidProductName("Unknown"))
         XCTAssertTrue(ProductLookupService.isValidProductName("Siete Sea Salt Tortilla Chips", barcode: "0850004201122"))
     }
+
+    func testCosmeticBrandsAreDetectedProperly() {
+        XCTAssertTrue(ProductLookupService.isLikelyCosmetic("CeraVe Foaming Facial Cleanser"))
+        XCTAssertTrue(ProductLookupService.isLikelyCosmetic("La Roche-Posay Toleriane Double Repair"))
+        XCTAssertFalse(ProductLookupService.isLikelyCosmetic("Siete Sea Salt Tortilla Chips"))
+    }
 }
