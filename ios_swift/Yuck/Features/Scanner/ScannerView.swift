@@ -212,7 +212,8 @@ struct ScannerView: View {
                                     Text(latest.productName)
                                         .font(YuckTypography.nunito(14.5, weight: .bold))
                                         .foregroundStyle(theme.ink)
-                                        .lineLimit(1)
+                                        .lineLimit(2)
+                                        .fixedSize(horizontal: false, vertical: true)
                                     Text("Last scanned · Tap to open")
                                         .font(YuckTypography.caption)
                                         .foregroundStyle(theme.subtleInk)
@@ -242,7 +243,7 @@ struct ScannerView: View {
                     Text(
                         appState.scannerMode == .label
                             ? "No barcode? Snap or upload the ingredients label."
-                            : "Point camera at any food or cosmetic barcode"
+                            : "No barcode? Tap Label above to scan ingredients"
                     )
                     .font(YuckTypography.caption)
                     .foregroundStyle(.white.opacity(0.82))

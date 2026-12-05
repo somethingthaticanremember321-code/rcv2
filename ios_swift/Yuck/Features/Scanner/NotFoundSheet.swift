@@ -10,7 +10,7 @@ struct NotFoundSheet: View {
 
     let barcode: String
 
-    @State private var selectedCategory: ProductCategory? = nil
+    @State private var selectedCategory: ProductCategory? = .food
     @State private var productName: String = ""
     @State private var ingredientsText: String = ""
     @State private var showIngredientsField: Bool = false
@@ -62,7 +62,7 @@ struct NotFoundSheet: View {
                     )
                     categoryOption(
                         category: .other,
-                        icon: .flaskToxin,
+                        icon: .pantryJar,
                         title: "Other products",
                         subtitle: "Electronics, clothing, household tools"
                     )

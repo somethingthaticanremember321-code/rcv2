@@ -4,6 +4,8 @@ struct RootTabView: View {
     @Environment(AppState.self) private var appState
     @Environment(\.emeraldTheme) private var theme
 
+    var initialActivitySegment: ActivitySegment = .history
+
     var body: some View {
         @Bindable var bindable = appState
 
@@ -20,7 +22,7 @@ struct RootTabView: View {
                 case .home:
                     HomeCockpitView()
                 case .activity:
-                    ActivityView()
+                    ActivityView(initialSegment: initialActivitySegment)
                 case .dietitian:
                     DietitianChatView()
                 case .settings:
@@ -30,10 +32,20 @@ struct RootTabView: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .transition(.opacity.animation(.easeOut(duration: 0.18)))
             .safeAreaInset(edge: .bottom, spacing: 0) {
-                FloatingTabDock(
-                    activeTab: $bindable.activeTab,
-                    onTapScan: { appState.openScanner(mode: .barcode) }
-                )
+                ZStack(alignment: .bottom) {
+                    LinearGradient(
+                        colors: [theme.canvas.opacity(0), theme.canvas.opacity(0.88), theme.canvas],
+                        startPoint: .top,
+                        endPoint: .bottom
+                    )
+                    .frame(height: 92)
+                    .allowsHitTesting(false)
+
+                    FloatingTabDock(
+                        activeTab: $bindable.activeTab,
+                        onTapScan: { appState.openScanner(mode: .barcode) }
+                    )
+                }
             }
         }
         .fullScreenCover(isPresented: $bindable.isScannerPresented, onDismiss: {

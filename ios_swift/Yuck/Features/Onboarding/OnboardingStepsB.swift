@@ -7,10 +7,15 @@ struct OnboardingStepDietAndSkin: View {
     @Binding var hapticTrigger: Int
     let onContinue: () -> Void
 
+    private let columns = [
+        GridItem(.flexible(), spacing: 10),
+        GridItem(.flexible(), spacing: 10),
+    ]
+
     var body: some View {
         ScrollView(showsIndicators: false) {
-            VStack(alignment: .leading, spacing: 20) {
-                VStack(alignment: .leading, spacing: 8) {
+            VStack(alignment: .leading, spacing: 18) {
+                VStack(alignment: .leading, spacing: 6) {
                     Text("Your food & skin profile")
                         .font(YuckTypography.screenTitle)
                         .foregroundStyle(theme.ink)
@@ -19,46 +24,46 @@ struct OnboardingStepDietAndSkin: View {
                         .foregroundStyle(theme.subtleInk)
                 }
 
-                VStack(alignment: .leading, spacing: 8) {
-                    Text("Food Preference")
+                VStack(alignment: .leading, spacing: 10) {
+                    Text("FOOD PREFERENCE")
                         .font(YuckTypography.caption)
                         .foregroundStyle(EmeraldPalette.vibrant)
-                    ForEach(DietFramework.allCases) { diet in
-                        let selected = appState.profile.diet == diet
-                        YuckChoiceCard(
-                            title: diet.plainTitle,
-                            subtitle: diet.plainSubtitle,
-                            artwork: diet.artwork,
-                            compact: true,
-                            isSelected: selected,
-                            showCheckmark: true
-                        ) {
-                            withAnimation(YuckMotion.snappy) {
-                                appState.profile.diet = diet
+                    LazyVGrid(columns: columns, spacing: 10) {
+                        ForEach(DietFramework.allCases) { diet in
+                            let selected = appState.profile.diet == diet
+                            compactGridTile(
+                                title: diet.plainTitle,
+                                subtitle: diet.plainSubtitle,
+                                icon: .appleWhole,
+                                isSelected: selected
+                            ) {
+                                withAnimation(YuckMotion.snappy) {
+                                    appState.profile.diet = diet
+                                }
+                                hapticTrigger += 1
                             }
-                            hapticTrigger += 1
                         }
                     }
                 }
 
-                VStack(alignment: .leading, spacing: 8) {
-                    Text("Skin Type (for Skincare & Cosmetics)")
+                VStack(alignment: .leading, spacing: 10) {
+                    Text("SKIN TYPE (BEAUTY & SKINCARE)")
                         .font(YuckTypography.caption)
                         .foregroundStyle(EmeraldPalette.vibrant)
-                    ForEach(SkinProfile.allCases) { skin in
-                        let selected = appState.profile.skinProfile == skin
-                        YuckChoiceCard(
-                            title: skin.plainTitle,
-                            subtitle: skin.plainSubtitle,
-                            artwork: skin.artwork,
-                            compact: true,
-                            isSelected: selected,
-                            showCheckmark: true
-                        ) {
-                            withAnimation(YuckMotion.snappy) {
-                                appState.profile.skinProfile = skin
+                    LazyVGrid(columns: columns, spacing: 10) {
+                        ForEach(SkinProfile.allCases) { skin in
+                            let selected = appState.profile.skinProfile == skin
+                            compactGridTile(
+                                title: skin.plainTitle,
+                                subtitle: skin.plainSubtitle,
+                                icon: .cosmeticDrop,
+                                isSelected: selected
+                            ) {
+                                withAnimation(YuckMotion.snappy) {
+                                    appState.profile.skinProfile = skin
+                                }
+                                hapticTrigger += 1
                             }
-                            hapticTrigger += 1
                         }
                     }
                 }
@@ -70,6 +75,49 @@ struct OnboardingStepDietAndSkin: View {
         .safeAreaInset(edge: .bottom) {
             OnboardingStickyCTA(title: "Continue", action: onContinue)
         }
+    }
+
+    private func compactGridTile(
+        title: String,
+        subtitle: String,
+        icon: YuckIcon,
+        isSelected: Bool,
+        action: @escaping () -> Void
+    ) -> some View {
+        Button(action: action) {
+            VStack(alignment: .leading, spacing: 4) {
+                HStack {
+                    YuckIconView(
+                        icon: icon,
+                        size: 15,
+                        color: isSelected ? EmeraldPalette.deepForest : theme.subtleInk
+                    )
+                    Spacer()
+                    if isSelected {
+                        YuckIconView(icon: .checkMark, size: 13, color: EmeraldPalette.vibrant)
+                    }
+                }
+                Text(title)
+                    .font(YuckTypography.nunito(13.5, weight: .bold))
+                    .foregroundStyle(theme.ink)
+                    .lineLimit(2)
+                    .fixedSize(horizontal: false, vertical: true)
+                Text(subtitle)
+                    .font(YuckTypography.nunito(11, weight: .medium))
+                    .foregroundStyle(theme.subtleInk)
+                    .lineLimit(2)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .padding(11)
+            .frame(maxWidth: .infinity, minHeight: 88, alignment: .topLeading)
+            .background(isSelected ? theme.mistBand : theme.card)
+            .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+            .overlay {
+                RoundedRectangle(cornerRadius: 16, style: .continuous)
+                    .stroke(isSelected ? EmeraldPalette.vibrant : theme.hairline, lineWidth: isSelected ? 1.8 : 1)
+            }
+        }
+        .buttonStyle(TactilePressStyle())
     }
 }
 

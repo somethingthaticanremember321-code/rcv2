@@ -178,7 +178,7 @@ struct HomeCockpitView: View {
 
                             Text(scans.isEmpty
                                  ? "Scan groceries and cosmetics to catch toxins fast."
-                                 : "\(scans.count) scanned · \(pendingUpgrades.count) clean swaps ready")
+                                 : "\(scans.count) scanned · \(pendingUpgrades.count) clean \(pendingUpgrades.count == 1 ? "swap" : "swaps") ready")
                                 .font(YuckTypography.proseSmall)
                                 .foregroundStyle(.white.opacity(0.84))
                                 .fixedSize(horizontal: false, vertical: true)
@@ -258,6 +258,7 @@ struct HomeCockpitView: View {
                                                             .font(YuckTypography.caption)
                                                             .foregroundStyle(theme.subtleInk)
                                                             .lineLimit(1)
+                                                            .minimumScaleFactor(0.86)
                                                     }
                                                 }
                                                 Spacer(minLength: 4)
@@ -295,20 +296,22 @@ struct HomeCockpitView: View {
         return Button {
             appState.openDemoProduct(facts, modelContext: modelContext, existingRecords: scans)
         } label: {
-            YuckCard(padding: 12) {
+            YuckCard(padding: 11) {
                 HStack(spacing: 12) {
                     ProductThumbView(
                         productName: facts.name,
-                        categoryBucket: tag == "Beauty" ? "Skincare" : "Snacks",
+                        categoryBucket: tag == "Beauty" ? "Skincare" : "",
                         isCosmetic: facts.category == .cosmetic,
                         imageURL: facts.imageURL,
-                        size: 44
+                        size: 42
                     )
                     VStack(alignment: .leading, spacing: 2) {
                         Text(facts.name)
                             .font(YuckTypography.nunito(14.5, weight: .bold))
                             .foregroundStyle(theme.ink)
-                            .lineLimit(1)
+                            .lineLimit(2)
+                            .minimumScaleFactor(0.9)
+                            .fixedSize(horizontal: false, vertical: true)
                         HStack(spacing: 6) {
                             Text(tag)
                                 .font(YuckTypography.nunito(10, weight: .bold))
@@ -321,6 +324,7 @@ struct HomeCockpitView: View {
                                 .font(YuckTypography.caption)
                                 .foregroundStyle(theme.subtleInk)
                                 .lineLimit(1)
+                                .minimumScaleFactor(0.86)
                         }
                     }
                     Spacer()

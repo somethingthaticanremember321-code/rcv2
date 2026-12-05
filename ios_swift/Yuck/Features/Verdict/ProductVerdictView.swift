@@ -150,9 +150,10 @@ struct ProductVerdictView: View {
                                     }
 
                                     Text(record.productName)
-                                        .font(YuckTypography.sectionHeadline)
+                                        .font(YuckTypography.nunito(18.5, weight: .extraBold))
                                         .foregroundStyle(theme.ink)
                                         .lineLimit(3)
+                                        .minimumScaleFactor(0.86)
                                         .fixedSize(horizontal: false, vertical: true)
 
                                     Text(record.brand.isEmpty ? record.categoryBucket : "\(record.brand) · \(record.categoryBucket)")
@@ -326,7 +327,7 @@ struct ProductVerdictView: View {
                                     ForEach(Array(verdict.positives.enumerated()), id: \.element.id) { idx, row in
                                         YuckListRow(
                                             leadingDotColor: EmeraldPalette.vibrant,
-                                            title: appState.t(row.labelKey),
+                                            title: positiveDisplayTitle(for: row),
                                             subtitle: row.detailItems.isEmpty ? nil : row.detailItems.prefix(3).joined(separator: ", "),
                                             showDivider: idx < verdict.positives.count - 1
                                         ) {
@@ -631,6 +632,16 @@ struct ProductVerdictView: View {
 
     // MARK: - Helpers
 
+    private func positiveDisplayTitle(for row: FactRowData) -> String {
+        switch row.id {
+        case "pores":     return "Non-comedogenic"
+        case "fragrance": return "Fragrance-free"
+        case "hormones":  return "No endocrine disruptors"
+        case "irritants": return "Gentle on skin"
+        default:          return appState.t(row.labelKey)
+        }
+    }
+
     private func formattedFactValue(row: FactRowData, factor: Double) -> String {
         if row.id == "personal_blacklist" { return "Flagged" }
         guard factor != 1.0, let val = row.value else { return row.valueText }
@@ -657,12 +668,12 @@ struct ProductVerdictView: View {
 
             tiles.append(QuickMetricTile(id: "skin_soothe", icon: .cosmeticDrop, value: helpers > 0 ? "\(helpers) calming" : "Basic", label: "Barrier helpers", color: helpers > 0 ? EmeraldPalette.vibrant : theme.subtleInk))
             tiles.append(QuickMetricTile(id: "fragrance", icon: .fragranceMist, value: hasFragrance ? "Perfumed" : "None", label: "Fragrance", color: hasFragrance ? theme.warnInk : EmeraldPalette.vibrant))
-            tiles.append(QuickMetricTile(id: "pores", icon: .poreDot, value: poreCloggers == 0 ? "Non-clogging" : "\(poreCloggers) risky", label: "Pore safety", color: poreCloggers == 0 ? EmeraldPalette.vibrant : theme.warnInk))
+            tiles.append(QuickMetricTile(id: "pores", icon: .poreDot, value: poreCloggers == 0 ? "Pore-safe" : "\(poreCloggers) risky", label: "Pore safety", color: poreCloggers == 0 ? EmeraldPalette.vibrant : theme.warnInk))
             tiles.append(QuickMetricTile(id: "irritants", icon: .shieldCheck, value: irritants == 0 ? "Clean" : "\(irritants) flagged", label: "Harsh actives", color: irritants == 0 ? EmeraldPalette.vibrant : theme.badInk))
         } else {
             if let sugar = facts.nutrition?.sugarG {
                 let s = sugar * factor
-                tiles.append(QuickMetricTile(id: "sugar", icon: .sugarCube, value: String(format: "%.1f g", s), label: "Sugar (\(unitLabel))", color: sugar > 12 ? theme.badInk : (sugar > 5 ? theme.warnInk : EmeraldPalette.vibrant)))
+                tiles.append(QuickMetricTile(id: "sugar", icon: .sugarCube, value: String(format: "%.1f g", s), label: "Sugar", color: sugar > 12 ? theme.badInk : (sugar > 5 ? theme.warnInk : EmeraldPalette.vibrant)))
             }
             if let kcal = facts.nutrition?.kcal {
                 let k = kcal * factor

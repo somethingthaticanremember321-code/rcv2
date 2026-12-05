@@ -192,8 +192,8 @@ final class ScreenSnapshotTests: XCTestCase {
         try renderAndSave(RootTabView(), fileName: "08_home_empty.png", appState: appState, container: emptyContainer)
 
         appState.activeTab = .activity
-        try renderAndSave(RootTabView(), fileName: "09_activity_history.png", appState: appState, container: container)
-        try renderAndSave(ActivityView(initialSegment: .swaps), fileName: "10_activity_swaps.png", appState: appState, container: container)
+        try renderAndSave(RootTabView(initialActivitySegment: .history), fileName: "09_activity_history.png", appState: appState, container: container)
+        try renderAndSave(RootTabView(initialActivitySegment: .swaps), fileName: "10_activity_swaps.png", appState: appState, container: container)
 
         appState.activeTab = .dietitian
         try renderAndSave(RootTabView(), fileName: "11_ai_dietitian.png", appState: appState, container: container)

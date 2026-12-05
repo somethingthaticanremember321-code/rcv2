@@ -131,10 +131,10 @@ struct EmeraldPaywallView: View {
                 }
 
                 // Trial Reminder Toggle
-                YuckCard(padding: 10) {
+                YuckCard(padding: 8) {
                     Toggle(isOn: $reminderOptIn) {
                         HStack(spacing: 10) {
-                            YuckIconView(icon: .bellDigest, size: 16, color: theme.interactiveTint)
+                            YuckIconView(icon: .bellDigest, size: 15, color: theme.interactiveTint)
                             Text("Remind me 24h before trial ends")
                                 .font(YuckTypography.proseSmall)
                                 .foregroundStyle(theme.ink)
@@ -150,8 +150,8 @@ struct EmeraldPaywallView: View {
                 }
             }
             .padding(.horizontal, 20)
-            .padding(.top, 4)
-            .padding(.bottom, 12)
+            .padding(.top, 2)
+            .padding(.bottom, 6)
         }
         .safeAreaInset(edge: .bottom, spacing: 0) {
             VStack(spacing: 8) {

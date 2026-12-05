@@ -60,7 +60,8 @@ struct ActivityView: View {
                         Text("Activity")
                             .font(YuckTypography.screenTitle)
                             .foregroundStyle(theme.ink)
-                        Text("\(scans.count) items checked · \(upgrades.filter { !$0.isCompleted }.count) clean swaps")
+                        let swapCount = upgrades.filter { !$0.isCompleted }.count
+                        Text("\(scans.count) checked · \(swapCount) clean \(swapCount == 1 ? "swap" : "swaps")")
                             .font(YuckTypography.proseSmall)
                             .foregroundStyle(theme.subtleInk)
                     }
@@ -274,7 +275,7 @@ struct ActivityView: View {
                         HStack(spacing: 10) {
                             YuckIconView(icon: .searchLens, size: 16, color: theme.subtleInk)
                             TextField(
-                                swapSearchCosmetic ? "e.g. CeraVe, Cetaphil, shampoo..." : "e.g. Doritos, Nutella, peanut butter...",
+                                swapSearchCosmetic ? "e.g. CeraVe, Cetaphil, lotion..." : "e.g. Doritos, CeraVe, Nutella...",
                                 text: $swapSearchText
                             )
                             .font(YuckTypography.proseSmall)
@@ -382,13 +383,13 @@ struct ActivityView: View {
                     }
                 }
 
-                // Curated Clean Skincare & Food Swaps
+                // Curated Clean Skincare & Food Swaps (Interleaved so both Beauty & Food shine!)
                 VStack(alignment: .leading, spacing: 10) {
                     Text("Top Beauty & Food Clean Picks")
                         .font(YuckTypography.sectionHeadline)
                         .foregroundStyle(theme.ink)
 
-                    ForEach(VerifiedSwapsDatabase.allSwaps.filter { $0.categoryKey == "skincare" || $0.score >= 92 }.prefix(6)) { swap in
+                    ForEach(interleavedCleanPicks()) { swap in
                         let isCosm = swap.categoryKey == "skincare"
                         Button {
                             appState.openSwapPreview(alternative: swap.toAlternative(), isCosmetic: isCosm, modelContext: modelContext)
@@ -397,11 +398,11 @@ struct ActivityView: View {
                                 HStack(spacing: 12) {
                                     ProductThumbView(
                                         productName: swap.name,
-                                        categoryBucket: isCosm ? "Skincare" : "Snacks",
+                                        categoryBucket: isCosm ? "Skincare" : "",
                                         isCosmetic: isCosm,
                                         size: 46
                                     )
-                                    VStack(alignment: .leading, spacing: 2) {
+                                    VStack(alignment: .leading, spacing: 3) {
                                         HStack(spacing: 6) {
                                             Text(isCosm ? "Beauty" : "Food")
                                                 .font(YuckTypography.nunito(10, weight: .bold))
@@ -413,17 +414,20 @@ struct ActivityView: View {
                                             Text(swap.brand)
                                                 .font(YuckTypography.caption)
                                                 .foregroundStyle(theme.subtleInk)
+                                                .lineLimit(1)
                                         }
                                         Text(swap.name)
                                             .font(YuckTypography.listTitle)
                                             .foregroundStyle(theme.ink)
-                                            .lineLimit(1)
+                                            .lineLimit(2)
+                                            .fixedSize(horizontal: false, vertical: true)
                                         Text(swap.reason)
                                             .font(YuckTypography.proseSmall)
                                             .foregroundStyle(theme.subtleInk)
                                             .lineLimit(2)
+                                            .fixedSize(horizontal: false, vertical: true)
                                     }
-                                    Spacer()
+                                    Spacer(minLength: 4)
                                     YuckScoreBadge(score: swap.score)
                                 }
                             }
@@ -435,6 +439,17 @@ struct ActivityView: View {
             .padding(.horizontal, 20)
             .padding(.bottom, 108)
         }
+    }
+
+    private func interleavedCleanPicks() -> [VerifiedSwapItem] {
+        let beauty = VerifiedSwapsDatabase.allSwaps.filter { $0.categoryKey == "skincare" }
+        let food = VerifiedSwapsDatabase.allSwaps.filter { $0.categoryKey != "skincare" && $0.score >= 90 }
+        var combined: [VerifiedSwapItem] = []
+        for idx in 0..<max(beauty.count, food.count) {
+            if idx < beauty.count { combined.append(beauty[idx]) }
+            if idx < food.count { combined.append(food[idx]) }
+        }
+        return Array(combined.prefix(6))
     }
 
     private func swapTypeChip(title: String, isCosm: Bool) -> some View {

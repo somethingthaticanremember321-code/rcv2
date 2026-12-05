@@ -106,7 +106,7 @@ struct ScanLabelPromptSheet: View {
                         tipRow(
                             isCosmetic
                                 ? "Includes actives, fragrance, parabens, sulfates & preservatives"
-                                : "Good lighting and steady focus read text accurately"
+                                : "Use good lighting and steady focus for accurate results"
                         )
                     }
                 }
@@ -166,10 +166,10 @@ struct ScanLabelPromptSheet: View {
                             dismiss()
                         }
                     } label: {
-                        Text("Continue with limited estimate (capped score)")
+                        Text("Skip for a basic estimate")
                             .font(YuckTypography.proseSmall)
                             .foregroundStyle(theme.subtleInk)
-                            .padding(.vertical, 10)
+                            .padding(.vertical, 8)
                     }
                     .buttonStyle(.plain)
                     .disabled(isReadingLabel)

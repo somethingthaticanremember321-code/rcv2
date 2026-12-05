@@ -15,14 +15,14 @@ struct SettingsView: View {
     var body: some View {
         NavigationStack {
             ScrollView(showsIndicators: false) {
-                VStack(alignment: .leading, spacing: 18) {
+                VStack(alignment: .leading, spacing: 14) {
                     Text("Settings")
                         .font(YuckTypography.screenTitle)
                         .foregroundStyle(theme.ink)
                         .padding(.horizontal, 4)
 
                     // Profile Card: Health Goal + Diet + Skin Type (Dual Food & Cosmetic!)
-                    YuckCard(padding: 16) {
+                    YuckCard(padding: 14) {
                         VStack(spacing: 0) {
                             YuckListRow(
                                 icon: .appleWhole,
