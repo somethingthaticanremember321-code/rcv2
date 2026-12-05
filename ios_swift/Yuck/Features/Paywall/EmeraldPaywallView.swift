@@ -54,10 +54,12 @@ struct EmeraldPaywallView: View {
                     }
 
                     HStack(spacing: 12) {
-                        VStack(alignment: .leading, spacing: 3) {
+                        VStack(alignment: .leading, spacing: 2) {
                             Text(appState.t("paywall_title"))
-                                .font(YuckTypography.dmSans(22, weight: .bold))
+                                .font(YuckTypography.dmSans(20, weight: .bold))
                                 .foregroundStyle(.white)
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.85)
                             Text("Unlimited scans, swaps & Yuck AI — zero ads.")
                                 .font(YuckTypography.proseSmall)
                                 .foregroundStyle(EmeraldPalette.mintWhisper)
@@ -66,12 +68,12 @@ struct EmeraldPaywallView: View {
                         ZStack {
                             Circle()
                                 .fill(Color.white.opacity(0.14))
-                                .frame(width: 52, height: 52)
-                            FloatingSpotArt(name: "art_swap_winner_crown", size: 42)
+                                .frame(width: 46, height: 46)
+                            FloatingSpotArt(name: "art_swap_winner_crown", size: 36)
                         }
                     }
                 }
-                .padding(15)
+                .padding(13)
                 .background(
                     LinearGradient(
                         colors: [EmeraldPalette.deepForest, Color(hex: 0x0C4536)],
@@ -84,28 +86,12 @@ struct EmeraldPaywallView: View {
 
                 // Concise 3 Benefits Card
                 YuckCard(padding: 12) {
-                    VStack(spacing: 0) {
-                        YuckListRow(
-                            icon: .scanFrame,
-                            iconTint: EmeraldPalette.vibrant,
-                            title: "Unlimited barcode & label scans",
-                            subtitle: "Check every aisle with no daily limits"
-                        ) { EmptyView() }
-
-                        YuckListRow(
-                            icon: .dietitianSpark,
-                            iconTint: EmeraldPalette.vibrant,
-                            title: "Personal AI food & skincare helper",
-                            subtitle: "Instant plain-English ingredient answers"
-                        ) { EmptyView() }
-
-                        YuckListRow(
-                            icon: .checklistSprout,
-                            iconTint: EmeraldPalette.vibrant,
-                            title: "Track swaps & compare items",
-                            subtitle: "Side-by-side winners and clean grocery list",
-                            showDivider: false
-                        ) { EmptyView() }
+                    VStack(spacing: 10) {
+                        compactBenefitRow(icon: .scanFrame, title: "Unlimited barcode & label scans", subtitle: "Check every aisle with no daily limits")
+                        YuckDivider(leadingInset: 38)
+                        compactBenefitRow(icon: .dietitianSpark, title: "Personal AI food & skincare helper", subtitle: "Instant plain-English ingredient answers")
+                        YuckDivider(leadingInset: 38)
+                        compactBenefitRow(icon: .checklistSprout, title: "Track swaps & compare items", subtitle: "Side-by-side winners and clean grocery list")
                     }
                 }
 
@@ -223,15 +209,35 @@ struct EmeraldPaywallView: View {
         }
     }
 
+    private func compactBenefitRow(icon: YuckIcon, title: String, subtitle: String) -> some View {
+        HStack(spacing: 10) {
+            ZStack {
+                RoundedRectangle(cornerRadius: 9, style: .continuous)
+                    .fill(EmeraldPalette.vibrant.opacity(0.12))
+                    .frame(width: 28, height: 28)
+                YuckIconView(icon: icon, size: 14, color: EmeraldPalette.vibrant)
+            }
+            VStack(alignment: .leading, spacing: 1) {
+                Text(title)
+                    .font(YuckTypography.nunito(13.5, weight: .bold))
+                    .foregroundStyle(theme.ink)
+                Text(subtitle)
+                    .font(YuckTypography.nunito(11.5, weight: .medium))
+                    .foregroundStyle(theme.subtleInk)
+            }
+            Spacer(minLength: 0)
+        }
+    }
+
     private func planCard(selected: Bool, badge: String, title: String, detail: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             HStack {
-                VStack(alignment: .leading, spacing: 2) {
+                VStack(alignment: .leading, spacing: 1) {
                     Text(badge)
                         .font(YuckTypography.caption)
                         .foregroundStyle(selected ? EmeraldPalette.vibrant : theme.subtleInk)
                     Text(title)
-                        .font(YuckTypography.dmSans(22, weight: .bold).monospacedDigit())
+                        .font(YuckTypography.dmSans(20, weight: .bold).monospacedDigit())
                         .foregroundStyle(theme.ink)
                     Text(detail)
                         .font(YuckTypography.caption)
@@ -240,7 +246,8 @@ struct EmeraldPaywallView: View {
                 Spacer()
                 BotanicalCheckCircle(checked: selected)
             }
-            .padding(12)
+            .padding(.horizontal, 14)
+            .padding(.vertical, 10)
             .background(selected ? theme.mistBand : theme.card)
             .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
             .overlay {
