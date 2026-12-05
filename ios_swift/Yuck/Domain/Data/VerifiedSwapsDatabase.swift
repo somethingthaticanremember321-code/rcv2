@@ -50,7 +50,7 @@ enum VerifiedSwapsDatabase {
         VerifiedSwapItem(name: "Organic Extra Virgin Olive Oil", brand: "Kirkland Signature", score: 100, categoryKey: "oil", reason: "Single-source cold-pressed EVOO rich in antioxidants.", cleanHighlights: ["Cold-pressed", "Unrefined", "Polyphenol rich"]),
 
         // Clean Skincare
-        VerifiedSwapItem(name: "Toleriane Double Repair Moisturizer", brand: "La Roche-Posay", score: 90, categoryKey: "skincare", reason: "Fragrance-free prebiotic ceramide + niacinamide formula.", cleanHighlights: ["Fragrance-free", "Ceramides", "Non-comedogenic"]),
+        VerifiedSwapItem(name: "Toleriane Double Repair Moisturizer", brand: "La Roche-Posay", score: 90, categoryKey: "skincare", reason: "Fragrance-free ceramide & niacinamide barrier repair.", cleanHighlights: ["Fragrance-free", "Ceramides", "Non-comedogenic"]),
         VerifiedSwapItem(name: "100% Plant-Derived Squalane", brand: "The Ordinary", score: 96, categoryKey: "skincare", reason: "Single-ingredient weightless barrier moisturizer.", cleanHighlights: ["Single ingredient", "Zero irritants", "Pore-safe"]),
         VerifiedSwapItem(name: "Barrier+ Triple Lipid-Peptide Cream", brand: "Skinfix", score: 92, categoryKey: "skincare", reason: "Active biomimetic lipids, zero parabens or synthetic parfum.", cleanHighlights: ["Paraben-free", "Fragrance-free", "Barrier repair"]),
     ]

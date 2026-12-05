@@ -220,7 +220,6 @@ struct HomeCockpitView: View {
                         VStack(spacing: 8) {
                             demoSampleRow(DemoProducts.demoPoorSnackFacts, tag: "Food")
                             demoSampleRow(DemoProducts.demoCosmeticFacts, tag: "Beauty")
-                            demoSampleRow(DemoProducts.demoCleanSwapFacts, tag: "Food")
                             demoSampleRow(DemoProducts.demoPoorCosmeticFacts, tag: "Beauty")
                         }
                     } else {

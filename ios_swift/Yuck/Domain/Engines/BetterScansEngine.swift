@@ -20,14 +20,14 @@ enum BetterScansEngine {
         if factsCategory == .beverage || ["cola", "coke", "pepsi", "soda", "juice", "water", "tea", "coffee", "drink", "energy"].contains(where: { lower.contains($0) }) {
             return "Drinks"
         }
-        if ["milk", "yogurt", "yoghurt", "cheese", "butter", "kefir", "cream"].contains(where: { lower.contains($0) }) {
-            return "Dairy"
+        if ["chip", "crisp", "tortilla", "cracker", "cookie", "chocolate", "candy", "bar", "snack", "popcorn", "pretzel", "nut"].contains(where: { lower.contains($0) }) {
+            return "Snacks"
         }
         if ["cereal", "oat", "granola", "bread", "toast", "pancake", "breakfast", "waffle"].contains(where: { lower.contains($0) }) {
             return "Breakfast"
         }
-        if ["chip", "crisp", "cracker", "cookie", "chocolate", "candy", "bar", "snack", "popcorn", "pretzel", "nut"].contains(where: { lower.contains($0) }) {
-            return "Snacks"
+        if ["milk", "yogurt", "yoghurt", "cheese", "butter", "kefir", "cream"].contains(where: { lower.contains($0) }) {
+            return "Dairy"
         }
         return "Pantry"
     }

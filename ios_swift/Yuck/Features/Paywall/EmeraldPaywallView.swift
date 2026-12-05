@@ -26,7 +26,7 @@ struct EmeraldPaywallView: View {
         let monthlyPriceText = monthlyPkg?.storeProduct.localizedPriceString ?? "$2.99"
 
         ScrollView(showsIndicators: false) {
-            VStack(alignment: .leading, spacing: 11) {
+            VStack(alignment: .leading, spacing: 8) {
                 // Compact Rounded Emerald Hero Card
                 VStack(alignment: .leading, spacing: 8) {
                     HStack {
