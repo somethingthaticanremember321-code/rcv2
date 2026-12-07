@@ -22,7 +22,7 @@ struct ProductVerdictView: View {
     @State private var isSharePresented: Bool = false
     @State private var addedToast: String? = nil
     @State private var showPerServing: Bool = false
-    @State private var breakdownExpanded: Bool = true
+    @State private var breakdownExpanded: Bool = false
     @State private var didSyncDefaultServing: Bool = false
     @State private var expandedRowIDs: Set<String> = []
 
@@ -169,7 +169,7 @@ struct ProductVerdictView: View {
                                     .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
                             }
 
-                            HStack(spacing: 8) {
+                            HStack(spacing: 6) {
                                 actionPill(
                                     sfSymbol: record.isFavorite ? "heart.fill" : "heart",
                                     label: record.isFavorite ? "Saved" : "Save",
@@ -205,47 +205,6 @@ struct ProductVerdictView: View {
                         )
                     }
 
-                    // Quick Glance 2x2 Metric Tiles
-                    let quickTiles = buildQuickTiles(facts: facts, verdict: verdict, factor: servingFactor, unitLabel: unitLabel)
-                    if !quickTiles.isEmpty {
-                        LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)], spacing: 10) {
-                            ForEach(quickTiles) { tile in
-                                YuckCard(cornerRadius: 16, padding: 12) {
-                                    HStack(spacing: 10) {
-                                        ZStack {
-                                            RoundedRectangle(cornerRadius: 10, style: .continuous)
-                                                .fill(tile.color.opacity(0.14))
-                                                .frame(width: 34, height: 34)
-                                            YuckIconView(icon: tile.icon, size: 16, color: tile.color)
-                                        }
-                                        VStack(alignment: .leading, spacing: 1) {
-                                            Text(tile.value)
-                                                .font(YuckTypography.listTitle)
-                                                .foregroundStyle(theme.ink)
-                                                .lineLimit(1)
-                                            Text(tile.label)
-                                                .font(YuckTypography.caption)
-                                                .foregroundStyle(theme.subtleInk)
-                                                .lineLimit(1)
-                                        }
-                                        Spacer(minLength: 0)
-                                    }
-                                }
-                            }
-                        }
-                        .staggeredEntrance(1)
-                    }
-
-                    // Score Breakdown Card (60 Nutrition / 30 Additives / 10 Processing + Fairness Cap)
-                    if let bd = verdict.breakdown {
-                        scoreBreakdownSection(bd, score: verdict.score)
-                    }
-
-                    // Energy Split Bar (Caloric macro split for Food)
-                    if !verdict.isCosmetic, let nut = facts.nutrition, hasMacroData(nut) {
-                        energySplitSection(nut, factor: servingFactor)
-                    }
-
                     // Negatives (Expandable Yuka-style rows with inline scale bars & scientific info)
                     if !verdict.negatives.isEmpty {
                         VStack(alignment: .leading, spacing: 8) {
@@ -275,7 +234,7 @@ struct ProductVerdictView: View {
                                 }
                             }
                         }
-                        .staggeredEntrance(2)
+                        .staggeredEntrance(1)
                     }
 
                     // Positives (Expandable Yuka-style rows with inline scale bars)
@@ -307,7 +266,48 @@ struct ProductVerdictView: View {
                                 }
                             }
                         }
+                        .staggeredEntrance(2)
+                    }
+
+                    // Quick Glance 2x2 Metric Tiles
+                    let quickTiles = buildQuickTiles(facts: facts, verdict: verdict, factor: servingFactor, unitLabel: unitLabel)
+                    if !quickTiles.isEmpty {
+                        LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)], spacing: 10) {
+                            ForEach(quickTiles) { tile in
+                                YuckCard(cornerRadius: 16, padding: 12) {
+                                    HStack(spacing: 10) {
+                                        ZStack {
+                                            RoundedRectangle(cornerRadius: 10, style: .continuous)
+                                                .fill(tile.color.opacity(0.14))
+                                                .frame(width: 34, height: 34)
+                                            YuckIconView(icon: tile.icon, size: 16, color: tile.color)
+                                        }
+                                        VStack(alignment: .leading, spacing: 1) {
+                                            Text(tile.value)
+                                                .font(YuckTypography.listTitle)
+                                                .foregroundStyle(theme.ink)
+                                                .lineLimit(1)
+                                            Text(tile.label)
+                                                .font(YuckTypography.caption)
+                                                .foregroundStyle(theme.subtleInk)
+                                                .lineLimit(1)
+                                        }
+                                        Spacer(minLength: 0)
+                                    }
+                                }
+                            }
+                        }
                         .staggeredEntrance(3)
+                    }
+
+                    // Score Breakdown Card (60 Nutrition / 30 Additives / 10 Processing + Fairness Cap)
+                    if let bd = verdict.breakdown {
+                        scoreBreakdownSection(bd, score: verdict.score)
+                    }
+
+                    // Energy Split Bar (Caloric macro split for Food)
+                    if !verdict.isCosmetic, let nut = facts.nutrition, hasMacroData(nut) {
+                        energySplitSection(nut, factor: servingFactor)
                     }
 
                     // In Short Overview Card
@@ -775,15 +775,17 @@ struct ProductVerdictView: View {
 
     private func actionPill(sfSymbol: String, label: String, active: Bool = false, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            HStack(spacing: 5) {
+            HStack(spacing: 4) {
                 Image(systemName: sfSymbol)
-                    .font(.system(size: 13, weight: .semibold))
+                    .font(.system(size: 12, weight: .semibold))
                     .foregroundStyle(active ? .white : theme.interactiveTint)
                 Text(label)
-                    .font(YuckTypography.nunito(12.5, weight: .bold))
+                    .font(YuckTypography.nunito(11.5, weight: .bold))
                     .foregroundStyle(active ? .white : theme.ink)
                     .lineLimit(1)
+                    .minimumScaleFactor(0.82)
             }
+            .padding(.horizontal, 4)
             .frame(maxWidth: .infinity, minHeight: 38)
             .background(active ? EmeraldPalette.vibrant : theme.softBand)
             .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))

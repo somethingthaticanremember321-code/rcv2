@@ -236,14 +236,18 @@ struct ScannerView: View {
                                         Text("\(peek.score)/100 · \(theme.plainVerdictLabel(for: peek.score))")
                                             .font(YuckTypography.caption)
                                             .foregroundStyle(theme.ink)
+                                            .lineLimit(1)
+                                            .fixedSize(horizontal: true, vertical: false)
                                         if !peek.brand.isEmpty {
                                             Text("· \(peek.brand)")
                                                 .font(YuckTypography.caption)
                                                 .foregroundStyle(theme.subtleInk)
                                                 .lineLimit(1)
+                                                .truncationMode(.tail)
                                         }
                                     }
                                 }
+                                .frame(maxWidth: .infinity, alignment: .leading)
 
                                 Spacer(minLength: 4)
 

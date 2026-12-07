@@ -247,7 +247,7 @@ struct HomeCockpitView: View {
                                         appState.selectedVerdictRecord = record
                                     } label: {
                                         VStack(spacing: 0) {
-                                            HStack(spacing: 12) {
+                                            HStack(spacing: 10) {
                                                 ProductThumbView(
                                                     productName: record.productName,
                                                     categoryBucket: record.categoryBucket,
@@ -257,9 +257,10 @@ struct HomeCockpitView: View {
                                                 )
                                                 VStack(alignment: .leading, spacing: 2) {
                                                     Text(record.productName)
-                                                        .font(YuckTypography.nunito(15, weight: .bold))
+                                                        .font(YuckTypography.nunito(14.5, weight: .bold))
                                                         .foregroundStyle(theme.ink)
                                                         .lineLimit(2)
+                                                        .minimumScaleFactor(0.88)
                                                         .fixedSize(horizontal: false, vertical: true)
                                                     Text("\(record.isCosmetic ? "Beauty" : "Food") · \(record.brand.isEmpty ? record.categoryBucket : record.brand)")
                                                         .font(YuckTypography.caption)

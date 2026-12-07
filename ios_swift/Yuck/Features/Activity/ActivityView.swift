@@ -389,16 +389,19 @@ struct ActivityView: View {
                                             .lineLimit(2)
                                     }
                                     Spacer()
-                                    Button {
-                                        withAnimation(YuckMotion.bouncy) {
-                                            item.isCompleted.toggle()
-                                            item.completedAt = item.isCompleted ? Date() : nil
-                                            try? modelContext.save()
+                                    HStack(spacing: 8) {
+                                        YuckScoreBadge(score: item.cleanSwapScore)
+                                        Button {
+                                            withAnimation(YuckMotion.bouncy) {
+                                                item.isCompleted.toggle()
+                                                item.completedAt = item.isCompleted ? Date() : nil
+                                                try? modelContext.save()
+                                            }
+                                        } label: {
+                                            BotanicalCheckCircle(checked: item.isCompleted)
                                         }
-                                    } label: {
-                                        BotanicalCheckCircle(checked: item.isCompleted)
+                                        .buttonStyle(.plain)
                                     }
-                                    .buttonStyle(.plain)
                                 }
                             }
                         }
@@ -459,7 +462,7 @@ struct ActivityView: View {
                 }
             }
             .padding(.horizontal, 20)
-            .padding(.bottom, 108)
+            .padding(.bottom, 124)
         }
     }
 

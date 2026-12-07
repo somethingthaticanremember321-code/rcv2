@@ -24,7 +24,7 @@ struct VerifiedSwapItem: Sendable, Identifiable {
 enum VerifiedSwapsDatabase {
     static let allSwaps: [VerifiedSwapItem] = [
         // Sodas & Drinks
-        VerifiedSwapItem(name: "Sparkling Water (Real Squeezed Fruit)", brand: "Spindrift", score: 100, categoryKey: "soda", reason: "0g added sugar, real fruit juice only, zero caramel color.", cleanHighlights: ["0g added sugar", "Real fruit", "Zero dyes"]),
+        VerifiedSwapItem(name: "Sparkling Water (Real Squeezed Fruit)", brand: "Spindrift", score: 100, categoryKey: "soda", reason: "0g added sugar, real fruit juice only, no dyes.", cleanHighlights: ["0g added sugar", "Real fruit", "Zero dyes"]),
         VerifiedSwapItem(name: "Vintage Cola Prebiotic Soda", brand: "Olipop", score: 88, categoryKey: "soda", reason: "9g prebiotic fiber, 2g natural sugar, botanical extracts.", cleanHighlights: ["9g fiber", "2g sugar", "Gut-friendly"]),
         VerifiedSwapItem(name: "Classic Cola Prebiotic Soda", brand: "Poppi", score: 85, categoryKey: "soda", reason: "Apple cider vinegar base with 5g sugar and zero fake sweeteners.", cleanHighlights: ["5g sugar", "ACV base", "Clean label"]),
 
@@ -46,11 +46,11 @@ enum VerifiedSwapsDatabase {
         VerifiedSwapItem(name: "Clean Organic Oats & Chia Blend", brand: "Purely Elizabeth", score: 88, categoryKey: "breakfast", reason: "Organic ancient grains toasted in coconut oil, 5g sugar.", cleanHighlights: ["Coconut oil", "Organic grains", "Low glycemic"]),
 
         // Cooking Oils
-        VerifiedSwapItem(name: "100% Pure Cold-Pressed Avocado Oil", brand: "Chosen Foods", score: 100, categoryKey: "oil", reason: "Pure expeller-pressed avocado oil with zero hexane solvents.", cleanHighlights: ["Zero seed oils", "500°F smoke point", "Pure fat"]),
+        VerifiedSwapItem(name: "100% Pure Cold-Pressed Avocado Oil", brand: "Chosen Foods", score: 100, categoryKey: "oil", reason: "Pure expeller-pressed avocado oil, zero hexane.", cleanHighlights: ["Zero seed oils", "500°F smoke point", "Pure fat"]),
         VerifiedSwapItem(name: "Organic Extra Virgin Olive Oil", brand: "Kirkland Signature", score: 100, categoryKey: "oil", reason: "Single-source cold-pressed EVOO rich in antioxidants.", cleanHighlights: ["Cold-pressed", "Unrefined", "Polyphenol rich"]),
 
         // Clean Skincare
-        VerifiedSwapItem(name: "Toleriane Double Repair Moisturizer", brand: "La Roche-Posay", score: 90, categoryKey: "skincare", reason: "Fragrance-free ceramide & niacinamide barrier repair.", cleanHighlights: ["Fragrance-free", "Ceramides", "Non-comedogenic"]),
+        VerifiedSwapItem(name: "Toleriane Double Repair Face Moisturizer", brand: "La Roche-Posay", score: 100, categoryKey: "skincare", reason: "Fragrance-free ceramide & niacinamide barrier repair.", cleanHighlights: ["Fragrance-free", "Ceramides", "Non-comedogenic"]),
         VerifiedSwapItem(name: "100% Plant-Derived Squalane", brand: "The Ordinary", score: 96, categoryKey: "skincare", reason: "Single-ingredient weightless barrier moisturizer.", cleanHighlights: ["Single ingredient", "Zero irritants", "Pore-safe"]),
         VerifiedSwapItem(name: "Barrier+ Triple Lipid-Peptide Cream", brand: "Skinfix", score: 92, categoryKey: "skincare", reason: "Active biomimetic lipids, zero parabens or synthetic parfum.", cleanHighlights: ["Paraben-free", "Fragrance-free", "Barrier repair"]),
     ]

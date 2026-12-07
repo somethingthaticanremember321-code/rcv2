@@ -108,8 +108,8 @@ struct OnboardingStepDietAndSkin: View {
                     .lineLimit(2)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            .padding(11)
-            .frame(maxWidth: .infinity, minHeight: 88, alignment: .topLeading)
+            .padding(10)
+            .frame(maxWidth: .infinity, minHeight: 78, alignment: .topLeading)
             .background(isSelected ? theme.mistBand : theme.card)
             .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
             .overlay {

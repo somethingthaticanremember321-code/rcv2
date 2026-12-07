@@ -26,6 +26,7 @@ struct OnboardingFlowView: View {
                     stepIndex: stepIndex,
                     totalSteps: totalSteps - 1,
                     canGoBack: stepIndex > 1,
+                    showSkip: stepIndex < 5,
                     onBack: {
                         hapticTrigger += 1
                         withAnimation(YuckMotion.snappy) {
@@ -100,6 +101,7 @@ private struct OnboardingHeaderBar: View {
     let stepIndex: Int
     let totalSteps: Int
     let canGoBack: Bool
+    var showSkip: Bool = true
     let onBack: () -> Void
     let onSkip: () -> Void
 
@@ -135,13 +137,17 @@ private struct OnboardingHeaderBar: View {
             }
             .frame(height: 6)
 
-            Button(action: onSkip) {
-                Text("Skip")
-                    .font(YuckTypography.proseSmall)
-                    .foregroundStyle(theme.subtleInk)
-                    .frame(width: 44, height: 36, alignment: .trailing)
+            if showSkip {
+                Button(action: onSkip) {
+                    Text("Skip")
+                        .font(YuckTypography.proseSmall)
+                        .foregroundStyle(theme.subtleInk)
+                        .frame(width: 44, height: 36, alignment: .trailing)
+                }
+                .buttonStyle(.plain)
+            } else {
+                Color.clear.frame(width: 44, height: 36)
             }
-            .buttonStyle(.plain)
         }
         .padding(.horizontal, 20)
         .padding(.top, 8)

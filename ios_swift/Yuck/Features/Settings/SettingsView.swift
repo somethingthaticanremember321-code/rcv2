@@ -85,7 +85,7 @@ struct SettingsView: View {
                                 icon: appState.profile.colorTheme == .lightEmerald ? .sunLight : .moonDark,
                                 iconTint: EmeraldPalette.vibrant,
                                 title: "Dark Theme",
-                                subtitle: appState.profile.colorTheme == .lightEmerald ? "Light emerald active" : "Deep pine dark active"
+                                subtitle: appState.profile.colorTheme == .lightEmerald ? "Clean white theme active" : "OLED dark theme active"
                             ) {
                                 Toggle("", isOn: Binding(
                                     get: { appState.profile.colorTheme == .deepPineDark },

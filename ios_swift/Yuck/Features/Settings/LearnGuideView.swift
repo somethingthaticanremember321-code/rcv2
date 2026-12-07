@@ -84,10 +84,11 @@ struct LearnGuideView: View {
                 ForEach(entries) { entry in
                     YuckCard(padding: 14) {
                         VStack(alignment: .leading, spacing: 6) {
-                            HStack {
+                            HStack(alignment: .top, spacing: 8) {
                                 Circle()
                                     .fill(riskColor(entry.risk))
                                     .frame(width: 9, height: 9)
+                                    .padding(.top, 6)
                                 Text(entry.title)
                                     .font(YuckTypography.listTitle)
                                     .foregroundStyle(theme.ink)
