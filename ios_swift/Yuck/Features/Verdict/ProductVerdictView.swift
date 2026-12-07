@@ -522,7 +522,7 @@ struct ProductVerdictView: View {
                             inspectedItem = InspectableIngredient(
                                 name: row.detailItems.first ?? title,
                                 subtitle: row.detailItems.isEmpty ? title : row.detailItems.joined(separator: ", "),
-                                riskLevel: isPositive ? .low : (row.level == .bad ? .high : .moderate),
+                                riskLevel: isPositive ? .none : (row.level == .bad ? .high : .moderate),
                                 regulatoryNote: CosmeticDatabase.evaluateIngredient(row.detailItems.first ?? row.id).explanation
                                     ?? AdditiveDatabase.getMetadata(for: row.detailItems.first ?? row.id)?.concern
                                     ?? (isPositive
