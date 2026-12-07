@@ -561,7 +561,7 @@ struct ActivityView: View {
                                         HStack(spacing: 6) {
                                             ForEach(Array(swap.cleanHighlights.prefix(2)), id: \.self) { tag in
                                                 Text(tag)
-                                                    .font(YuckTypography.nunito(11, weight: .semibold))
+                                                    .font(YuckTypography.nunito(11, weight: .semiBold))
                                                     .foregroundStyle(theme.interactiveTint)
                                                     .padding(.horizontal, 8)
                                                     .padding(.vertical, 4)
