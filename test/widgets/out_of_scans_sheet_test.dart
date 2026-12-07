@@ -43,6 +43,7 @@ void main() {
   testWidgets(
       'ad-eligible state renders 5-pill meter, Watch Ad CTA (>=48dp), and 6-state transitions',
       (tester) async {
+    UsageService.adsSupportedOverrideForTest = true;
     usePhoneViewport(tester);
     final adState = ValueNotifier<AdLoadState>(AdLoadState.loading);
     OutOfScansAction? result;
@@ -64,6 +65,7 @@ void main() {
                       padding: const EdgeInsets.all(20),
                       child: OutOfScansSheet(
                         adStateListenable: adState,
+                        adsSupportedOverride: true,
                         canWatchAdOverride: true,
                         adsWatchedOverride: 2,
                         onRetryAd: () => retryCalls++,
@@ -152,6 +154,7 @@ void main() {
                       padding: const EdgeInsets.all(20),
                       child: OutOfScansSheet(
                         adStateListenable: adState,
+                        adsSupportedOverride: true,
                         canWatchAdOverride: false,
                         adsWatchedOverride: 5,
                       ),

@@ -51,7 +51,13 @@ void main() {
       expect(UsageService.getAllTimeScansCompleted(), 5);
     });
 
+    test('disables rewarded ads cleanly on runtime platforms without AdMob SDK', () {
+      expect(UsageService.adsSupportedOnPlatform, isFalse);
+      expect(UsageService.canWatchAdForScan(), isFalse);
+    });
+
     test('caps rewarded ads strictly at 5 and blocks ad stockpiling', () async {
+      UsageService.adsSupportedOverrideForTest = true;
       for (int i = 1; i <= 5; i++) {
         await UsageService.incrementScanCount(barcode: 'free_$i');
       }
@@ -85,6 +91,7 @@ void main() {
 
     test('migrates legacy users fairly based on all_time_scans_completed',
         () async {
+      UsageService.adsSupportedOverrideForTest = true;
       // Legacy user with 7 scans completed and no ads_watched_count key.
       final box = Hive.box('user_quota');
       await box.clear();
@@ -113,6 +120,7 @@ void main() {
 
     test('restores monotonic ceiling from Keystore if Hive data is wiped',
         () async {
+      UsageService.adsSupportedOverrideForTest = true;
       for (int i = 1; i <= 5; i++) {
         await UsageService.incrementScanCount(barcode: 'b_$i');
       }

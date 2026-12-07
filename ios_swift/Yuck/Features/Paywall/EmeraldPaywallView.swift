@@ -27,62 +27,58 @@ struct EmeraldPaywallView: View {
 
         ScrollView(showsIndicators: false) {
             VStack(alignment: .leading, spacing: 8) {
-                // Compact Rounded Emerald Hero Card
-                VStack(alignment: .leading, spacing: 8) {
-                    HStack {
-                        Text("YUCK! PRO")
-                            .font(YuckTypography.caption)
-                            .foregroundStyle(EmeraldPalette.mintWhisper)
-                            .padding(.horizontal, 10)
-                            .padding(.vertical, 4)
-                            .background(.white.opacity(0.14))
-                            .clipShape(Capsule())
+                // Crisp Clean Yuka-Style Pro Hero Card
+                YuckCard(padding: 14) {
+                    VStack(alignment: .leading, spacing: 10) {
+                        HStack {
+                            Text("YUCK! PRO")
+                                .font(YuckTypography.caption)
+                                .foregroundStyle(theme.interactiveTint)
+                                .padding(.horizontal, 10)
+                                .padding(.vertical, 4)
+                                .background(theme.softBand)
+                                .clipShape(Capsule())
 
-                        Spacer()
+                            Spacer()
 
-                        Button {
-                            closePaywall()
-                        } label: {
+                            Button {
+                                closePaywall()
+                            } label: {
+                                ZStack {
+                                    Circle()
+                                        .fill(theme.softBand)
+                                        .frame(width: 30, height: 30)
+                                    Image(systemName: "xmark")
+                                        .font(.system(size: 12, weight: .bold))
+                                        .foregroundStyle(theme.ink)
+                                }
+                            }
+                            .accessibilityLabel("Close Paywall")
+                        }
+
+                        HStack(spacing: 12) {
+                            VStack(alignment: .leading, spacing: 3) {
+                                Text(appState.t("paywall_title"))
+                                    .font(YuckTypography.dmSans(20, weight: .bold))
+                                    .foregroundStyle(theme.ink)
+                                    .lineLimit(1)
+                                    .minimumScaleFactor(0.85)
+                                Text("Unlimited scans, swaps & specialist Q&A — zero ads.")
+                                    .font(YuckTypography.proseSmall)
+                                    .foregroundStyle(theme.subtleInk)
+                            }
+                            Spacer(minLength: 4)
                             ZStack {
                                 Circle()
-                                    .fill(.white.opacity(0.16))
-                                    .frame(width: 30, height: 30)
-                                YuckIconView(icon: .closeCross, size: 12, color: .white)
+                                    .fill(EmeraldPalette.vibrant.opacity(0.12))
+                                    .frame(width: 46, height: 46)
+                                Image(systemName: "checkmark.seal.fill")
+                                    .font(.system(size: 22, weight: .semibold))
+                                    .foregroundStyle(EmeraldPalette.vibrant)
                             }
-                        }
-                        .accessibilityLabel("Close Paywall")
-                    }
-
-                    HStack(spacing: 12) {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(appState.t("paywall_title"))
-                                .font(YuckTypography.dmSans(20, weight: .bold))
-                                .foregroundStyle(.white)
-                                .lineLimit(1)
-                                .minimumScaleFactor(0.85)
-                            Text("Unlimited scans, swaps & Yuck AI — zero ads.")
-                                .font(YuckTypography.proseSmall)
-                                .foregroundStyle(EmeraldPalette.mintWhisper)
-                        }
-                        Spacer(minLength: 4)
-                        ZStack {
-                            Circle()
-                                .fill(Color.white.opacity(0.14))
-                                .frame(width: 46, height: 46)
-                            FloatingSpotArt(name: "art_swap_winner_crown", size: 36)
                         }
                     }
                 }
-                .padding(13)
-                .background(
-                    LinearGradient(
-                        colors: [EmeraldPalette.deepForest, Color(hex: 0x0C4536)],
-                        startPoint: .topLeading,
-                        endPoint: .bottomTrailing
-                    )
-                )
-                .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
-                .shadow(color: EmeraldPalette.deepForest.opacity(0.22), radius: 12, y: 5)
 
                 // Concise 3 Benefits Card
                 YuckCard(padding: 12) {

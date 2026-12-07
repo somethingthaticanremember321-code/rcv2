@@ -41,15 +41,15 @@ struct HomeCockpitView: View {
     var body: some View {
         ScrollView(showsIndicators: false) {
             VStack(alignment: .leading, spacing: 16) {
-                // Header: Brand + Food/Beauty Tag + Quota Pill
-                HStack(spacing: 12) {
+                // Crisp Minimal Header (Pure white/black + Yuka leaf green tag)
+                HStack(alignment: .center, spacing: 12) {
                     VStack(alignment: .leading, spacing: 2) {
                         Text("Yuck!")
                             .font(YuckTypography.screenTitle)
                             .foregroundStyle(theme.ink)
-                        Text("Food & Cosmetic Scanner")
+                        Text("Food & Cosmetics")
                             .font(YuckTypography.caption)
-                            .foregroundStyle(EmeraldPalette.vibrant)
+                            .foregroundStyle(theme.subtleInk)
                     }
 
                     Spacer()
@@ -59,7 +59,7 @@ struct HomeCockpitView: View {
                             appState.isPaywallPresented = true
                         }
                     } label: {
-                        HStack(spacing: 5) {
+                        HStack(spacing: 6) {
                             Circle()
                                 .fill(appState.isPro ? EmeraldPalette.vibrant : EmeraldPalette.scorePoor)
                                 .frame(width: 7, height: 7)
@@ -68,69 +68,83 @@ struct HomeCockpitView: View {
                                 .foregroundStyle(theme.ink)
                         }
                         .padding(.horizontal, 12)
-                        .padding(.vertical, 8)
+                        .padding(.vertical, 7)
                         .background(theme.card)
                         .clipShape(Capsule())
                         .overlay {
-                            Capsule().stroke(theme.hairline, lineWidth: 1)
+                            Capsule().stroke(theme.hairline, lineWidth: 0.75)
                         }
                     }
                     .buttonStyle(TactilePressStyle())
                 }
                 .padding(.top, 4)
 
-                // Android-Simple 2-Button Hero Action Row: Scan & Type a Name
+                // Clean Yuka-Style Search Trigger Bar
+                Button {
+                    appState.isSearchSheetPresented = true
+                } label: {
+                    HStack(spacing: 10) {
+                        Image(systemName: "magnifyingglass")
+                            .font(.system(size: 16, weight: .medium))
+                            .foregroundStyle(theme.subtleInk)
+                        Text("Search any food or cosmetic...")
+                            .font(YuckTypography.prose)
+                            .foregroundStyle(theme.subtleInk)
+                        Spacer()
+                        Image(systemName: "barcode.viewfinder")
+                            .font(.system(size: 16, weight: .medium))
+                            .foregroundStyle(EmeraldPalette.vibrant)
+                    }
+                    .padding(.horizontal, 16)
+                    .frame(height: 48)
+                    .background(theme.card)
+                    .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+                    .overlay {
+                        RoundedRectangle(cornerRadius: 14, style: .continuous)
+                            .stroke(theme.hairline, lineWidth: 0.75)
+                    }
+                }
+                .buttonStyle(TactilePressStyle())
+
+                // Two Crisp Equal Action Buttons: Scan Barcode & Scan Label
                 HStack(spacing: 10) {
                     Button {
                         appState.openScanner(mode: .barcode)
                     } label: {
                         HStack(spacing: 10) {
-                            ZStack {
-                                Circle()
-                                    .fill(Color.white.opacity(0.18))
-                                    .frame(width: 36, height: 36)
-                                YuckIconView(icon: .scanFrame, size: 18, color: .white)
-                            }
+                            Image(systemName: "barcode.viewfinder")
+                                .font(.system(size: 20, weight: .semibold))
+                                .foregroundStyle(.white)
                             VStack(alignment: .leading, spacing: 1) {
-                                Text("Scan Product")
-                                    .font(YuckTypography.nunito(15, weight: .extraBold))
+                                Text("Scan Barcode")
+                                    .font(YuckTypography.nunito(15, weight: .bold))
                                     .foregroundStyle(.white)
-                                Text("Barcode or label")
-                                    .font(YuckTypography.caption)
-                                    .foregroundStyle(.white.opacity(0.8))
+                                Text("Instant score")
+                                    .font(YuckTypography.nunito(11.5, weight: .medium))
+                                    .foregroundStyle(.white.opacity(0.85))
                             }
                             Spacer(minLength: 0)
                         }
                         .padding(14)
                         .frame(maxWidth: .infinity)
-                        .background(
-                            LinearGradient(
-                                colors: [EmeraldPalette.vibrant, EmeraldPalette.deepForest],
-                                startPoint: .topLeading,
-                                endPoint: .bottomTrailing
-                            )
-                        )
-                        .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
-                        .shadow(color: EmeraldPalette.deepForest.opacity(0.24), radius: 12, y: 6)
+                        .background(EmeraldPalette.vibrant)
+                        .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
                     }
                     .buttonStyle(TactilePressStyle())
 
                     Button {
-                        appState.isSearchSheetPresented = true
+                        appState.openScanner(mode: .label)
                     } label: {
                         HStack(spacing: 10) {
-                            ZStack {
-                                Circle()
-                                    .fill(theme.softBand)
-                                    .frame(width: 36, height: 36)
-                                YuckIconView(icon: .searchLens, size: 17, color: theme.ink)
-                            }
+                            Image(systemName: "doc.text.viewfinder")
+                                .font(.system(size: 20, weight: .semibold))
+                                .foregroundStyle(theme.ink)
                             VStack(alignment: .leading, spacing: 1) {
-                                Text("Type a Name")
+                                Text("Scan Label")
                                     .font(YuckTypography.nunito(15, weight: .bold))
                                     .foregroundStyle(theme.ink)
-                                Text("Food or skincare")
-                                    .font(YuckTypography.caption)
+                                Text("Nutrition or INCI")
+                                    .font(YuckTypography.nunito(11.5, weight: .medium))
                                     .foregroundStyle(theme.subtleInk)
                             }
                             Spacer(minLength: 0)
@@ -138,67 +152,67 @@ struct HomeCockpitView: View {
                         .padding(14)
                         .frame(maxWidth: .infinity)
                         .background(theme.card)
-                        .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+                        .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
                         .overlay {
-                            RoundedRectangle(cornerRadius: 20, style: .continuous)
-                                .stroke(theme.hairline, lineWidth: 1)
+                            RoundedRectangle(cornerRadius: 16, style: .continuous)
+                                .stroke(theme.hairline, lineWidth: 0.75)
                         }
                     }
                     .buttonStyle(TactilePressStyle())
                 }
-                .staggeredEntrance(0)
 
-                // Compact Health & Beauty Score Card
+                // Pure White Routine Summary Card (Zero dark green gradient box!)
+                let foodCount = scans.filter { !$0.isCosmetic }.count
+                let beautyCount = scans.filter { $0.isCosmetic }.count
+
                 Button {
                     isReportsPresented = true
                 } label: {
-                    HStack(spacing: 14) {
-                        if scans.isEmpty {
-                            FloatingSpotArt(name: "art_report_pantry_grade", size: 60)
-                        } else {
-                            AnimatedScoreRing(
-                                score: pantryGrade.averageScore,
-                                size: 64,
-                                lineWidth: 6.5,
-                                trackColor: .white.opacity(0.18),
-                                textColor: .white,
-                                ringColorOverride: EmeraldPalette.mintWhisper
-                            )
-                        }
+                    YuckCard(padding: 15) {
+                        HStack(spacing: 14) {
+                            if scans.isEmpty {
+                                ZStack {
+                                    RoundedRectangle(cornerRadius: 12, style: .continuous)
+                                        .fill(theme.mistBand)
+                                        .frame(width: 48, height: 48)
+                                    Image(systemName: "chart.bar.fill")
+                                        .font(.system(size: 20, weight: .semibold))
+                                        .foregroundStyle(EmeraldPalette.vibrant)
+                                }
+                            } else {
+                                AnimatedScoreRing(
+                                    score: pantryGrade.averageScore,
+                                    size: 54,
+                                    lineWidth: 5.5,
+                                    trackColor: theme.softBand,
+                                    textColor: theme.ink
+                                )
+                            }
 
-                        VStack(alignment: .leading, spacing: 3) {
-                            Text("Your Clean Routine")
-                                .font(YuckTypography.caption)
-                                .foregroundStyle(EmeraldPalette.mintWhisper)
+                            VStack(alignment: .leading, spacing: 3) {
+                                Text(scans.isEmpty ? "Your Weekly Summary" : "Average Score · Grade \(pantryGrade.letterGrade)")
+                                    .font(YuckTypography.subheadline)
+                                    .foregroundStyle(theme.ink)
+                                    .fixedSize(horizontal: false, vertical: true)
 
-                            Text(scans.isEmpty ? "Check foods & skincare" : "Grade \(pantryGrade.letterGrade) · \(gradeHeadline(for: pantryGrade.averageScore))")
-                                .font(YuckTypography.subheadline)
-                                .foregroundStyle(.white)
-                                .fixedSize(horizontal: false, vertical: true)
-
-                            Text(scans.isEmpty
-                                 ? "Scan groceries and cosmetics to catch toxins fast."
-                                 : "\(scans.count) scanned · \(pendingUpgrades.count) clean \(pendingUpgrades.count == 1 ? "swap" : "swaps") ready")
+                                Text(
+                                    scans.isEmpty
+                                        ? "Scan foods & skincare to track your ingredients."
+                                        : "\(foodCount) food · \(beautyCount) beauty · \(pendingUpgrades.count) clean \(pendingUpgrades.count == 1 ? "swap" : "swaps")"
+                                )
                                 .font(YuckTypography.proseSmall)
-                                .foregroundStyle(.white.opacity(0.84))
+                                .foregroundStyle(theme.subtleInk)
                                 .fixedSize(horizontal: false, vertical: true)
-                        }
-                        .frame(maxWidth: .infinity, alignment: .leading)
+                            }
+                            .frame(maxWidth: .infinity, alignment: .leading)
 
-                        YuckIconView(icon: .arrowRight, size: 15, color: EmeraldPalette.mintWhisper)
+                            Image(systemName: "chevron.right")
+                                .font(.system(size: 13, weight: .semibold))
+                                .foregroundStyle(theme.subtleInk)
+                        }
                     }
-                    .padding(16)
-                    .background(
-                        LinearGradient(
-                            colors: [EmeraldPalette.deepForest, Color(hex: 0x0C4536)],
-                            startPoint: .topLeading,
-                            endPoint: .bottomTrailing
-                        )
-                    )
-                    .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
                 }
                 .buttonStyle(TactilePressStyle())
-                .staggeredEntrance(1)
 
                 // Recent Scans OR Instant Clickable Food & Cosmetic Samples
                 VStack(alignment: .leading, spacing: 10) {
@@ -217,10 +231,12 @@ struct HomeCockpitView: View {
                     }
 
                     if scans.isEmpty {
-                        VStack(spacing: 8) {
-                            demoSampleRow(DemoProducts.demoPoorSnackFacts, tag: "Food")
-                            demoSampleRow(DemoProducts.demoCosmeticFacts, tag: "Beauty")
-                            demoSampleRow(DemoProducts.demoPoorCosmeticFacts, tag: "Beauty")
+                        YuckCard(padding: 14) {
+                            VStack(spacing: 0) {
+                                demoSampleRow(DemoProducts.demoPoorSnackFacts, tag: "Food", showDivider: true)
+                                demoSampleRow(DemoProducts.demoCosmeticFacts, tag: "Beauty", showDivider: true)
+                                demoSampleRow(DemoProducts.demoPoorCosmeticFacts, tag: "Beauty", showDivider: false)
+                            }
                         }
                     } else {
                         YuckCard(padding: 14) {
@@ -231,7 +247,7 @@ struct HomeCockpitView: View {
                                         appState.selectedVerdictRecord = record
                                     } label: {
                                         VStack(spacing: 0) {
-                                            HStack(spacing: 10) {
+                                            HStack(spacing: 12) {
                                                 ProductThumbView(
                                                     productName: record.productName,
                                                     categoryBucket: record.categoryBucket,
@@ -245,28 +261,21 @@ struct HomeCockpitView: View {
                                                         .foregroundStyle(theme.ink)
                                                         .lineLimit(2)
                                                         .fixedSize(horizontal: false, vertical: true)
-                                                    HStack(spacing: 6) {
-                                                        Text(record.isCosmetic ? "Beauty" : "Food")
-                                                            .font(YuckTypography.nunito(10, weight: .bold))
-                                                            .foregroundStyle(EmeraldPalette.deepForest)
-                                                            .padding(.horizontal, 6)
-                                                            .padding(.vertical, 2)
-                                                            .background(EmeraldPalette.mintWhisper.opacity(0.45))
-                                                            .clipShape(Capsule())
-                                                        Text(record.brand.isEmpty ? record.categoryBucket : record.brand)
-                                                            .font(YuckTypography.caption)
-                                                            .foregroundStyle(theme.subtleInk)
-                                                            .lineLimit(1)
-                                                            .minimumScaleFactor(0.86)
-                                                    }
+                                                    Text("\(record.isCosmetic ? "Beauty" : "Food") · \(record.brand.isEmpty ? record.categoryBucket : record.brand)")
+                                                        .font(YuckTypography.caption)
+                                                        .foregroundStyle(theme.subtleInk)
+                                                        .lineLimit(1)
+                                                        .minimumScaleFactor(0.86)
                                                 }
                                                 Spacer(minLength: 4)
                                                 YuckScoreBadge(score: record.score)
-                                                YuckIconView(icon: .arrowRight, size: 12, color: theme.subtleInk)
+                                                Image(systemName: "chevron.right")
+                                                    .font(.system(size: 12, weight: .semibold))
+                                                    .foregroundStyle(theme.subtleInk)
                                             }
                                             .padding(.vertical, 8)
                                             if idx < recent.count - 1 {
-                                                YuckDivider(leadingInset: 54)
+                                                YuckDivider(leadingInset: 56)
                                             }
                                         }
                                     }
@@ -276,7 +285,6 @@ struct HomeCockpitView: View {
                         }
                     }
                 }
-                .staggeredEntrance(2)
             }
             .padding(.horizontal, 20)
             .padding(.bottom, 108)
@@ -287,7 +295,7 @@ struct HomeCockpitView: View {
         }
     }
 
-    private func demoSampleRow(_ facts: ProductFacts, tag: String) -> some View {
+    private func demoSampleRow(_ facts: ProductFacts, tag: String, showDivider: Bool) -> some View {
         let previewVerdict = ScoreReconciler.reconcile(
             verdict: ScoringEngine.scoreProduct(facts, profile: appState.profile),
             facts: facts
@@ -295,48 +303,41 @@ struct HomeCockpitView: View {
         return Button {
             appState.openDemoProduct(facts, modelContext: modelContext, existingRecords: scans)
         } label: {
-            YuckCard(padding: 11) {
+            VStack(spacing: 0) {
                 HStack(spacing: 12) {
                     ProductThumbView(
                         productName: facts.name,
                         categoryBucket: tag == "Beauty" ? "Skincare" : "",
                         isCosmetic: facts.category == .cosmetic,
                         imageURL: facts.imageURL,
-                        size: 42
+                        size: 44
                     )
                     VStack(alignment: .leading, spacing: 2) {
                         Text(facts.name)
-                            .font(YuckTypography.nunito(14.5, weight: .bold))
+                            .font(YuckTypography.nunito(15, weight: .bold))
                             .foregroundStyle(theme.ink)
                             .lineLimit(2)
                             .minimumScaleFactor(0.9)
                             .fixedSize(horizontal: false, vertical: true)
-                        HStack(spacing: 6) {
-                            Text(tag)
-                                .font(YuckTypography.nunito(10, weight: .bold))
-                                .foregroundStyle(EmeraldPalette.deepForest)
-                                .padding(.horizontal, 6)
-                                .padding(.vertical, 2)
-                                .background(EmeraldPalette.mintWhisper.opacity(0.45))
-                                .clipShape(Capsule())
-                            Text(facts.brand)
-                                .font(YuckTypography.caption)
-                                .foregroundStyle(theme.subtleInk)
-                                .lineLimit(1)
-                                .minimumScaleFactor(0.86)
-                        }
+                        Text("\(tag) · \(facts.brand)")
+                            .font(YuckTypography.caption)
+                            .foregroundStyle(theme.subtleInk)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.86)
                     }
-                    Spacer()
+                    Spacer(minLength: 4)
                     YuckScoreBadge(score: previewVerdict.score)
+                    Image(systemName: "chevron.right")
+                        .font(.system(size: 12, weight: .semibold))
+                        .foregroundStyle(theme.subtleInk)
+                }
+                .padding(.vertical, 9)
+
+                if showDivider {
+                    YuckDivider(leadingInset: 56)
                 }
             }
         }
-        .buttonStyle(TactilePressStyle())
-    }
-
-    private func gradeHeadline(for score: Int) -> String {
-        if score >= 80 { return "Looking very clean" }
-        if score >= 60 { return "Solid progress" }
-        return "Room for clean swaps"
+        .buttonStyle(.plain)
     }
 }

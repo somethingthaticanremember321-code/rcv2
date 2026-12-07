@@ -37,10 +37,17 @@ struct PantryReportsView: View {
                                 .foregroundStyle(.white.opacity(0.84))
                         }
                         Spacer()
-                        FloatingSpotArt(name: "art_report_trend_leaf", size: 62)
+                        ZStack {
+                            Circle()
+                                .fill(.white.opacity(0.18))
+                                .frame(width: 46, height: 46)
+                            Image(systemName: "chart.bar.fill")
+                                .font(.system(size: 20, weight: .semibold))
+                                .foregroundStyle(.white)
+                        }
                     }
                     .padding(20)
-                    .background(EmeraldPalette.deepForest)
+                    .background(EmeraldPalette.vibrant)
                     .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
 
                     SlidingSegmentControl(

@@ -30,15 +30,15 @@ struct RootTabView: View {
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .transition(.opacity.animation(.easeOut(duration: 0.18)))
+            .transition(.opacity.animation(.easeOut(duration: 0.16)))
             .safeAreaInset(edge: .bottom, spacing: 0) {
                 ZStack(alignment: .bottom) {
                     LinearGradient(
-                        colors: [theme.canvas.opacity(0), theme.canvas.opacity(0.88), theme.canvas],
+                        colors: [theme.canvas.opacity(0), theme.canvas.opacity(0.92), theme.canvas],
                         startPoint: .top,
                         endPoint: .bottom
                     )
-                    .frame(height: 92)
+                    .frame(height: 88)
                     .allowsHitTesting(false)
 
                     FloatingTabDock(
@@ -103,60 +103,55 @@ private struct FloatingTabDock: View {
 
     var body: some View {
         HStack(spacing: 4) {
-            tabItem(.home, icon: .homeLeaf, label: appState.t("tab_home"))
-            tabItem(.activity, icon: .pantryJar, label: appState.t("tab_activity"))
+            tabItem(.home, sfSymbol: "house.fill", label: appState.t("tab_home"))
+            tabItem(.activity, sfSymbol: "clock.arrow.circlepath", label: appState.t("tab_activity"))
 
-            // Center Scan Action
+            // Center Scan Button
             Button {
                 scanTapHaptic += 1
                 onTapScan()
             } label: {
                 ZStack {
                     Circle()
-                        .fill(
-                            LinearGradient(
-                                colors: [EmeraldPalette.vibrant, EmeraldPalette.deepForest],
-                                startPoint: .topLeading,
-                                endPoint: .bottomTrailing
-                            )
-                        )
-                        .frame(width: 50, height: 50)
-                        .shadow(color: EmeraldPalette.deepForest.opacity(0.32), radius: 10, x: 0, y: 4)
+                        .fill(EmeraldPalette.vibrant)
+                        .frame(width: 48, height: 48)
+                        .shadow(color: EmeraldPalette.vibrant.opacity(0.28), radius: 8, x: 0, y: 3)
 
-                    YuckIconView(icon: .scanFrame, size: 22, color: .white, lineWidth: 2.2)
+                    Image(systemName: "barcode.viewfinder")
+                        .font(.system(size: 21, weight: .semibold))
+                        .foregroundStyle(.white)
                 }
             }
             .buttonStyle(TactilePressStyle(pressedScale: 0.92))
             .accessibilityLabel(appState.t("tab_scan"))
-            .frame(width: 64)
+            .frame(width: 60)
 
-            tabItem(.dietitian, icon: .dietitianSpark, label: appState.t("tab_dietitian"))
-            tabItem(.settings, icon: .filterSliders, label: appState.t("tab_settings"))
+            tabItem(.dietitian, sfSymbol: "bubble.left.and.text.bubble.right.fill", label: "Ask")
+            tabItem(.settings, sfSymbol: "gearshape.fill", label: appState.t("tab_settings"))
         }
         .padding(.horizontal, 10)
         .padding(.vertical, 8)
         .background {
-            RoundedRectangle(cornerRadius: 28, style: .continuous)
+            RoundedRectangle(cornerRadius: 26, style: .continuous)
                 .fill(.ultraThinMaterial)
                 .overlay {
-                    RoundedRectangle(cornerRadius: 28, style: .continuous)
-                        .fill(theme.card.opacity(theme.isDark ? 0.65 : 0.78))
+                    RoundedRectangle(cornerRadius: 26, style: .continuous)
+                        .fill(theme.card.opacity(theme.isDark ? 0.72 : 0.85))
                 }
                 .overlay {
-                    RoundedRectangle(cornerRadius: 28, style: .continuous)
-                        .stroke(theme.hairline.opacity(0.95), lineWidth: 1)
+                    RoundedRectangle(cornerRadius: 26, style: .continuous)
+                        .stroke(theme.hairline.opacity(0.95), lineWidth: 0.75)
                 }
-                .shadow(color: theme.cardShadow.opacity(1.5), radius: 18, x: 0, y: 8)
+                .shadow(color: theme.cardShadow.opacity(1.2), radius: 14, x: 0, y: 6)
         }
         .padding(.horizontal, 16)
         .padding(.bottom, 6)
         .sensoryFeedback(.impact(weight: .light), trigger: scanTapHaptic)
     }
 
-    private func tabItem(_ tab: YuckTab, icon: YuckIcon, label: String) -> some View {
+    private func tabItem(_ tab: YuckTab, sfSymbol: String, label: String) -> some View {
         let isSelected = activeTab == tab
-        let activeColor = theme.isDark ? EmeraldPalette.mintWhisper : EmeraldPalette.deepForest
-        let color = isSelected ? activeColor : theme.subtleInk
+        let color = isSelected ? EmeraldPalette.vibrant : theme.subtleInk
 
         return Button {
             withAnimation(YuckMotion.snappy) {
@@ -164,17 +159,19 @@ private struct FloatingTabDock: View {
             }
         } label: {
             VStack(spacing: 3) {
-                YuckIconView(icon: icon, size: 19, color: color, lineWidth: isSelected ? 2.2 : 1.7)
+                Image(systemName: sfSymbol)
+                    .font(.system(size: 18, weight: isSelected ? .semibold : .regular))
+                    .foregroundStyle(color)
                 Text(label)
-                    .font(YuckTypography.nunito(10.5, weight: isSelected ? .extraBold : .semiBold))
+                    .font(YuckTypography.nunito(10.5, weight: isSelected ? .bold : .medium))
                     .foregroundStyle(color)
                     .lineLimit(1)
             }
-            .frame(maxWidth: .infinity, minHeight: 46)
+            .frame(maxWidth: .infinity, minHeight: 44)
             .background {
                 if isSelected {
-                    RoundedRectangle(cornerRadius: 20, style: .continuous)
-                        .fill(EmeraldPalette.vibrant.opacity(theme.isDark ? 0.20 : 0.12))
+                    RoundedRectangle(cornerRadius: 18, style: .continuous)
+                        .fill(EmeraldPalette.vibrant.opacity(theme.isDark ? 0.16 : 0.10))
                         .matchedGeometryEffect(id: "dock_active", in: tabHighlight)
                 }
             }

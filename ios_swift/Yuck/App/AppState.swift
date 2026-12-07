@@ -46,6 +46,7 @@ final class AppState {
     var isPaywallPresented: Bool = false
 
     var selectedVerdictRecord: ScanRecord? = nil
+    var scannerPeekRecord: ScanRecord? = nil
     var comparePrefillRecord: ScanRecord? = nil
     var pendingVerdictRecord: ScanRecord? = nil
     var pendingPostDismissAction: PostDismissAction? = nil
@@ -98,8 +99,15 @@ final class AppState {
     }
 
     func openScanner(mode: ScannerMode = .barcode) {
+        scannerPeekRecord = nil
         scannerMode = mode
         isScannerPresented = true
+    }
+
+    func openPeekRecord(_ record: ScanRecord) {
+        scannerPeekRecord = nil
+        pendingVerdictRecord = record
+        isScannerPresented = false
     }
 
     func flushPendingAfterDismiss() {
@@ -610,8 +618,12 @@ final class AppState {
 
     private func presentVerdictRecord(_ record: ScanRecord) {
         if isScannerPresented {
-            pendingVerdictRecord = record
-            isScannerPresented = false
+            if scannerMode == .barcode {
+                scannerPeekRecord = record
+            } else {
+                pendingVerdictRecord = record
+                isScannerPresented = false
+            }
         } else {
             selectedVerdictRecord = record
         }

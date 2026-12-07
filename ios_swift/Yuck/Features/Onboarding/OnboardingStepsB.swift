@@ -90,7 +90,7 @@ struct OnboardingStepDietAndSkin: View {
                     YuckIconView(
                         icon: icon,
                         size: 15,
-                        color: isSelected ? EmeraldPalette.deepForest : theme.subtleInk
+                        color: isSelected ? theme.interactiveTint : theme.subtleInk
                     )
                     Spacer()
                     if isSelected {
@@ -322,11 +322,11 @@ struct OnboardingStep7AhaDemo: View {
                                     BotanicalCheckCircle(checked: demoCheckedOff)
                                     Text(demoCheckedOff ? "Saved to Your Clean Swaps!" : "Tap to save this swap")
                                         .font(YuckTypography.proseStrong)
-                                        .foregroundStyle(demoCheckedOff ? EmeraldPalette.deepForest : theme.ink)
+                                        .foregroundStyle(demoCheckedOff ? theme.interactiveTint : theme.ink)
                                     Spacer()
                                 }
                                 .padding(14)
-                                .background(demoCheckedOff ? EmeraldPalette.mintWhisper.opacity(0.38) : theme.softBand)
+                                .background(demoCheckedOff ? theme.mistBand : theme.softBand)
                                 .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
                             }
                             .buttonStyle(TactilePressStyle())
@@ -390,7 +390,15 @@ struct OnboardingStep8ReadyAndCamera: View {
 
             if !isReady {
                 VStack(spacing: 20) {
-                    FloatingSpotArt(name: "art_ob_shield_calibrate", size: 150, breathing: true)
+                    ZStack {
+                        Circle()
+                            .fill(theme.card)
+                            .frame(width: 96, height: 96)
+                            .overlay { Circle().stroke(theme.hairline, lineWidth: 1) }
+                        Image(systemName: "shield.checkmark.fill")
+                            .font(.system(size: 40, weight: .semibold))
+                            .foregroundStyle(EmeraldPalette.vibrant)
+                    }
                     Text("Setting up your personal guide...")
                         .font(YuckTypography.sectionHeadline)
                         .foregroundStyle(theme.ink)
@@ -399,7 +407,15 @@ struct OnboardingStep8ReadyAndCamera: View {
                 .transition(.opacity.combined(with: .scale(scale: 0.96)))
             } else {
                 VStack(spacing: 16) {
-                    FloatingSpotArt(name: "art_scan_camera_warmup", size: 150, breathing: true)
+                    ZStack {
+                        Circle()
+                            .fill(theme.card)
+                            .frame(width: 96, height: 96)
+                            .overlay { Circle().stroke(theme.hairline, lineWidth: 1) }
+                        Image(systemName: "camera.viewfinder")
+                            .font(.system(size: 40, weight: .semibold))
+                            .foregroundStyle(EmeraldPalette.vibrant)
+                    }
 
                     VStack(spacing: 8) {
                         Text("Your scanner is ready!")

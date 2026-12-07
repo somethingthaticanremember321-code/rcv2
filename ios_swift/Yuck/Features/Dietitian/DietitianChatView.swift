@@ -36,11 +36,18 @@ struct DietitianChatView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            // Friendly AI Header
+            // Clean Specialist Header
             HStack(spacing: 12) {
-                FloatingSpotArt(name: "art_ai_dietitian_emblem", size: 50)
+                ZStack {
+                    Circle()
+                        .fill(theme.softBand)
+                        .frame(width: 44, height: 44)
+                    Image(systemName: "sparkles")
+                        .font(.system(size: 20, weight: .semibold))
+                        .foregroundStyle(EmeraldPalette.vibrant)
+                }
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("Yuck AI")
+                    Text("Ask Specialist")
                         .font(YuckTypography.screenTitle)
                         .foregroundStyle(theme.ink)
                     Text("Ask about labels, allergies & clean swaps")

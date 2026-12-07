@@ -21,6 +21,9 @@ class UsageService {
   static QuotaSecureStore _secureStore = FlutterSecureStorageQuotaStore();
 
   @visibleForTesting
+  static bool? adsSupportedOverrideForTest;
+
+  @visibleForTesting
   static void setSecureStoreForTest(QuotaSecureStore store) {
     _secureStore = store;
   }
@@ -28,6 +31,7 @@ class UsageService {
   @visibleForTesting
   static Future<void> resetForTest() async {
     _secureStore = InMemoryQuotaSecureStore();
+    adsSupportedOverrideForTest = null;
     if (Hive.isBoxOpen(_boxName)) {
       await Hive.box(_boxName).clear();
     }
@@ -166,8 +170,9 @@ class UsageService {
     return false;
   }
 
-  /// Rewarded ads are Android-only; iOS users get 5 clean ad-free scans then Pro upgrade.
-  static bool get adsSupportedOnPlatform => kIsWeb || !Platform.isIOS;
+  /// Rewarded ads SDK is removed across platforms; users receive 5 clean ad-free
+  /// starter scans then upgrade cleanly to Pro / Free Trial without broken ad prompts.
+  static bool get adsSupportedOnPlatform => adsSupportedOverrideForTest ?? false;
 
   /// Eligible to watch an ad ONLY on supported platforms when out of scans (`remaining == 0`),
   /// `adsWatched < 5`, AND `(allTime + balance) < 10`.

@@ -4,6 +4,17 @@ import SwiftData
 enum ActivitySegment: Hashable {
     case history
     case swaps
+    case top
+}
+
+enum TopPicksCategory: String, CaseIterable, Hashable {
+    case all = "All"
+    case skincare = "Skincare"
+    case snacks = "Snacks"
+    case drinks = "Drinks"
+    case chocolate = "Chocolate"
+    case nutButters = "Nut Butters"
+    case oils = "Oils"
 }
 
 enum ActivityHistoryFilter: String, CaseIterable, Hashable {
@@ -23,6 +34,7 @@ struct ActivityView: View {
 
     @State private var segment: ActivitySegment
     @State private var historyFilter: ActivityHistoryFilter = .all
+    @State private var topCategory: TopPicksCategory = .all
     @State private var historyQuery: String = ""
     @State private var showReports: Bool = false
 
@@ -71,10 +83,10 @@ struct ActivityView: View {
                     } label: {
                         Text("Reports")
                             .font(YuckTypography.caption)
-                            .foregroundStyle(EmeraldPalette.deepForest)
+                            .foregroundStyle(theme.interactiveTint)
                             .padding(.horizontal, 12)
                             .padding(.vertical, 8)
-                            .background(EmeraldPalette.mintWhisper.opacity(0.45))
+                            .background(theme.softBand)
                             .clipShape(Capsule())
                     }
                     .buttonStyle(TactilePressStyle())
@@ -82,8 +94,9 @@ struct ActivityView: View {
 
                 SlidingSegmentControl(
                     options: [
-                        (.history, "History (\(scans.count))"),
-                        (.swaps, "Clean Swaps (\(upgrades.count))"),
+                        (.history, "History"),
+                        (.swaps, "Swaps"),
+                        (.top, "Top Picks"),
                     ],
                     selection: $segment
                 )
@@ -97,6 +110,8 @@ struct ActivityView: View {
                 historyTabBody
             case .swaps:
                 swapsTabBody
+            case .top:
+                topPicksBody
             }
         }
         .background(theme.canvas)
@@ -143,10 +158,10 @@ struct ActivityView: View {
                                 .foregroundStyle(selected ? .white : theme.ink)
                                 .padding(.horizontal, 14)
                                 .padding(.vertical, 8)
-                                .background(selected ? EmeraldPalette.deepForest : theme.card)
+                                .background(selected ? EmeraldPalette.vibrant : theme.card)
                                 .clipShape(Capsule())
                                 .overlay {
-                                    Capsule().stroke(selected ? EmeraldPalette.deepForest : theme.hairline, lineWidth: 1)
+                                    Capsule().stroke(selected ? EmeraldPalette.vibrant : theme.hairline, lineWidth: 1)
                                 }
                         }
                         .buttonStyle(TactilePressStyle())
@@ -160,11 +175,18 @@ struct ActivityView: View {
             if filteredScans.isEmpty {
                 VStack(spacing: 16) {
                     Spacer()
-                    FloatingSpotArt(name: "art_empty_pantry_jar", size: 108, breathing: true)
+                    ZStack {
+                        Circle()
+                            .fill(theme.softBand)
+                            .frame(width: 72, height: 72)
+                        Image(systemName: "barcode.viewfinder")
+                            .font(.system(size: 30, weight: .semibold))
+                            .foregroundStyle(theme.interactiveTint)
+                    }
                     Text(scans.isEmpty ? "No scans yet" : "No items match this filter")
                         .font(YuckTypography.subheadline)
                         .foregroundStyle(theme.ink)
-                    YuckPrimaryButton(title: "Scan Food or Beauty", icon: .scanFrame) {
+                    YuckPrimaryButton(title: "Scan Food or Beauty", sfSymbol: "barcode.viewfinder") {
                         appState.openScanner(mode: .barcode)
                     }
                     .padding(.horizontal, 44)
@@ -195,10 +217,10 @@ struct ActivityView: View {
                                     HStack(spacing: 6) {
                                         Text(rec.isCosmetic ? "Beauty" : "Food")
                                             .font(YuckTypography.nunito(10.5, weight: .bold))
-                                            .foregroundStyle(EmeraldPalette.deepForest)
+                                            .foregroundStyle(theme.interactiveTint)
                                             .padding(.horizontal, 7)
                                             .padding(.vertical, 2)
-                                            .background(EmeraldPalette.mintWhisper.opacity(0.45))
+                                            .background(theme.softBand)
                                             .clipShape(Capsule())
                                         Text(rec.brand.isEmpty ? rec.categoryBucket : rec.brand)
                                             .font(YuckTypography.caption)
@@ -292,7 +314,7 @@ struct ActivityView: View {
                                         .frame(width: 34, height: 34)
                                 }
                             }
-                            .background(EmeraldPalette.deepForest)
+                            .background(EmeraldPalette.vibrant)
                             .clipShape(Circle())
                             .disabled(isSearchingSwaps || swapSearchText.trimmingCharacters(in: .whitespacesAndNewlines).count < 2)
                         }
@@ -406,10 +428,10 @@ struct ActivityView: View {
                                         HStack(spacing: 6) {
                                             Text(isCosm ? "Beauty" : "Food")
                                                 .font(YuckTypography.nunito(10, weight: .bold))
-                                                .foregroundStyle(EmeraldPalette.deepForest)
+                                                .foregroundStyle(theme.interactiveTint)
                                                 .padding(.horizontal, 6)
                                                 .padding(.vertical, 2)
-                                                .background(EmeraldPalette.mintWhisper.opacity(0.45))
+                                                .background(theme.softBand)
                                                 .clipShape(Capsule())
                                             Text(swap.brand)
                                                 .font(YuckTypography.caption)
@@ -441,6 +463,125 @@ struct ActivityView: View {
         }
     }
 
+    // MARK: - Top Picks Tab (Yuka-style Top Rated Foods & Skincare)
+
+    private var filteredTopPicks: [VerifiedSwapItem] {
+        let base = VerifiedSwapsDatabase.allSwaps.filter { swap in
+            switch topCategory {
+            case .all:        return true
+            case .skincare:   return swap.categoryKey == "skincare"
+            case .snacks:     return ["chips", "cookies", "breakfast"].contains(swap.categoryKey)
+            case .drinks:     return swap.categoryKey == "soda"
+            case .chocolate:  return swap.categoryKey == "chocolate"
+            case .nutButters: return swap.categoryKey == "nut_butter"
+            case .oils:       return swap.categoryKey == "oil"
+            }
+        }
+        return base.sorted { $0.score > $1.score }
+    }
+
+    private var topPicksBody: some View {
+        VStack(spacing: 0) {
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 8) {
+                    ForEach(TopPicksCategory.allCases, id: \.self) { cat in
+                        let selected = topCategory == cat
+                        Button {
+                            withAnimation(YuckMotion.snappy) { topCategory = cat }
+                        } label: {
+                            Text(cat.rawValue)
+                                .font(YuckTypography.caption)
+                                .foregroundStyle(selected ? .white : theme.ink)
+                                .padding(.horizontal, 14)
+                                .padding(.vertical, 8)
+                                .background(selected ? EmeraldPalette.vibrant : theme.card)
+                                .clipShape(Capsule())
+                                .overlay {
+                                    Capsule().stroke(selected ? EmeraldPalette.vibrant : theme.hairline, lineWidth: 1)
+                                }
+                        }
+                        .buttonStyle(TactilePressStyle())
+                    }
+                }
+                .padding(.horizontal, 20)
+                .padding(.vertical, 6)
+            }
+            .padding(.bottom, 6)
+
+            ScrollView(showsIndicators: false) {
+                VStack(alignment: .leading, spacing: 12) {
+                    ForEach(filteredTopPicks) { swap in
+                        let isCosm = swap.categoryKey == "skincare"
+                        Button {
+                            appState.openSwapPreview(
+                                alternative: swap.toAlternative(),
+                                isCosmetic: isCosm,
+                                modelContext: modelContext
+                            )
+                        } label: {
+                            YuckCard(padding: 14) {
+                                VStack(alignment: .leading, spacing: 10) {
+                                    HStack(spacing: 12) {
+                                        ProductThumbView(
+                                            productName: swap.name,
+                                            categoryBucket: isCosm ? "Skincare" : "",
+                                            isCosmetic: isCosm,
+                                            size: 50
+                                        )
+                                        VStack(alignment: .leading, spacing: 3) {
+                                            HStack(spacing: 6) {
+                                                Text(isCosm ? "Beauty" : "Food")
+                                                    .font(YuckTypography.nunito(10, weight: .bold))
+                                                    .foregroundStyle(theme.interactiveTint)
+                                                    .padding(.horizontal, 6)
+                                                    .padding(.vertical, 2)
+                                                    .background(theme.softBand)
+                                                    .clipShape(Capsule())
+                                                Text(swap.brand)
+                                                    .font(YuckTypography.caption)
+                                                    .foregroundStyle(theme.subtleInk)
+                                                    .lineLimit(1)
+                                            }
+                                            Text(swap.name)
+                                                .font(YuckTypography.listTitle)
+                                                .foregroundStyle(theme.ink)
+                                                .lineLimit(2)
+                                                .fixedSize(horizontal: false, vertical: true)
+                                            Text(swap.reason)
+                                                .font(YuckTypography.proseSmall)
+                                                .foregroundStyle(theme.subtleInk)
+                                                .lineLimit(2)
+                                                .fixedSize(horizontal: false, vertical: true)
+                                        }
+                                        Spacer(minLength: 4)
+                                        YuckScoreBadge(score: swap.score)
+                                    }
+
+                                    if !swap.cleanHighlights.isEmpty {
+                                        HStack(spacing: 6) {
+                                            ForEach(Array(swap.cleanHighlights.prefix(2)), id: \.self) { tag in
+                                                Text(tag)
+                                                    .font(YuckTypography.nunito(11, weight: .semibold))
+                                                    .foregroundStyle(theme.interactiveTint)
+                                                    .padding(.horizontal, 8)
+                                                    .padding(.vertical, 4)
+                                                    .background(theme.softBand)
+                                                    .clipShape(Capsule())
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                        .buttonStyle(TactilePressStyle())
+                    }
+                }
+                .padding(.horizontal, 20)
+                .padding(.bottom, 108)
+            }
+        }
+    }
+
     private func interleavedCleanPicks() -> [VerifiedSwapItem] {
         let beauty = VerifiedSwapsDatabase.allSwaps.filter { $0.categoryKey == "skincare" }
         let food = VerifiedSwapsDatabase.allSwaps.filter { $0.categoryKey != "skincare" && $0.score >= 90 }
@@ -462,7 +603,7 @@ struct ActivityView: View {
                 .foregroundStyle(selected ? .white : theme.ink)
                 .padding(.horizontal, 10)
                 .padding(.vertical, 5)
-                .background(selected ? EmeraldPalette.deepForest : theme.softBand)
+                .background(selected ? EmeraldPalette.vibrant : theme.softBand)
                 .clipShape(Capsule())
         }
         .buttonStyle(.plain)

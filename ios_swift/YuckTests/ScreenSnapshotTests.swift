@@ -194,6 +194,7 @@ final class ScreenSnapshotTests: XCTestCase {
         appState.activeTab = .activity
         try renderAndSave(RootTabView(initialActivitySegment: .history), fileName: "09_activity_history.png", appState: appState, container: container)
         try renderAndSave(RootTabView(initialActivitySegment: .swaps), fileName: "10_activity_swaps.png", appState: appState, container: container)
+        try renderAndSave(RootTabView(initialActivitySegment: .top), fileName: "21_activity_top_picks.png", appState: appState, container: container)
 
         appState.activeTab = .dietitian
         try renderAndSave(RootTabView(), fileName: "11_ai_dietitian.png", appState: appState, container: container)
@@ -204,11 +205,13 @@ final class ScreenSnapshotTests: XCTestCase {
         try renderAndSave(NavigationStack { LearnGuideView() }, fileName: "13_learn_guide.png", appState: appState, container: container)
 
         // Product Sheets (Food & Cosmetic Parity), Scanner Modes & Anti-Misinfo Popups
-        try renderAndSave(ProductVerdictView(record: poorRec), fileName: "14_verdict_food_poor.png", appState: appState, container: container)
+        try renderAndSave(ProductVerdictView(record: poorRec, initialExpandedRowID: "salt"), fileName: "14_verdict_food_poor.png", appState: appState, container: container)
         try renderAndSave(ProductVerdictView(record: cosRec), fileName: "15_verdict_cosmetic.png", appState: appState, container: container)
 
         appState.scannerMode = .barcode
+        appState.scannerPeekRecord = cosRec
         try renderAndSave(ScannerView(), fileName: "16_scanner_barcode.png", appState: appState, container: container)
+        appState.scannerPeekRecord = nil
         appState.scannerMode = .label
         try renderAndSave(ScannerView(), fileName: "17_scanner_label.png", appState: appState, container: container)
         appState.scannerMode = .barcode

@@ -16,12 +16,15 @@ struct ProductVerdictView: View {
     @Environment(\.dismiss) private var dismiss
 
     @Bindable var record: ScanRecord
+    var initialExpandedRowID: String? = nil
+
     @State private var inspectedItem: InspectableIngredient? = nil
     @State private var isSharePresented: Bool = false
     @State private var addedToast: String? = nil
     @State private var showPerServing: Bool = false
     @State private var breakdownExpanded: Bool = true
     @State private var didSyncDefaultServing: Bool = false
+    @State private var expandedRowIDs: Set<String> = []
 
     var body: some View {
         let facts = record.decodedFacts ?? ProductFacts(
@@ -50,28 +53,30 @@ struct ProductVerdictView: View {
                         HStack(spacing: 8) {
                             ProgressView()
                                 .scaleEffect(0.8)
-                                .tint(EmeraldPalette.deepForest)
+                                .tint(theme.interactiveTint)
                             Text("Refining ingredients & cleaner swaps...")
                                 .font(YuckTypography.caption)
-                                .foregroundStyle(EmeraldPalette.deepForest)
+                                .foregroundStyle(theme.interactiveTint)
                         }
                         .padding(.horizontal, 14)
                         .padding(.vertical, 8)
                         .frame(maxWidth: .infinity, alignment: .leading)
-                        .background(EmeraldPalette.mintWhisper.opacity(0.45))
-                        .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+                        .background(theme.softBand)
+                        .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
                     }
 
                     // Estimate Warning Banner (Anti-Misinfo Transparency)
                     if verdict.hasEstimates {
                         YuckCard(
                             background: theme.warnBand,
-                            cornerRadius: 18,
+                            cornerRadius: 16,
                             padding: 14,
                             borderColor: theme.warnInk.opacity(0.35)
                         ) {
                             HStack(spacing: 12) {
-                                YuckIconView(icon: .ocrDocument, size: 19, color: theme.warnInk)
+                                Image(systemName: "doc.text.viewfinder")
+                                    .font(.system(size: 18, weight: .semibold))
+                                    .foregroundStyle(theme.warnInk)
                                 VStack(alignment: .leading, spacing: 2) {
                                     Text("Estimated score (missing full label)")
                                         .font(YuckTypography.caption)
@@ -92,9 +97,9 @@ struct ProductVerdictView: View {
                                     Text("Scan Label")
                                         .font(YuckTypography.caption)
                                         .foregroundStyle(.white)
-                                        .padding(.horizontal, 10)
-                                        .padding(.vertical, 6)
-                                        .background(EmeraldPalette.deepForest)
+                                        .padding(.horizontal, 12)
+                                        .padding(.vertical, 7)
+                                        .background(EmeraldPalette.vibrant)
                                         .clipShape(Capsule())
                                 }
                                 .buttonStyle(TactilePressStyle())
@@ -124,45 +129,33 @@ struct ProductVerdictView: View {
                         }
                     }
 
-                    // Visual Product Hero Card (Packshot + Title + Score Ring + Quick Actions)
+                    // Visual Product Hero Card (Packshot + Title + Crisp Yuka Status Dot + Quick Actions)
                     YuckCard(padding: 18) {
                         VStack(alignment: .leading, spacing: 16) {
-                            HStack(alignment: .center, spacing: 14) {
+                            HStack(alignment: .top, spacing: 14) {
                                 ProductThumbView(
                                     productName: record.productName,
                                     categoryBucket: record.categoryBucket,
                                     isCosmetic: record.isCosmetic,
                                     imageURL: facts.imageURL,
-                                    size: 78
+                                    size: 74
                                 )
 
-                                VStack(alignment: .leading, spacing: 4) {
-                                    HStack(spacing: 6) {
-                                        Circle()
-                                            .fill(theme.verdictColor(for: verdict.score))
-                                            .frame(width: 8, height: 8)
-                                        Text(appState.t(verdict.verdict.localizedKey))
-                                            .font(YuckTypography.caption)
-                                            .foregroundStyle(theme.verdictColor(for: verdict.score))
-                                        Text("· \(record.isCosmetic ? "Beauty" : "Food")")
-                                            .font(YuckTypography.caption)
-                                            .foregroundStyle(theme.subtleInk)
-                                    }
-
+                                VStack(alignment: .leading, spacing: 6) {
                                     Text(record.productName)
-                                        .font(YuckTypography.nunito(18.5, weight: .extraBold))
+                                        .font(YuckTypography.nunito(19, weight: .bold))
                                         .foregroundStyle(theme.ink)
                                         .lineLimit(3)
                                         .minimumScaleFactor(0.86)
                                         .fixedSize(horizontal: false, vertical: true)
 
-                                    Text(record.brand.isEmpty ? record.categoryBucket : "\(record.brand) · \(record.categoryBucket)")
+                                    Text(record.brand.isEmpty ? record.categoryBucket : "\(record.brand) · \(record.isCosmetic ? "Beauty" : record.categoryBucket)")
                                         .font(YuckTypography.proseSmall)
                                         .foregroundStyle(theme.subtleInk)
+
+                                    YuckScoreBadge(score: verdict.score, showLabel: true)
                                 }
                                 .frame(maxWidth: .infinity, alignment: .leading)
-
-                                AnimatedScoreRing(score: verdict.score, size: 68, lineWidth: 7)
                             }
 
                             if appState.profile.showFunnyRoast, let roast = verdict.roast, !roast.isEmpty {
@@ -173,27 +166,27 @@ struct ProductVerdictView: View {
                                     .padding(.vertical, 10)
                                     .frame(maxWidth: .infinity, alignment: .leading)
                                     .background(theme.softBand)
-                                    .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+                                    .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
                             }
 
                             HStack(spacing: 8) {
                                 actionPill(
-                                    icon: .heartSave,
+                                    sfSymbol: record.isFavorite ? "heart.fill" : "heart",
                                     label: record.isFavorite ? "Saved" : "Save",
                                     active: record.isFavorite
                                 ) {
                                     record.isFavorite.toggle()
                                     try? modelContext.save()
                                 }
-                                actionPill(icon: .dietitianSpark, label: "Ask AI") {
+                                actionPill(sfSymbol: "sparkles", label: "Ask AI") {
                                     appState.askAIAboutProduct(record)
                                 }
-                                actionPill(icon: .compareScale, label: "Compare") {
+                                actionPill(sfSymbol: "arrow.left.arrow.right", label: "Compare") {
                                     appState.comparePrefillRecord = record
                                     appState.pendingPostDismissAction = .showCompare
                                     dismiss()
                                 }
-                                actionPill(icon: .shareUp, label: "Share") {
+                                actionPill(sfSymbol: "square.and.arrow.up", label: "Share") {
                                     isSharePresented = true
                                 }
                             }
@@ -253,11 +246,11 @@ struct ProductVerdictView: View {
                         energySplitSection(nut, factor: servingFactor)
                     }
 
-                    // What to watch out for (Negatives)
+                    // Negatives (Expandable Yuka-style rows with inline scale bars & scientific info)
                     if !verdict.negatives.isEmpty {
                         VStack(alignment: .leading, spacing: 8) {
                             HStack {
-                                Text("What to watch out for")
+                                Text("Negatives")
                                     .font(YuckTypography.sectionHeadline)
                                     .foregroundStyle(theme.ink)
                                 Spacer()
@@ -272,33 +265,12 @@ struct ProductVerdictView: View {
                             YuckCard(padding: 16) {
                                 VStack(spacing: 0) {
                                     ForEach(Array(verdict.negatives.enumerated()), id: \.element.id) { idx, row in
-                                        let dotColor = row.level == .bad ? theme.badInk : theme.warnInk
-                                        let displayVal = formattedFactValue(row: row, factor: servingFactor)
-                                        Button {
-                                            inspectedItem = InspectableIngredient(
-                                                name: row.detailItems.first ?? appState.t(row.labelKey),
-                                                subtitle: row.detailItems.joined(separator: ", "),
-                                                riskLevel: row.level == .bad ? .high : .moderate,
-                                                regulatoryNote: CosmeticDatabase.evaluateIngredient(row.detailItems.first ?? row.id).explanation
-                                                    ?? AdditiveDatabase.getMetadata(for: row.detailItems.first ?? row.id)?.concern
-                                                    ?? "Flagged based on ingredient safety thresholds & your active avoid rules."
-                                            )
-                                        } label: {
-                                            YuckListRow(
-                                                leadingDotColor: dotColor,
-                                                title: appState.t(row.labelKey),
-                                                subtitle: row.detailItems.isEmpty ? nil : row.detailItems.prefix(3).joined(separator: ", "),
-                                                showDivider: idx < verdict.negatives.count - 1
-                                            ) {
-                                                HStack(spacing: 6) {
-                                                    Text(displayVal)
-                                                        .font(YuckTypography.proseStrong)
-                                                        .foregroundStyle(dotColor)
-                                                    YuckIconView(icon: .arrowRight, size: 12, color: theme.subtleInk)
-                                                }
-                                            }
-                                        }
-                                        .buttonStyle(.plain)
+                                        expandableFactRow(
+                                            row: row,
+                                            isPositive: false,
+                                            factor: servingFactor,
+                                            showDivider: idx < verdict.negatives.count - 1
+                                        )
                                     }
                                 }
                             }
@@ -306,11 +278,11 @@ struct ProductVerdictView: View {
                         .staggeredEntrance(2)
                     }
 
-                    // What's good (Positives)
+                    // Positives (Expandable Yuka-style rows with inline scale bars)
                     if !verdict.positives.isEmpty {
                         VStack(alignment: .leading, spacing: 8) {
                             HStack {
-                                Text("What's good")
+                                Text("Positives")
                                     .font(YuckTypography.sectionHeadline)
                                     .foregroundStyle(theme.ink)
                                 Spacer()
@@ -325,16 +297,12 @@ struct ProductVerdictView: View {
                             YuckCard(padding: 16) {
                                 VStack(spacing: 0) {
                                     ForEach(Array(verdict.positives.enumerated()), id: \.element.id) { idx, row in
-                                        YuckListRow(
-                                            leadingDotColor: EmeraldPalette.vibrant,
-                                            title: positiveDisplayTitle(for: row),
-                                            subtitle: row.detailItems.isEmpty ? nil : row.detailItems.prefix(3).joined(separator: ", "),
+                                        expandableFactRow(
+                                            row: row,
+                                            isPositive: true,
+                                            factor: servingFactor,
                                             showDivider: idx < verdict.positives.count - 1
-                                        ) {
-                                            Text(formattedFactValue(row: row, factor: servingFactor))
-                                                .font(YuckTypography.proseStrong)
-                                                .foregroundStyle(EmeraldPalette.vibrant)
-                                        }
+                                        )
                                     }
                                 }
                             }
@@ -365,11 +333,13 @@ struct ProductVerdictView: View {
                                     .font(YuckTypography.sectionHeadline)
                                     .foregroundStyle(theme.ink)
                                 Spacer()
-                                FloatingSpotArt(name: "art_swap_upgrade_arrow", size: 36)
+                                Image(systemName: "arrow.up.right.circle.fill")
+                                    .font(.system(size: 18, weight: .semibold))
+                                    .foregroundStyle(EmeraldPalette.vibrant)
                             }
                             .padding(.horizontal, 4)
 
-                            YuckCard(background: theme.mistBand.opacity(0.65), padding: 14) {
+                            YuckCard(padding: 14) {
                                 VStack(spacing: 0) {
                                     ForEach(Array(verdict.alternatives.enumerated()), id: \.element.id) { idx, alt in
                                         HStack(spacing: 12) {
@@ -414,7 +384,7 @@ struct ProductVerdictView: View {
                                                     .foregroundStyle(.white)
                                                     .padding(.horizontal, 12)
                                                     .padding(.vertical, 7)
-                                                    .background(EmeraldPalette.deepForest)
+                                                    .background(EmeraldPalette.vibrant)
                                                     .clipShape(Capsule())
                                             }
                                             .buttonStyle(TactilePressStyle())
@@ -429,7 +399,7 @@ struct ProductVerdictView: View {
                                     if let addedToast {
                                         Text(addedToast)
                                             .font(YuckTypography.proseSmall)
-                                            .foregroundStyle(EmeraldPalette.deepForest)
+                                            .foregroundStyle(EmeraldPalette.vibrant)
                                             .padding(.top, 10)
                                     }
                                 }
@@ -462,6 +432,9 @@ struct ProductVerdictView: View {
                     didSyncDefaultServing = true
                     showPerServing = appState.profile.usePerServing && (facts.servingSizeG ?? 0) > 0
                 }
+                if let initialExpandedRowID {
+                    expandedRowIDs.insert(initialExpandedRowID)
+                }
             }
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
@@ -478,6 +451,104 @@ struct ProductVerdictView: View {
             }
             .sheet(isPresented: $isSharePresented) {
                 EmeraldShareSheet(record: record, verdict: verdict)
+            }
+        }
+    }
+
+    // MARK: - Expandable Nutrition & Additive Fact Rows
+
+    @ViewBuilder
+    private func expandableFactRow(
+        row: FactRowData,
+        isPositive: Bool,
+        factor: Double,
+        showDivider: Bool
+    ) -> some View {
+        let isExpanded = expandedRowIDs.contains(row.id)
+        let dotColor: Color = isPositive ? EmeraldPalette.vibrant : (row.level == .bad ? theme.badInk : theme.warnInk)
+        let title = isPositive ? positiveDisplayTitle(for: row) : appState.t(row.labelKey)
+        let displayVal = formattedFactValue(row: row, factor: factor)
+        let isBeneficialScale = (row.id == "fiber" || row.id == "protein")
+
+        VStack(alignment: .leading, spacing: 0) {
+            Button {
+                withAnimation(YuckMotion.snappy) {
+                    if isExpanded {
+                        expandedRowIDs.remove(row.id)
+                    } else {
+                        expandedRowIDs.insert(row.id)
+                    }
+                }
+            } label: {
+                YuckListRow(
+                    leadingDotColor: dotColor,
+                    title: title,
+                    subtitle: row.detailItems.isEmpty ? nil : row.detailItems.prefix(3).joined(separator: ", "),
+                    showDivider: false
+                ) {
+                    HStack(spacing: 6) {
+                        Text(displayVal)
+                            .font(YuckTypography.proseStrong)
+                            .foregroundStyle(dotColor)
+                        Image(systemName: "chevron.down")
+                            .font(.system(size: 11, weight: .semibold))
+                            .foregroundStyle(theme.subtleInk)
+                            .rotationEffect(.degrees(isExpanded ? 180 : 0))
+                    }
+                }
+            }
+            .buttonStyle(.plain)
+
+            if isExpanded {
+                VStack(alignment: .leading, spacing: 10) {
+                    if let pos = row.scalePosition {
+                        NutritionScaleBar(
+                            position: pos,
+                            lowLabel: "Low",
+                            highLabel: isBeneficialScale ? "Rich" : "Excess",
+                            reversedColors: isBeneficialScale
+                        )
+                    }
+
+                    if !row.detailItems.isEmpty {
+                        Text(row.detailItems.joined(separator: " · "))
+                            .font(YuckTypography.proseSmall)
+                            .foregroundStyle(theme.subtleInk)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+
+                    if !isPositive || !row.detailItems.isEmpty {
+                        Button {
+                            inspectedItem = InspectableIngredient(
+                                name: row.detailItems.first ?? title,
+                                subtitle: row.detailItems.isEmpty ? title : row.detailItems.joined(separator: ", "),
+                                riskLevel: isPositive ? .low : (row.level == .bad ? .high : .moderate),
+                                regulatoryNote: CosmeticDatabase.evaluateIngredient(row.detailItems.first ?? row.id).explanation
+                                    ?? AdditiveDatabase.getMetadata(for: row.detailItems.first ?? row.id)?.concern
+                                    ?? (isPositive
+                                        ? "Meets clean nutritional or formulation thresholds."
+                                        : "Flagged based on ingredient safety thresholds & your active avoid rules.")
+                            )
+                        } label: {
+                            HStack(spacing: 5) {
+                                Image(systemName: "info.circle")
+                                    .font(.system(size: 12, weight: .semibold))
+                                Text("Scientific info")
+                                    .font(YuckTypography.caption)
+                            }
+                            .foregroundStyle(theme.interactiveTint)
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+                .padding(.leading, 22)
+                .padding(.trailing, 4)
+                .padding(.bottom, 12)
+                .transition(.opacity.combined(with: .move(edge: .top)))
+            }
+
+            if showDivider {
+                YuckDivider(leadingInset: 22)
             }
         }
     }
@@ -511,7 +582,7 @@ struct ProductVerdictView: View {
                 if breakdownExpanded {
                     breakdownBar(title: "Nutrition Quality", value: bd.nutrition, max: 60, color: EmeraldPalette.vibrant)
                     breakdownBar(title: "Additives & Safety", value: bd.additives, max: 30, color: EmeraldPalette.scorePoor)
-                    breakdownBar(title: "Processing Level", value: bd.processing, max: 10, color: EmeraldPalette.deepForest)
+                    breakdownBar(title: "Processing Level", value: bd.processing, max: 10, color: theme.interactiveTint)
 
                     if let capped = bd.cappedAt {
                         HStack(spacing: 8) {
@@ -702,12 +773,14 @@ struct ProductVerdictView: View {
         return Array(tiles.prefix(4))
     }
 
-    private func actionPill(icon: YuckIcon, label: String, active: Bool = false, action: @escaping () -> Void) -> some View {
+    private func actionPill(sfSymbol: String, label: String, active: Bool = false, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            HStack(spacing: 4) {
-                YuckIconView(icon: icon, size: 13, color: active ? .white : theme.interactiveTint)
+            HStack(spacing: 5) {
+                Image(systemName: sfSymbol)
+                    .font(.system(size: 13, weight: .semibold))
+                    .foregroundStyle(active ? .white : theme.interactiveTint)
                 Text(label)
-                    .font(YuckTypography.nunito(12, weight: .bold))
+                    .font(YuckTypography.nunito(12.5, weight: .bold))
                     .foregroundStyle(active ? .white : theme.ink)
                     .lineLimit(1)
             }

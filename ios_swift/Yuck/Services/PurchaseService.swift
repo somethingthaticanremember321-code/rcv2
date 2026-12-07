@@ -46,7 +46,7 @@ final class PurchaseService: NSObject, PurchasesDelegate {
         defer { isLoading = false }
         do {
             let info = try await Purchases.shared.customerInfo()
-            isPro = info.entitlements[Self.entitlementID]?.isActive == true
+            isPro = info.entitlements.active.isEmpty == false || info.entitlements[Self.entitlementID]?.isActive == true
             let offerings = try await Purchases.shared.offerings()
             currentOffering = offerings.current
         } catch {
@@ -55,7 +55,7 @@ final class PurchaseService: NSObject, PurchasesDelegate {
     }
 
     nonisolated func purchases(_ purchases: Purchases, receivedUpdated customerInfo: CustomerInfo) {
-        let active = customerInfo.entitlements[Self.entitlementID]?.isActive == true
+        let active = !customerInfo.entitlements.active.isEmpty || customerInfo.entitlements[Self.entitlementID]?.isActive == true
         Task { @MainActor in
             self.isPro = active
         }
@@ -72,7 +72,7 @@ final class PurchaseService: NSObject, PurchasesDelegate {
         do {
             let result = try await Purchases.shared.purchase(package: package)
             if result.userCancelled { return false }
-            let active = result.customerInfo.entitlements[Self.entitlementID]?.isActive == true
+            let active = !result.customerInfo.entitlements.active.isEmpty || result.customerInfo.entitlements[Self.entitlementID]?.isActive == true
             isPro = active
             if active {
                 AnalyticsService.shared.track("trial_or_pro_started", props: [
@@ -93,7 +93,7 @@ final class PurchaseService: NSObject, PurchasesDelegate {
         defer { isLoading = false }
         do {
             let info = try await Purchases.shared.restorePurchases()
-            let active = info.entitlements[Self.entitlementID]?.isActive == true
+            let active = !info.entitlements.active.isEmpty || info.entitlements[Self.entitlementID]?.isActive == true
             isPro = active
             return active
         } catch {

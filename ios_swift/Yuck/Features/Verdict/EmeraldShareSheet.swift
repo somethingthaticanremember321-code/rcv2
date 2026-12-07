@@ -38,7 +38,7 @@ struct EmeraldShareSheet: View {
                     }
                     .foregroundStyle(.white)
                     .frame(maxWidth: .infinity, minHeight: 54)
-                    .background(EmeraldPalette.deepForest)
+                    .background(EmeraldPalette.vibrant)
                     .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
                 }
                 .buttonStyle(TactilePressStyle())
@@ -60,7 +60,9 @@ struct EmeraldShareSheet: View {
                         .font(YuckTypography.caption)
                         .foregroundStyle(EmeraldPalette.mintWhisper)
                     Spacer()
-                    FloatingSpotArt(name: "art_share_crest", size: 42)
+                    Image(systemName: "checkmark.seal.fill")
+                        .font(.system(size: 22, weight: .semibold))
+                        .foregroundStyle(.white)
                 }
 
                 HStack(alignment: .firstTextBaseline, spacing: 6) {

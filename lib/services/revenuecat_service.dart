@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
@@ -13,49 +14,65 @@ class RevenueCatService {
   static const String _apiKeyIOS = String.fromEnvironment('REVENUECAT_IOS_KEY', defaultValue: '');
 
   static void Function(UserPlan)? _onPlanSynced;
+  static Future<void>? _initFuture;
+  static bool _isConfigured = false;
 
   static void setOnPlanSynced(void Function(UserPlan) callback) {
     _onPlanSynced = callback;
   }
 
-  /// Initialize RevenueCat. Call once in background startup or before paywall usage.
-  static Future<void> initialize() async {
-    await Purchases.setLogLevel(LogLevel.warn);
+  /// Ensures RevenueCat SDK is configured exactly once before any billing call runs.
+  static Future<void> ensureInitialized() {
+    if (_isConfigured) return Future.value();
+    return _initFuture ??= _initializeImpl();
+  }
 
-    PurchasesConfiguration? configuration;
-    if (Platform.isAndroid) {
-      configuration = PurchasesConfiguration(_apiKeyAndroid);
-    } else if (Platform.isIOS) {
-      if (_apiKeyIOS.isNotEmpty) {
-        configuration = PurchasesConfiguration(_apiKeyIOS);
-      } else {
-        debugPrint('RevenueCat: REVENUECAT_IOS_KEY not configured for iOS build.');
+  /// Initialize RevenueCat. Safe to call repeatedly; awaits single shared init future.
+  static Future<void> initialize() => ensureInitialized();
+
+  static Future<void> _initializeImpl() async {
+    try {
+      await Purchases.setLogLevel(LogLevel.warn);
+
+      PurchasesConfiguration? configuration;
+      if (Platform.isAndroid) {
+        configuration = PurchasesConfiguration(_apiKeyAndroid);
+      } else if (Platform.isIOS) {
+        if (_apiKeyIOS.isNotEmpty) {
+          configuration = PurchasesConfiguration(_apiKeyIOS);
+        } else {
+          debugPrint('RevenueCat: REVENUECAT_IOS_KEY not configured for iOS build.');
+        }
       }
-    }
 
-    if (configuration != null) {
-      await Purchases.configure(configuration);
+      if (configuration != null) {
+        await Purchases.configure(configuration);
+        _isConfigured = true;
 
-      // Listen for real-time customer info changes (renewals, cancellations, etc.)
-      Purchases.addCustomerInfoUpdateListener((customerInfo) {
-        _syncPlanFromCustomerInfo(customerInfo);
-      });
+        Purchases.addCustomerInfoUpdateListener((customerInfo) {
+          _syncPlanFromCustomerInfo(customerInfo);
+        });
 
-      // Fetch initial subscription state
-      try {
-        final customerInfo = await Purchases.getCustomerInfo();
-        _syncPlanFromCustomerInfo(customerInfo);
-      } catch (e) {
-        debugPrint('RevenueCat: Error fetching initial customer info: $e');
+        try {
+          final customerInfo = await Purchases.getCustomerInfo();
+          _syncPlanFromCustomerInfo(customerInfo);
+        } catch (e) {
+          debugPrint('RevenueCat: Error fetching initial customer info: $e');
+        }
       }
+    } catch (e) {
+      _initFuture = null;
+      debugPrint('RevenueCat: Initialize failed: $e');
     }
   }
 
-  /// Check if the user currently has the "pro" entitlement active.
+  /// Check if the user currently has any Pro entitlement active.
   static Future<bool> isProActive() async {
     try {
+      await ensureInitialized();
+      if (!_isConfigured) return false;
       final customerInfo = await Purchases.getCustomerInfo();
-      return customerInfo.entitlements.all['pro']?.isActive ?? false;
+      return customerInfo.entitlements.active.isNotEmpty;
     } catch (e) {
       debugPrint('RevenueCat: Error checking Pro entitlement: $e');
       return false;
@@ -65,6 +82,8 @@ class RevenueCatService {
   /// Check if the user currently has the "master" entitlement active.
   static Future<bool> isMasterActive() async {
     try {
+      await ensureInitialized();
+      if (!_isConfigured) return false;
       final customerInfo = await Purchases.getCustomerInfo();
       return customerInfo.entitlements.all['master']?.isActive ?? false;
     } catch (e) {
@@ -76,32 +95,25 @@ class RevenueCatService {
   /// Fetch the current default offering (monthly, yearly, lifetime packages).
   static Future<Offering?> fetchCurrentOffering() async {
     try {
-      final offerings = await Purchases.getOfferings();
+      await ensureInitialized();
+      if (!_isConfigured) return null;
+      var offerings = await Purchases.getOfferings();
+      Offering? resolved = offerings.current ??
+          offerings.all['default'] ??
+          (offerings.all.isNotEmpty ? offerings.all.values.first : null);
 
-      // 1. Try to get the one marked as "Current" in dashboard
-      if (offerings.current != null) {
-        debugPrint(
-            'RevenueCat: Found current offering: ${offerings.current!.identifier}');
-        return offerings.current;
+      if (resolved == null) {
+        await Future<void>.delayed(const Duration(milliseconds: 500));
+        offerings = await Purchases.getOfferings();
+        resolved = offerings.current ??
+            offerings.all['default'] ??
+            (offerings.all.isNotEmpty ? offerings.all.values.first : null);
       }
 
-      // 2. Fallback: Try to fetch by your specific identifier "default"
-      if (offerings.all.containsKey('default')) {
-        debugPrint('RevenueCat: Fallback - Found "default" offering');
-        return offerings.all['default'];
+      if (resolved == null) {
+        debugPrint('RevenueCat: No offerings found. Check Play Console / Offering configuration.');
       }
-
-      // 3. Fallback: Just take the first one available
-      if (offerings.all.isNotEmpty) {
-        final firstId = offerings.all.keys.first;
-        debugPrint(
-            'RevenueCat: Fallback - Using first available offering: $firstId');
-        return offerings.all[firstId];
-      }
-
-      debugPrint(
-          'RevenueCat: No offerings found at all. Check Google Play Console Connection.');
-      return null;
+      return resolved;
     } catch (e) {
       debugPrint('RevenueCat: Error fetching offerings: $e');
       return null;
@@ -118,6 +130,7 @@ class RevenueCatService {
     }
     _isPurchasing = true;
     try {
+      await ensureInitialized();
       final result = await Purchases.purchase(PurchaseParams.package(package));
       final customerInfo = result.customerInfo;
       _syncPlanFromCustomerInfo(customerInfo, logPurchase: true);
@@ -141,6 +154,7 @@ class RevenueCatService {
   /// Restore previous purchases (e.g. after re-install).
   static Future<CustomerInfo?> restorePurchases() async {
     try {
+      await ensureInitialized();
       final customerInfo = await Purchases.restorePurchases();
       _syncPlanFromCustomerInfo(customerInfo);
       return customerInfo;
@@ -150,13 +164,14 @@ class RevenueCatService {
     }
   }
 
-  /// Links RevenueCat subscriber identity to the anonymous/authenticated Supabase UID
-  /// so server-side webhook/REST entitlement verification can resolve Pro status reliably.
+  /// Binds optional Supabase UID as a RevenueCat subscriber attribute without
+  /// replacing the device's anonymous Play Billing ID (prevents subscription orphaning).
   static Future<void> syncUserIdentity(String? uid) async {
     if (uid == null || uid.trim().isEmpty) return;
     try {
-      final result = await Purchases.logIn(uid.trim());
-      _syncPlanFromCustomerInfo(result.customerInfo);
+      await ensureInitialized();
+      if (!_isConfigured) return;
+      await Purchases.setAttributes({'supabase_uid': uid.trim()});
     } catch (e) {
       debugPrint('RevenueCat: syncUserIdentity error: $e');
     }
@@ -172,7 +187,8 @@ class RevenueCatService {
     if (customerInfo.entitlements.all['yearly']?.isActive == true) {
       newPlan = UserPlan.yearly;
     } else if (customerInfo.entitlements.all['pro']?.isActive == true ||
-        customerInfo.entitlements.all['master']?.isActive == true) {
+        customerInfo.entitlements.all['master']?.isActive == true ||
+        customerInfo.entitlements.active.isNotEmpty) {
       newPlan = UserPlan.pro;
     }
 

@@ -302,7 +302,7 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
     final lifetime = offering?.lifetime;
     final hasPackages = monthly != null || annual != null || lifetime != null;
     final adsSupported =
-        widget.adsSupportedOverride ?? UsageService.adsSupportedOnPlatform;
+        widget.adsSupportedOverride ?? true;
     final selectedPkg = _selectedPackage ?? annual ?? monthly ?? lifetime;
     final selectedTrialDays = selectedPkg != null
         ? PaywallScreen.extractFreeTrialDays(selectedPkg.storeProduct)
@@ -363,20 +363,6 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
                       const SizedBox(height: 24),
 
                       if (hasPackages && !_loadFailed) ...[
-                        if (monthly != null) ...[
-                          _buildPackageCard(
-                            key: const Key('paywall_pkg_monthly'),
-                            package: monthly,
-                            label: TranslationService.tr(lang, 'paywall_pkg_monthly'),
-                            icon: Icons.calendar_month_rounded,
-                            color: const Color(0xFF38BDF8),
-                            isActive: currentPlan == UserPlan.pro,
-                            isSelected: selectedPkg?.identifier == monthly.identifier,
-                            trialBadge: _trialBadgeFor(monthly, lang),
-                            lang: lang,
-                          ),
-                          const SizedBox(height: 12),
-                        ],
                         if (annual != null) ...[
                           _buildPackageCard(
                             key: const Key('paywall_pkg_annual'),
@@ -389,6 +375,20 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
                             badge: annualBadge,
                             trialBadge: annualTrialBadge,
                             subPriceLine: annualPerMonth,
+                            lang: lang,
+                          ),
+                          const SizedBox(height: 12),
+                        ],
+                        if (monthly != null) ...[
+                          _buildPackageCard(
+                            key: const Key('paywall_pkg_monthly'),
+                            package: monthly,
+                            label: TranslationService.tr(lang, 'paywall_pkg_monthly'),
+                            icon: Icons.calendar_month_rounded,
+                            color: const Color(0xFF38BDF8),
+                            isActive: currentPlan == UserPlan.pro,
+                            isSelected: selectedPkg?.identifier == monthly.identifier,
+                            trialBadge: _trialBadgeFor(monthly, lang),
                             lang: lang,
                           ),
                           const SizedBox(height: 12),

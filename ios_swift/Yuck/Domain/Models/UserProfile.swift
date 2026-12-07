@@ -224,7 +224,7 @@ struct UserProfile: Codable, Sendable, Equatable {
         colorTheme: AppColorTheme,
         hasCompletedOnboarding: Bool,
         usePerServing: Bool = false,
-        showFunnyRoast: Bool = true
+        showFunnyRoast: Bool = false
     ) {
         self.goals = goals
         self.diet = diet
@@ -253,7 +253,7 @@ struct UserProfile: Codable, Sendable, Equatable {
         self.colorTheme = try c.decodeIfPresent(AppColorTheme.self, forKey: .colorTheme) ?? .lightEmerald
         self.hasCompletedOnboarding = try c.decodeIfPresent(Bool.self, forKey: .hasCompletedOnboarding) ?? false
         self.usePerServing = try c.decodeIfPresent(Bool.self, forKey: .usePerServing) ?? false
-        self.showFunnyRoast = try c.decodeIfPresent(Bool.self, forKey: .showFunnyRoast) ?? true
+        self.showFunnyRoast = try c.decodeIfPresent(Bool.self, forKey: .showFunnyRoast) ?? false
     }
 
     static let `default` = UserProfile(

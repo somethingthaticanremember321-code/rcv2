@@ -1,46 +1,46 @@
 import SwiftUI
 
-/// Emerald Spring Whisper — Disciplined 90/8/2 consumer iOS color system.
-/// 90% calm neutrals (#F4F7F6 canvas + pure #FFFFFF rounded surfaces),
-/// 8% Deep Forest Emerald (#135E4B) primary actions & hero focal card,
-/// 2% Vibrant Emerald (#4CB572) & crisp traffic-light score dots on ratings only.
+/// Yuka-Clean Minimalist iOS Palette + Crisp Leaf Green (#22A45D)
+/// 95% pure white & Apple system neutrals (#FFFFFF / #F5F5F7 light, #000000 / #1C1C1E dark),
+/// Crisp Leaf Green (#22A45D) for primary actions & active states,
+/// and classic traffic-light dots strictly for product health scores.
 enum EmeraldPalette {
-    // Core Brand Palette (User Specified)
-    static let deepForest     = Color(hex: 0x135E4B)
-    static let vibrant        = Color(hex: 0x4CB572)
-    static let mintWhisper    = Color(hex: 0xA1D8B5)
-    static let eucalyptusMist = Color(hex: 0xCCDCDB)
+    // Crisp Leaf Green Accent (Zero murky swamp tones)
+    static let deepForest     = Color(hex: 0x1E9650)
+    static let vibrant        = Color(hex: 0x22A45D)
+    static let mintWhisper    = Color(hex: 0xCBEFD9)
+    static let eucalyptusMist = Color(hex: 0xE5E5EA)
 
-    // Light Surfaces (Clean Yuka / Apple Health warmth)
-    static let lightCanvas    = Color(hex: 0xF4F7F6)
+    // Light Surfaces — Crisp Pure White & Apple Neutral Gray
+    static let lightCanvas    = Color(hex: 0xF5F5F7)
     static let lightCard      = Color(hex: 0xFFFFFF)
-    static let lightSoft      = Color(hex: 0xEBF2EF)
-    static let lightMist      = Color(hex: 0xDCEBE5)
-    static let lightHairline  = Color(hex: 0xE1EBE7)
-    static let lightInk       = Color(hex: 0x0F261F)
-    static let lightSubtleInk = Color(hex: 0x5B736B)
+    static let lightSoft      = Color(hex: 0xF2F2F7)
+    static let lightMist      = Color(hex: 0xEEF9F2)
+    static let lightHairline  = Color(hex: 0xE5E5EA)
+    static let lightInk       = Color(hex: 0x111111)
+    static let lightSubtleInk = Color(hex: 0x6E6E73)
 
-    // Deep Pine Dark Surfaces
-    static let darkCanvas     = Color(hex: 0x081612)
-    static let darkCard       = Color(hex: 0x142C24)
-    static let darkSoft       = Color(hex: 0x1A382E)
-    static let darkMist       = Color(hex: 0x20473B)
-    static let darkHairline   = Color(hex: 0x285447)
-    static let darkInk        = Color(hex: 0xF0F6F4)
-    static let darkSubtleInk  = Color(hex: 0x9BBAB0)
+    // Dark Surfaces — True iOS OLED Graphite (Clean Apple Dark Mode)
+    static let darkCanvas     = Color(hex: 0x000000)
+    static let darkCard       = Color(hex: 0x1C1C1E)
+    static let darkSoft       = Color(hex: 0x2C2C2E)
+    static let darkMist       = Color(hex: 0x14281D)
+    static let darkHairline   = Color(hex: 0x38383A)
+    static let darkInk        = Color(hex: 0xFFFFFF)
+    static let darkSubtleInk  = Color(hex: 0x98989D)
 
-    // Traffic-light Semantic Score Dots (used strictly on score indicators & alerts)
-    static let scoreExcellent = Color(hex: 0x4CB572) // Crisp Botanical Emerald
-    static let scoreGood      = Color(hex: 0x84CC16) // Fresh Olive-Lime
-    static let scorePoor      = Color(hex: 0xF59E0B) // Warm Amber
-    static let scoreBad       = Color(hex: 0xEF4444) // Clean Coral Red
+    // Traffic-light Semantic Score Dots
+    static let scoreExcellent = Color(hex: 0x22A45D) // Crisp Yuka Green (75–100)
+    static let scoreGood      = Color(hex: 0x7BC950) // Light Leaf Green (50–74)
+    static let scorePoor      = Color(hex: 0xF59E0B) // Amber Orange (25–49)
+    static let scoreBad       = Color(hex: 0xE53935) // Crisp Red (0–24)
 
     static let badTintLight   = Color(hex: 0xFEF2F2)
-    static let badTintDark    = Color(hex: 0x2D1617)
+    static let badTintDark    = Color(hex: 0x2C1515)
     static let warnTintLight  = Color(hex: 0xFFFBEB)
-    static let warnTintDark   = Color(hex: 0x292111)
-    static let goodTintLight  = Color(hex: 0xECFDF3)
-    static let goodTintDark   = Color(hex: 0x112E22)
+    static let warnTintDark   = Color(hex: 0x2A2210)
+    static let goodTintLight  = Color(hex: 0xEEF9F2)
+    static let goodTintDark   = Color(hex: 0x14281D)
 }
 
 enum AppColorTheme: String, CaseIterable, Sendable, Codable {
@@ -55,7 +55,7 @@ struct EmeraldThemeValues: Sendable {
     var card: Color { isDark ? EmeraldPalette.darkCard : EmeraldPalette.lightCard }
     var softBand: Color { isDark ? EmeraldPalette.darkSoft : EmeraldPalette.lightSoft }
     var mistBand: Color { isDark ? EmeraldPalette.darkMist : EmeraldPalette.lightMist }
-    var heroBand: Color { EmeraldPalette.deepForest }
+    var heroBand: Color { EmeraldPalette.vibrant }
     var hairline: Color { isDark ? EmeraldPalette.darkHairline : EmeraldPalette.lightHairline }
 
     var ink: Color { isDark ? EmeraldPalette.darkInk : EmeraldPalette.lightInk }
@@ -63,10 +63,10 @@ struct EmeraldThemeValues: Sendable {
     var accent: Color { EmeraldPalette.vibrant }
     var mint: Color { EmeraldPalette.mintWhisper }
     var deep: Color { EmeraldPalette.deepForest }
-    var interactiveTint: Color { isDark ? EmeraldPalette.mintWhisper : EmeraldPalette.deepForest }
+    var interactiveTint: Color { EmeraldPalette.vibrant }
 
     var cardShadow: Color {
-        isDark ? Color.black.opacity(0.28) : EmeraldPalette.deepForest.opacity(0.065)
+        isDark ? Color.black.opacity(0.22) : Color.black.opacity(0.035)
     }
 
     var badInk: Color { EmeraldPalette.scoreBad }

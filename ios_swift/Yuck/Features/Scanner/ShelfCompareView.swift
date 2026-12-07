@@ -26,7 +26,14 @@ struct ShelfCompareView: View {
                                 .foregroundStyle(theme.subtleInk)
                         }
                         Spacer()
-                        FloatingSpotArt(name: "art_scan_compare_scale", size: 68)
+                        ZStack {
+                            RoundedRectangle(cornerRadius: 14, style: .continuous)
+                                .fill(theme.softBand)
+                                .frame(width: 48, height: 48)
+                            Image(systemName: "scale.3d")
+                                .font(.system(size: 22, weight: .semibold))
+                                .foregroundStyle(EmeraldPalette.vibrant)
+                        }
                     }
                 }
 

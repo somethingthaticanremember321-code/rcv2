@@ -29,7 +29,6 @@ struct ScannerView: View {
         )
 
         ZStack {
-            // Live camera stays visible underneath in both Barcode & Scan Label modes (just like Android ScannerScreen!)
             Group {
                 if VisionBarcodeView.isScannerSupported &&
                     AVCaptureDevice.authorizationStatus(for: .video) == .authorized {
@@ -45,13 +44,12 @@ struct ScannerView: View {
                     )
                     .ignoresSafeArea()
                 } else {
-                    Color(hex: 0x091612).ignoresSafeArea()
+                    Color.black.ignoresSafeArea()
                 }
             }
 
-            // Soft vignette overlay
             LinearGradient(
-                colors: [Color.black.opacity(0.45), .clear, Color.black.opacity(0.65)],
+                colors: [Color.black.opacity(0.45), .clear, Color.black.opacity(0.55)],
                 startPoint: .top,
                 endPoint: .bottom
             )
@@ -65,12 +63,12 @@ struct ScannerView: View {
                         VisionBarcodeView.applyTorch(false)
                         dismiss()
                     } label: {
-                        ZStack {
-                            Circle()
-                                .fill(Color.white.opacity(0.16))
-                                .frame(width: 42, height: 42)
-                            YuckIconView(icon: .closeCross, size: 16, color: .white)
-                        }
+                        Image(systemName: "xmark")
+                            .font(.system(size: 16, weight: .semibold))
+                            .foregroundStyle(.white)
+                            .frame(width: 40, height: 40)
+                            .background(Color.white.opacity(0.16))
+                            .clipShape(Circle())
                     }
                     .buttonStyle(TactilePressStyle())
 
@@ -80,13 +78,14 @@ struct ScannerView: View {
                         showSearchSheet = true
                     } label: {
                         HStack(spacing: 6) {
-                            YuckIconView(icon: .searchLens, size: 15, color: .white)
-                            Text("Type Name")
+                            Image(systemName: "magnifyingglass")
+                                .font(.system(size: 14, weight: .semibold))
+                            Text("Search name")
                                 .font(YuckTypography.caption)
-                                .foregroundStyle(.white)
                         }
+                        .foregroundStyle(.white)
                         .padding(.horizontal, 14)
-                        .frame(height: 40)
+                        .frame(height: 38)
                         .background(Color.white.opacity(0.16))
                         .clipShape(Capsule())
                     }
@@ -96,12 +95,12 @@ struct ScannerView: View {
                         isTorchOn.toggle()
                         VisionBarcodeView.applyTorch(isTorchOn)
                     } label: {
-                        ZStack {
-                            Circle()
-                                .fill(isTorchOn ? EmeraldPalette.vibrant : Color.white.opacity(0.16))
-                                .frame(width: 42, height: 42)
-                            YuckIconView(icon: .torchBolt, size: 17, color: .white)
-                        }
+                        Image(systemName: isTorchOn ? "bolt.fill" : "bolt")
+                            .font(.system(size: 16, weight: .semibold))
+                            .foregroundStyle(.white)
+                            .frame(width: 40, height: 40)
+                            .background(isTorchOn ? EmeraldPalette.vibrant : Color.white.opacity(0.16))
+                            .clipShape(Circle())
                     }
                     .buttonStyle(TactilePressStyle())
                     .accessibilityLabel("Toggle Torch")
@@ -111,32 +110,33 @@ struct ScannerView: View {
 
                 Spacer()
 
-                // Center Aim Frame
+                // Minimalist Reticle / Guide (Zero cartoon art!)
                 if appState.scannerMode == .barcode {
                     if VisionBarcodeView.isScannerSupported &&
                         AVCaptureDevice.authorizationStatus(for: .video) == .authorized {
                         PulsingScanReticle()
                     } else {
                         VStack(spacing: 14) {
-                            FloatingSpotArt(name: "art_scan_barcode_beam", size: 122, breathing: true)
+                            Image(systemName: "barcode.viewfinder")
+                                .font(.system(size: 56, weight: .light))
+                                .foregroundStyle(.white.opacity(0.88))
                             Text("Point at any food or cosmetic barcode")
                                 .font(YuckTypography.subheadline)
                                 .foregroundStyle(.white)
                                 .multilineTextAlignment(.center)
-                            Text("Or tap 'Scan Label' below for back ingredients.")
-                                .font(YuckTypography.proseSmall)
-                                .foregroundStyle(.white.opacity(0.76))
                         }
                         .padding(.horizontal, 32)
                     }
                 } else {
                     VStack(spacing: 14) {
-                        FloatingSpotArt(name: "art_scan_ocr_lens", size: 112, breathing: true)
-                        Text("Capture the Nutrition Facts or Ingredients List")
+                        Image(systemName: "doc.text.viewfinder")
+                            .font(.system(size: 54, weight: .light))
+                            .foregroundStyle(.white.opacity(0.88))
+                        Text("Capture the Nutrition Facts or Ingredients")
                             .font(YuckTypography.subheadline)
                             .foregroundStyle(.white)
                             .multilineTextAlignment(.center)
-                        Text("Works for snacks, groceries & cosmetic INCI labels.")
+                        Text("Works for food labels & cosmetic INCI lists.")
                             .font(YuckTypography.proseSmall)
                             .foregroundStyle(.white.opacity(0.76))
                             .multilineTextAlignment(.center)
@@ -146,7 +146,7 @@ struct ScannerView: View {
 
                 Spacer()
 
-                // Android-Style Floating Bottom Controls (ScannerModeOverlay)
+                // Yuka-Style Bottom Dock: Mode Switcher + Live Peek Card
                 VStack(spacing: 12) {
                     if appState.scannerMode == .label {
                         HStack(spacing: 10) {
@@ -158,26 +158,26 @@ struct ScannerView: View {
                                 }
                             } label: {
                                 HStack(spacing: 8) {
-                                    YuckIconView(icon: .ocrDocument, size: 18, color: .black)
+                                    Image(systemName: "camera.fill")
+                                        .font(.system(size: 16, weight: .semibold))
                                     Text("Snap Label Photo")
-                                        .font(YuckTypography.nunito(14.5, weight: .extraBold))
-                                        .foregroundStyle(.black)
+                                        .font(YuckTypography.nunito(14.5, weight: .bold))
                                 }
+                                .foregroundStyle(.white)
                                 .padding(.horizontal, 20)
-                                .frame(height: 48)
-                                .background(EmeraldPalette.mintWhisper)
+                                .frame(height: 46)
+                                .background(EmeraldPalette.vibrant)
                                 .clipShape(Capsule())
-                                .shadow(color: EmeraldPalette.mintWhisper.opacity(0.35), radius: 12, y: 4)
                             }
                             .buttonStyle(TactilePressStyle())
 
                             PhotosPicker(selection: $selectedPhotoItem, matching: .images) {
-                                ZStack {
-                                    Circle()
-                                        .fill(Color.white.opacity(0.18))
-                                        .frame(width: 48, height: 48)
-                                    YuckIconView(icon: .photoLibrary, size: 19, color: .white)
-                                }
+                                Image(systemName: "photo.on.rectangle")
+                                    .font(.system(size: 17, weight: .medium))
+                                    .foregroundStyle(.white)
+                                    .frame(width: 46, height: 46)
+                                    .background(Color.white.opacity(0.18))
+                                    .clipShape(Circle())
                             }
                             .buttonStyle(TactilePressStyle())
                             .accessibilityLabel("Choose Label Photo")
@@ -185,51 +185,19 @@ struct ScannerView: View {
                             Button {
                                 showPasteIngredients = true
                             } label: {
-                                ZStack {
-                                    Circle()
-                                        .fill(Color.white.opacity(0.18))
-                                        .frame(width: 48, height: 48)
-                                    YuckIconView(icon: .plusAdd, size: 18, color: .white)
-                                }
+                                Image(systemName: "square.and.pencil")
+                                    .font(.system(size: 17, weight: .medium))
+                                    .foregroundStyle(.white)
+                                    .frame(width: 46, height: 46)
+                                    .background(Color.white.opacity(0.18))
+                                    .clipShape(Circle())
                             }
                             .buttonStyle(TactilePressStyle())
                             .accessibilityLabel("Paste Ingredients")
                         }
-                    } else if let latest = scans.first {
-                        Button {
-                            appState.pendingVerdictRecord = latest
-                            dismiss()
-                        } label: {
-                            HStack(spacing: 10) {
-                                ProductThumbView(
-                                    productName: latest.productName,
-                                    categoryBucket: latest.categoryBucket,
-                                    isCosmetic: latest.isCosmetic,
-                                    imageURL: latest.decodedFacts?.imageURL,
-                                    size: 40
-                                )
-                                VStack(alignment: .leading, spacing: 2) {
-                                    Text(latest.productName)
-                                        .font(YuckTypography.nunito(14.5, weight: .bold))
-                                        .foregroundStyle(theme.ink)
-                                        .lineLimit(2)
-                                        .fixedSize(horizontal: false, vertical: true)
-                                    Text("Last scanned · Tap to open")
-                                        .font(YuckTypography.caption)
-                                        .foregroundStyle(theme.subtleInk)
-                                }
-                                Spacer(minLength: 4)
-                                YuckScoreBadge(score: latest.score, showLabel: false)
-                            }
-                            .padding(12)
-                            .background(theme.card)
-                            .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
-                            .shadow(color: .black.opacity(0.24), radius: 12, y: 5)
-                        }
-                        .buttonStyle(TactilePressStyle())
                     }
 
-                    // Barcode | Scan Label Capsule Toggle
+                    // Barcode | Label Capsule Toggle
                     SlidingSegmentControl(
                         options: [
                             (.barcode, appState.t("scan_barcode")),
@@ -238,36 +206,87 @@ struct ScannerView: View {
                         selection: $bindable.scannerMode,
                         darkTrack: true
                     )
-                    .frame(maxWidth: 260)
+                    .frame(maxWidth: 240)
 
-                    Text(
-                        appState.scannerMode == .label
-                            ? "No barcode? Snap or upload the ingredients label."
-                            : "No barcode? Tap Label above to scan ingredients"
-                    )
-                    .font(YuckTypography.caption)
-                    .foregroundStyle(.white.opacity(0.82))
-                    .padding(.horizontal, 14)
-                    .padding(.vertical, 6)
-                    .background(Color.black.opacity(0.42))
-                    .clipShape(Capsule())
+                    // Yuka-Signature Live Scan Peek Card
+                    if appState.scannerMode == .barcode, let peek = appState.scannerPeekRecord ?? scans.first {
+                        Button {
+                            appState.openPeekRecord(peek)
+                        } label: {
+                            HStack(spacing: 12) {
+                                ProductThumbView(
+                                    productName: peek.productName,
+                                    categoryBucket: peek.categoryBucket,
+                                    isCosmetic: peek.isCosmetic,
+                                    imageURL: peek.decodedFacts?.imageURL,
+                                    size: 50
+                                )
+
+                                VStack(alignment: .leading, spacing: 3) {
+                                    Text(peek.productName)
+                                        .font(YuckTypography.nunito(15.5, weight: .bold))
+                                        .foregroundStyle(theme.ink)
+                                        .lineLimit(2)
+                                        .fixedSize(horizontal: false, vertical: true)
+
+                                    HStack(spacing: 6) {
+                                        Circle()
+                                            .fill(theme.verdictColor(for: peek.score))
+                                            .frame(width: 9, height: 9)
+                                        Text("\(peek.score)/100 · \(theme.plainVerdictLabel(for: peek.score))")
+                                            .font(YuckTypography.caption)
+                                            .foregroundStyle(theme.ink)
+                                        if !peek.brand.isEmpty {
+                                            Text("· \(peek.brand)")
+                                                .font(YuckTypography.caption)
+                                                .foregroundStyle(theme.subtleInk)
+                                                .lineLimit(1)
+                                        }
+                                    }
+                                }
+
+                                Spacer(minLength: 4)
+
+                                Image(systemName: "chevron.right")
+                                    .font(.system(size: 13, weight: .semibold))
+                                    .foregroundStyle(theme.subtleInk)
+                            }
+                            .padding(14)
+                            .background(theme.card)
+                            .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+                            .shadow(color: .black.opacity(0.24), radius: 12, y: 4)
+                        }
+                        .buttonStyle(TactilePressStyle())
+                    } else {
+                        Text(
+                            appState.scannerMode == .label
+                                ? "Snap or upload the back ingredients list"
+                                : "No barcode? Tap Label above to scan ingredients"
+                        )
+                        .font(YuckTypography.caption)
+                        .foregroundStyle(.white.opacity(0.8))
+                        .padding(.horizontal, 14)
+                        .padding(.vertical, 6)
+                        .background(Color.black.opacity(0.45))
+                        .clipShape(Capsule())
+                    }
                 }
                 .padding(.horizontal, 16)
                 .padding(.bottom, 22)
             }
 
             if appState.isAnalyzingScan || isProcessingOCR {
-                VStack(spacing: 14) {
-                    TypingDotsWave()
+                VStack(spacing: 12) {
+                    ProgressView()
+                        .tint(.white)
                     Text(isProcessingOCR ? "Reading label..." : "Looking up product...")
                         .font(YuckTypography.proseStrong)
                         .foregroundStyle(.white)
                 }
                 .padding(.horizontal, 26)
                 .padding(.vertical, 20)
-                .background(EmeraldPalette.deepForest.opacity(0.95))
-                .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
-                .shadow(color: .black.opacity(0.35), radius: 20)
+                .background(Color.black.opacity(0.84))
+                .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
             }
         }
         .sensoryFeedback(.impact(weight: .medium), trigger: scanHaptic)
@@ -292,10 +311,10 @@ struct ScannerView: View {
                         .frame(minHeight: 160)
                         .padding(12)
                         .background(theme.card)
-                        .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+                        .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
                         .overlay {
-                            RoundedRectangle(cornerRadius: 16, style: .continuous)
-                                .stroke(theme.hairline, lineWidth: 1)
+                            RoundedRectangle(cornerRadius: 14, style: .continuous)
+                                .stroke(theme.hairline, lineWidth: 0.75)
                         }
                     Spacer()
                     YuckPrimaryButton(

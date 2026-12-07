@@ -22,10 +22,10 @@ struct OnboardingStep1Welcome: View {
                                 .foregroundStyle(selected ? .white : theme.subtleInk)
                                 .padding(.horizontal, 10)
                                 .padding(.vertical, 6)
-                                .background(selected ? EmeraldPalette.deepForest : theme.card)
+                                .background(selected ? EmeraldPalette.vibrant : theme.card)
                                 .clipShape(Capsule())
                                 .overlay {
-                                    Capsule().stroke(selected ? EmeraldPalette.deepForest : theme.hairline, lineWidth: 1)
+                                    Capsule().stroke(selected ? EmeraldPalette.vibrant : theme.hairline, lineWidth: 1)
                                 }
                         }
                         .buttonStyle(TactilePressStyle())
@@ -33,28 +33,38 @@ struct OnboardingStep1Welcome: View {
                     Spacer()
                     Text("100% Ad-Free")
                         .font(YuckTypography.caption)
-                        .foregroundStyle(EmeraldPalette.deepForest)
+                        .foregroundStyle(theme.interactiveTint)
                         .padding(.horizontal, 10)
                         .padding(.vertical, 6)
-                        .background(EmeraldPalette.mintWhisper.opacity(0.45))
+                        .background(theme.softBand)
                         .clipShape(Capsule())
                 }
 
-                // Floating Botanical Illustration with gentle aura
+                // Clean Dual-Category Scanner Emblem
                 ZStack {
                     Circle()
-                        .fill(
-                            RadialGradient(
-                                colors: [EmeraldPalette.mintWhisper.opacity(0.42), .clear],
-                                center: .center,
-                                startRadius: 12,
-                                endRadius: 105
-                            )
-                        )
-                        .frame(width: 210, height: 210)
+                        .fill(theme.card)
+                        .frame(width: 112, height: 112)
+                        .overlay {
+                            Circle().stroke(theme.hairline, lineWidth: 1)
+                        }
+                        .shadow(color: theme.cardShadow, radius: 10, y: 4)
 
-                    FloatingSpotArt(name: "art_swap_basket_clean", size: 170, breathing: true)
+                    VStack(spacing: 6) {
+                        Image(systemName: "barcode.viewfinder")
+                            .font(.system(size: 38, weight: .semibold))
+                            .foregroundStyle(EmeraldPalette.vibrant)
+                        HStack(spacing: 10) {
+                            Image(systemName: "fork.knife")
+                                .font(.system(size: 13, weight: .semibold))
+                                .foregroundStyle(theme.subtleInk)
+                            Image(systemName: "drop.fill")
+                                .font(.system(size: 13, weight: .semibold))
+                                .foregroundStyle(theme.subtleInk)
+                        }
+                    }
                 }
+                .padding(.top, 10)
 
                 VStack(spacing: 10) {
                     Text(appState.t("ob_welcome_title"))
@@ -108,10 +118,10 @@ struct OnboardingStep2Validation: View {
                 VStack(alignment: .leading, spacing: 10) {
                     Text("You're not imagining it")
                         .font(YuckTypography.caption)
-                        .foregroundStyle(EmeraldPalette.deepForest)
+                        .foregroundStyle(theme.interactiveTint)
                         .padding(.horizontal, 12)
                         .padding(.vertical, 6)
-                        .background(EmeraldPalette.mintWhisper.opacity(0.45))
+                        .background(theme.softBand)
                         .clipShape(Capsule())
 
                     Text("Labels are made to confuse you.")
@@ -133,7 +143,14 @@ struct OnboardingStep2Validation: View {
 
                         if !showTruthSide {
                             HStack(spacing: 14) {
-                                FloatingSpotArt(name: "art_cat_snacks", size: 70)
+                                ZStack {
+                                    RoundedRectangle(cornerRadius: 14, style: .continuous)
+                                        .fill(theme.softBand)
+                                        .frame(width: 56, height: 56)
+                                    Image(systemName: "tag.fill")
+                                        .font(.system(size: 24, weight: .semibold))
+                                        .foregroundStyle(EmeraldPalette.vibrant)
+                                }
                                 VStack(alignment: .leading, spacing: 4) {
                                     Text("\"Baked Natural Crunch\"")
                                         .font(YuckTypography.sectionHeadline)
