@@ -47,7 +47,7 @@ struct ProductVerdictView: View {
 
         NavigationStack {
             ScrollView(showsIndicators: false) {
-                VStack(alignment: .leading, spacing: 16) {
+                VStack(alignment: .leading, spacing: 13) {
                     // Non-blocking AI Enrichment Status Pill
                     if appState.isEnrichingVerdict {
                         HStack(spacing: 8) {
@@ -130,8 +130,8 @@ struct ProductVerdictView: View {
                     }
 
                     // Visual Product Hero Card (Packshot + Title + Crisp Yuka Status Dot + Quick Actions)
-                    YuckCard(padding: 18) {
-                        VStack(alignment: .leading, spacing: 16) {
+                    YuckCard(padding: 15) {
+                        VStack(alignment: .leading, spacing: 13) {
                             HStack(alignment: .top, spacing: 14) {
                                 ProductThumbView(
                                     productName: record.productName,

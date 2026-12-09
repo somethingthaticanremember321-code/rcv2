@@ -229,20 +229,21 @@ struct ScannerView: View {
                                         .lineLimit(2)
                                         .fixedSize(horizontal: false, vertical: true)
 
-                                    HStack(spacing: 6) {
+                                    HStack(spacing: 5) {
                                         Circle()
                                             .fill(theme.verdictColor(for: peek.score))
-                                            .frame(width: 9, height: 9)
+                                            .frame(width: 8, height: 8)
                                         Text("\(peek.score)/100 · \(theme.plainVerdictLabel(for: peek.score))")
-                                            .font(YuckTypography.caption)
+                                            .font(YuckTypography.nunito(12, weight: .semiBold))
                                             .foregroundStyle(theme.ink)
                                             .lineLimit(1)
                                             .fixedSize(horizontal: true, vertical: false)
                                         if !peek.brand.isEmpty {
                                             Text("· \(peek.brand)")
-                                                .font(YuckTypography.caption)
+                                                .font(YuckTypography.nunito(12, weight: .medium))
                                                 .foregroundStyle(theme.subtleInk)
                                                 .lineLimit(1)
+                                                .minimumScaleFactor(0.85)
                                                 .truncationMode(.tail)
                                         }
                                     }

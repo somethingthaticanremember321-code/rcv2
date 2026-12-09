@@ -371,25 +371,30 @@ struct ActivityView: View {
                         ForEach(upgrades) { item in
                             let isCosm = ["Skincare", "Haircare", "Body"].contains(item.categoryBucket)
                             YuckCard(padding: 14) {
-                                HStack(spacing: 12) {
+                                HStack(spacing: 10) {
                                     ProductThumbView(
                                         productName: item.cleanSwapName,
                                         categoryBucket: item.categoryBucket,
                                         isCosmetic: isCosm,
-                                        size: 46
+                                        size: 42
                                     )
-                                    VStack(alignment: .leading, spacing: 3) {
+                                    VStack(alignment: .leading, spacing: 2) {
                                         Text(item.cleanSwapName)
-                                            .font(YuckTypography.listTitle)
+                                            .font(YuckTypography.nunito(14.5, weight: .bold))
                                             .foregroundStyle(theme.ink)
                                             .lineLimit(2)
-                                        Text("Replace \(item.poorProductName) (\(item.poorScore)) → \(item.cleanSwapScore)/100")
-                                            .font(YuckTypography.caption)
+                                            .minimumScaleFactor(0.88)
+                                            .fixedSize(horizontal: false, vertical: true)
+                                        Text("Instead of \(item.poorProductName) (\(item.poorScore))")
+                                            .font(YuckTypography.nunito(12, weight: .medium))
                                             .foregroundStyle(theme.subtleInk)
                                             .lineLimit(2)
+                                            .minimumScaleFactor(0.88)
+                                            .fixedSize(horizontal: false, vertical: true)
                                     }
-                                    Spacer()
-                                    HStack(spacing: 8) {
+                                    .frame(maxWidth: .infinity, alignment: .leading)
+
+                                    HStack(spacing: 6) {
                                         YuckScoreBadge(score: item.cleanSwapScore)
                                         Button {
                                             withAnimation(YuckMotion.bouncy) {
@@ -420,12 +425,12 @@ struct ActivityView: View {
                             appState.openSwapPreview(alternative: swap.toAlternative(), isCosmetic: isCosm, modelContext: modelContext)
                         } label: {
                             YuckCard(padding: 14) {
-                                HStack(spacing: 12) {
+                                HStack(spacing: 10) {
                                     ProductThumbView(
                                         productName: swap.name,
                                         categoryBucket: isCosm ? "Skincare" : "",
                                         isCosmetic: isCosm,
-                                        size: 46
+                                        size: 44
                                     )
                                     VStack(alignment: .leading, spacing: 3) {
                                         HStack(spacing: 6) {
@@ -442,9 +447,10 @@ struct ActivityView: View {
                                                 .lineLimit(1)
                                         }
                                         Text(swap.name)
-                                            .font(YuckTypography.listTitle)
+                                            .font(YuckTypography.nunito(14.5, weight: .bold))
                                             .foregroundStyle(theme.ink)
                                             .lineLimit(2)
+                                            .minimumScaleFactor(0.88)
                                             .fixedSize(horizontal: false, vertical: true)
                                         Text(swap.reason)
                                             .font(YuckTypography.proseSmall)
@@ -452,7 +458,7 @@ struct ActivityView: View {
                                             .lineLimit(2)
                                             .fixedSize(horizontal: false, vertical: true)
                                     }
-                                    Spacer(minLength: 4)
+                                    .frame(maxWidth: .infinity, alignment: .leading)
                                     YuckScoreBadge(score: swap.score)
                                 }
                             }
@@ -524,12 +530,12 @@ struct ActivityView: View {
                         } label: {
                             YuckCard(padding: 14) {
                                 VStack(alignment: .leading, spacing: 10) {
-                                    HStack(spacing: 12) {
+                                    HStack(spacing: 10) {
                                         ProductThumbView(
                                             productName: swap.name,
                                             categoryBucket: isCosm ? "Skincare" : "",
                                             isCosmetic: isCosm,
-                                            size: 50
+                                            size: 44
                                         )
                                         VStack(alignment: .leading, spacing: 3) {
                                             HStack(spacing: 6) {
@@ -546,9 +552,10 @@ struct ActivityView: View {
                                                     .lineLimit(1)
                                             }
                                             Text(swap.name)
-                                                .font(YuckTypography.listTitle)
+                                                .font(YuckTypography.nunito(14.5, weight: .bold))
                                                 .foregroundStyle(theme.ink)
                                                 .lineLimit(2)
+                                                .minimumScaleFactor(0.88)
                                                 .fixedSize(horizontal: false, vertical: true)
                                             Text(swap.reason)
                                                 .font(YuckTypography.proseSmall)
@@ -556,7 +563,7 @@ struct ActivityView: View {
                                                 .lineLimit(2)
                                                 .fixedSize(horizontal: false, vertical: true)
                                         }
-                                        Spacer(minLength: 4)
+                                        .frame(maxWidth: .infinity, alignment: .leading)
                                         YuckScoreBadge(score: swap.score)
                                     }
 

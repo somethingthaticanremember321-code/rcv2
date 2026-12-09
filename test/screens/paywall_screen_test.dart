@@ -306,4 +306,42 @@ void main() {
     expect(find.text('خاص ومحلي'), findsOneWidget);
     expect(find.text('استعادة بأي وقت'), findsOneWidget);
   });
+
+  test('PaywallScreen.extractFreeTrialDays detects Play Billing v5+ defaultOption.freePhase when introductoryPrice is null', () {
+    const freePeriod = Period(PeriodUnit.day, 3, 'P3D');
+    const freePhase = PricingPhase(
+      freePeriod,
+      RecurrenceMode.finiteRecurring,
+      1,
+      Price('Free', 0, 'USD'),
+      OfferPaymentMode.freeTrial,
+    );
+    const defaultOption = SubscriptionOption(
+      'yearly-plan:trial-3-days',
+      'yearly:yearly-plan',
+      'yearly',
+      [freePhase],
+      ['trial-3-days'],
+      false,
+      freePeriod,
+      false,
+      null,
+      freePhase,
+      freePhase,
+      null,
+      null,
+    );
+    const product = StoreProduct(
+      'yearly:yearly-plan',
+      'Annual Pro',
+      'Yuck Pro Annual',
+      19.99,
+      r'$19.99',
+      'USD',
+      introductoryPrice: null,
+      defaultOption: defaultOption,
+    );
+
+    expect(PaywallScreen.extractFreeTrialDays(product), 3);
+  });
 }

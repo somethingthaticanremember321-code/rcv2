@@ -12,7 +12,6 @@ import '../providers/user_provider.dart';
 import '../services/analytics_service.dart';
 import '../services/revenuecat_service.dart';
 import '../services/translation_service.dart';
-import '../services/usage_service.dart';
 import '../theme/app_theme.dart';
 import 'privacy_modal.dart';
 
@@ -31,19 +30,45 @@ class PaywallScreen extends ConsumerStatefulWidget {
   @visibleForTesting
   static int? extractFreeTrialDays(StoreProduct product) {
     final intro = product.introductoryPrice;
-    if (intro == null || intro.price != 0.0) return null;
-    if (intro.periodNumberOfUnits <= 0 || intro.cycles <= 0) return null;
-    final totalUnits = intro.periodNumberOfUnits * intro.cycles;
-    switch (intro.periodUnit) {
-      case PeriodUnit.day:
-        return totalUnits;
-      case PeriodUnit.week:
-        return totalUnits * 7;
-      case PeriodUnit.month:
-      case PeriodUnit.year:
-      case PeriodUnit.unknown:
-        return null;
+    if (intro != null &&
+        intro.price == 0.0 &&
+        intro.periodNumberOfUnits > 0 &&
+        intro.cycles > 0) {
+      final totalUnits = intro.periodNumberOfUnits * intro.cycles;
+      switch (intro.periodUnit) {
+        case PeriodUnit.day:
+          return totalUnits;
+        case PeriodUnit.week:
+          return totalUnits * 7;
+        case PeriodUnit.month:
+        case PeriodUnit.year:
+        case PeriodUnit.unknown:
+          break;
+      }
     }
+
+    // Google Play Billing v5+ subscriptions populate defaultOption.freePhase
+    // even when introductoryPrice is null.
+    final freePhase = product.defaultOption?.freePhase;
+    final freePeriod = freePhase?.billingPeriod;
+    if (freePeriod != null && freePeriod.value > 0) {
+      final cycles = (freePhase?.billingCycleCount ?? 1) > 0
+          ? (freePhase?.billingCycleCount ?? 1)
+          : 1;
+      final totalUnits = freePeriod.value * cycles;
+      switch (freePeriod.unit) {
+        case PeriodUnit.day:
+          return totalUnits;
+        case PeriodUnit.week:
+          return totalUnits * 7;
+        case PeriodUnit.month:
+        case PeriodUnit.year:
+        case PeriodUnit.unknown:
+          return null;
+      }
+    }
+
+    return null;
   }
 
   static ({String prefix, String suffix, bool commaDecimal}) _extractPriceAffixes(

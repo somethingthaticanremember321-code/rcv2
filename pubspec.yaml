@@ -1,7 +1,7 @@
 name: yuck
 description: A new Flutter project.
 publish_to: 'none'
-version: 3.2.9+110
+version: 3.2.10+111
 
 environment:
   sdk: '>=3.2.0 <4.0.0'
