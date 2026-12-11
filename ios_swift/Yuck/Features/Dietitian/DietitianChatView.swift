@@ -62,7 +62,29 @@ struct DietitianChatView: View {
             ScrollViewReader { proxy in
                 ScrollView(showsIndicators: false) {
                     LazyVStack(alignment: .leading, spacing: 12) {
-                        if messages.isEmpty {
+                        if !appState.isPro {
+                            YuckCard(padding: 18) {
+                                VStack(alignment: .leading, spacing: 12) {
+                                    HStack(spacing: 8) {
+                                        Image(systemName: "lock.fill")
+                                            .font(.system(size: 14, weight: .semibold))
+                                            .foregroundStyle(EmeraldPalette.vibrant)
+                                        Text("Yuck! Pro Feature")
+                                            .font(YuckTypography.caption)
+                                            .foregroundStyle(EmeraldPalette.vibrant)
+                                    }
+                                    Text("Ask Specialist about any ingredient")
+                                        .font(YuckTypography.sectionHeadline)
+                                        .foregroundStyle(theme.ink)
+                                    Text("Get personalized food & skincare safety answers, allergen checks, and instant clean swaps.")
+                                        .font(YuckTypography.proseSmall)
+                                        .foregroundStyle(theme.subtleInk)
+                                    YuckPrimaryButton(title: "Try 3 Days Free", sfSymbol: "sparkles") {
+                                        appState.presentPaywall()
+                                    }
+                                }
+                            }
+                        } else if messages.isEmpty {
                             YuckCard(padding: 18) {
                                 VStack(alignment: .leading, spacing: 14) {
                                     Text("I know your dietary rules, avoided ingredients, and recent scans (Pantry Grade \(pantrySummary.letterGrade)). Ask me anything!")
@@ -154,40 +176,42 @@ struct DietitianChatView: View {
                     .padding(.bottom, 4)
             }
 
-            // Floating Capsule Input Composer
-            HStack(spacing: 10) {
-                TextField("Ask about a food or skincare label...", text: $draftMessage)
-                    .font(YuckTypography.prose)
-                    .foregroundStyle(theme.ink)
-                    .submitLabel(.send)
-                    .onSubmit {
+            // Floating Capsule Input Composer (Pro)
+            if appState.isPro {
+                HStack(spacing: 10) {
+                    TextField("Ask about a food or skincare label...", text: $draftMessage)
+                        .font(YuckTypography.prose)
+                        .foregroundStyle(theme.ink)
+                        .submitLabel(.send)
+                        .onSubmit {
+                            let q = draftMessage.trimmingCharacters(in: .whitespacesAndNewlines)
+                            if !q.isEmpty { sendPrompt(q) }
+                        }
+
+                    Button {
                         let q = draftMessage.trimmingCharacters(in: .whitespacesAndNewlines)
                         if !q.isEmpty { sendPrompt(q) }
+                    } label: {
+                        YuckIconView(icon: .arrowRight, size: 17, color: .white)
+                            .frame(width: 38, height: 38)
+                            .background(EmeraldPalette.deepForest)
+                            .clipShape(Circle())
                     }
-
-                Button {
-                    let q = draftMessage.trimmingCharacters(in: .whitespacesAndNewlines)
-                    if !q.isEmpty { sendPrompt(q) }
-                } label: {
-                    YuckIconView(icon: .arrowRight, size: 17, color: .white)
-                        .frame(width: 38, height: 38)
-                        .background(EmeraldPalette.deepForest)
-                        .clipShape(Circle())
+                    .buttonStyle(TactilePressStyle())
+                    .disabled(isThinking || draftMessage.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                 }
-                .buttonStyle(TactilePressStyle())
-                .disabled(isThinking || draftMessage.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                .padding(.leading, 16)
+                .padding(.trailing, 8)
+                .frame(height: 50)
+                .background(theme.card)
+                .clipShape(Capsule())
+                .overlay {
+                    Capsule().stroke(theme.hairline, lineWidth: 1)
+                }
+                .shadow(color: theme.cardShadow, radius: 10, y: 4)
+                .padding(.horizontal, 20)
+                .padding(.vertical, 8)
             }
-            .padding(.leading, 16)
-            .padding(.trailing, 8)
-            .frame(height: 50)
-            .background(theme.card)
-            .clipShape(Capsule())
-            .overlay {
-                Capsule().stroke(theme.hairline, lineWidth: 1)
-            }
-            .shadow(color: theme.cardShadow, radius: 10, y: 4)
-            .padding(.horizontal, 20)
-            .padding(.vertical, 8)
         }
         .background(theme.canvas)
     }
@@ -251,6 +275,10 @@ struct DietitianChatView: View {
     }
 
     private func sendPrompt(_ text: String) {
+        guard appState.isPro else {
+            appState.presentPaywall()
+            return
+        }
         draftMessage = ""
         let priorHistory = messages
         let userMsg = ChatMessageRecord(role: "user", content: text)

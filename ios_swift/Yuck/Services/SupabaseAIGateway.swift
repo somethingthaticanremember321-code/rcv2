@@ -73,9 +73,16 @@ actor SupabaseAIGateway {
                     }
                     guard (200...299).contains(http.statusCode) else { return "" }
                 }
-                if let json = try JSONSerialization.jsonObject(with: data) as? [String: Any],
-                   let content = json["content"] as? String {
-                    return content
+                if let json = try JSONSerialization.jsonObject(with: data) as? [String: Any] {
+                    if let choices = json["choices"] as? [[String: Any]],
+                       let first = choices.first,
+                       let message = first["message"] as? [String: Any],
+                       let content = message["content"] as? String {
+                        return content
+                    }
+                    if let content = json["content"] as? String {
+                        return content
+                    }
                 }
                 return ""
             } catch {

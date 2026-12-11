@@ -1011,7 +1011,7 @@ User's new message: "$userMessage"''';
 You are a master nutritional biochemist and clean-label food detective.
 The user wants clean, healthy, commercially available grocery alternatives to: "$cleanQuery".
 
-\${webContext.isNotEmpty ? 'Live Web Search Results:\n$webContext\n' : ''}
+${webContext.isNotEmpty ? 'Live Web Search Results:\n$webContext\n' : ''}
 
 Task:
 Identify 2 to 4 REAL, highly-rated, commercially available clean-label products that serve as direct healthier swaps for "$cleanQuery".

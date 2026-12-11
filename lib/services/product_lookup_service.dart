@@ -330,7 +330,7 @@ class ProductLookupService {
     String normalizedBarcode = barcode.trim();
 
     // ── 1. Offline SQLite DB (instant) ──
-    if (OfflineDBService.isReady) {
+    if (OfflineDBService.isCatalogReady) {
       final offlineResult = await OfflineDBService.lookupBarcode(normalizedBarcode);
       if (offlineResult != null &&
           isValidProductName(offlineResult['name']?.toString(), normalizedBarcode)) {
@@ -345,6 +345,8 @@ class ProductLookupService {
           return _withCosmeticTag(eanResult, defaultCosmetic: isCosmetic);
         }
       }
+    }
+    if (OfflineDBService.isReady) {
       final userProd = await OfflineDBService.getUserProduct(normalizedBarcode);
       if (userProd != null) {
         final userProdName = userProd['product_name']?.toString() ?? '';
@@ -438,54 +440,53 @@ class ProductLookupService {
       debugPrint('OPEN FACTS API error: $e');
     }
 
-    // B. Go-UPC Scraper (Massive 1B+ item database — high accuracy for cosmetics & groceries)
-    try {
-      final goUpcResult = await _tryGoUpcScraper(normalizedBarcode, isCosmetic: isCosmetic);
-      networkSuccessCount++;
-      if (goUpcResult != null && goUpcResult['found'] == true) {
-        debugPrint('GO-UPC SCRAPER HIT: ${goUpcResult['name']}');
-        _cacheToSupabase(normalizedBarcode, goUpcResult);
-        return _withCosmeticTag(goUpcResult, defaultCosmetic: isCosmetic);
-      }
-    } catch (e) {
-      networkErrorCount++;
-      debugPrint('GO-UPC SCRAPER error: $e');
-    }
-
-    // C. Brocade.io (Free, US/EU products)
-    try {
-      final brocadeResult = await _tryBrocade(normalizedBarcode);
-      networkSuccessCount++;
-      if (brocadeResult != null && brocadeResult['found'] == true) {
-        debugPrint('BROCADE API HIT: ${brocadeResult['name']}');
-        _cacheToSupabase(normalizedBarcode, brocadeResult);
-        return _withCosmeticTag(brocadeResult, defaultCosmetic: isCosmetic);
-      }
-    } catch (e) {
-      networkErrorCount++;
-      debugPrint('BROCADE API error: $e');
-    }
-
-    // D. UPCitemdb (Free public tier)
-    try {
-      final upcResult = await _tryUpcItemDb(normalizedBarcode);
-      networkSuccessCount++;
-      if (upcResult != null && upcResult['found'] == true) {
-        debugPrint('UPCITEMDB API HIT: ${upcResult['name']}');
-        _cacheToSupabase(normalizedBarcode, upcResult);
-        return _withCosmeticTag(upcResult, defaultCosmetic: isCosmetic);
-      }
-      if (normalizedBarcode.length == 13 && normalizedBarcode.startsWith('0')) {
-        final upc12Result = await _tryUpcItemDb(normalizedBarcode.substring(1));
-        if (upc12Result != null && upc12Result['found'] == true) {
-          debugPrint('UPCITEMDB API HIT (12-digit): ${upc12Result['name']}');
-          _cacheToSupabase(normalizedBarcode, upc12Result);
-          return _withCosmeticTag(upc12Result, defaultCosmetic: isCosmetic);
+    // B/C/D. Secondary barcode APIs fetched concurrently to minimize latency
+    final secondaryResults = await Future.wait<Map<String, dynamic>?>([
+      () async {
+        try {
+          final r = await _tryGoUpcScraper(normalizedBarcode, isCosmetic: isCosmetic);
+          networkSuccessCount++;
+          return r;
+        } catch (e) {
+          networkErrorCount++;
+          debugPrint('GO-UPC SCRAPER error: $e');
+          return null;
         }
+      }(),
+      () async {
+        try {
+          final r = await _tryBrocade(normalizedBarcode);
+          networkSuccessCount++;
+          return r;
+        } catch (e) {
+          networkErrorCount++;
+          debugPrint('BROCADE API error: $e');
+          return null;
+        }
+      }(),
+      () async {
+        try {
+          var r = await _tryUpcItemDb(normalizedBarcode);
+          networkSuccessCount++;
+          if ((r == null || r['found'] != true) &&
+              normalizedBarcode.length == 13 &&
+              normalizedBarcode.startsWith('0')) {
+            r = await _tryUpcItemDb(normalizedBarcode.substring(1));
+          }
+          return r;
+        } catch (e) {
+          networkErrorCount++;
+          debugPrint('UPCITEMDB API error: $e');
+          return null;
+        }
+      }(),
+    ]);
+    for (final hit in secondaryResults) {
+      if (hit != null && hit['found'] == true) {
+        debugPrint('SECONDARY BARCODE HIT: ${hit['name']}');
+        _cacheToSupabase(normalizedBarcode, hit);
+        return _withCosmeticTag(hit, defaultCosmetic: isCosmetic);
       }
-    } catch (e) {
-      networkErrorCount++;
-      debugPrint('UPCITEMDB API error: $e');
     }
 
     // ── 5. DeepSeek Web Search API (Real-Time Structured Web Intelligence) ──
@@ -557,11 +558,13 @@ class ProductLookupService {
           sodiumMg: (response['sodium_mg'] as num?)?.toDouble(),
           calories: (response['calories'] as num?)?.toInt(),
         );
+        final imageUrl = response['image_url']?.toString().trim();
         return {
           'found': true,
           'name': cleanName,
           'brand': response['brand'] ?? '',
           'barcode': barcode,
+          'imageUrl': (imageUrl != null && imageUrl.isNotEmpty) ? imageUrl : null,
           'ingredients': response['ingredients'] ?? '',
           'source': 'Supabase',
           'ai_analysis': aiAnalysis,
@@ -1095,8 +1098,52 @@ You must output ONLY valid JSON in this exact schema:
     return null;
   }
 
-  /// Use Omni-Databases to find an image if missing
-  static Future<String?> findProductImage(String productName) async {
+  /// Search OpenFoodFacts / OpenBeautyFacts for a real front product packshot URL.
+  static Future<String?> findProductImage(
+    String productName, {
+    bool isCosmetic = false,
+  }) async {
+    final clean = productName.trim();
+    if (clean.length < 2) return null;
+    final hosts = isCosmetic
+        ? const ['https://world.openbeautyfacts.org', 'https://world.openfoodfacts.org']
+        : const ['https://world.openfoodfacts.org', 'https://world.openbeautyfacts.org'];
+    for (final host in hosts) {
+      try {
+        final uri = Uri.parse('$host/cgi/search.pl').replace(
+          queryParameters: {
+            'search_terms': clean,
+            'search_simple': '1',
+            'action': 'process',
+            'json': '1',
+            'page_size': '4',
+            'fields': 'image_front_small_url,image_front_url,image_url',
+          },
+        );
+        final res = await http.get(
+          uri,
+          headers: const {'User-Agent': 'yuckApp/7.0 (Android) zyad1-dev'},
+        ).timeout(const Duration(seconds: 4));
+        if (res.statusCode == 200) {
+          final json = jsonDecode(res.body);
+          if (json is Map && json['products'] is List) {
+            for (final p in (json['products'] as List)) {
+              if (p is! Map) continue;
+              final raw = (p['image_front_url'] ??
+                      p['image_front_small_url'] ??
+                      p['image_url'])
+                  ?.toString()
+                  .trim();
+              if (raw != null && raw.startsWith('http')) {
+                return raw;
+              }
+            }
+          }
+        }
+      } catch (e) {
+        debugPrint('ProductLookupService.findProductImage error ($host): $e');
+      }
+    }
     return null;
   }
 

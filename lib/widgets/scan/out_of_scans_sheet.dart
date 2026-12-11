@@ -138,7 +138,7 @@ class _OutOfScansSheetState extends ConsumerState<OutOfScansSheet> {
     final descKey = !adsEnabled
         ? 'out_of_scans_ios_subtitle'
         : (canWatchAd ? 'out_of_scans_ad_desc' : 'out_of_scans_hard_desc');
-    final ctaKey = 'btn_get_pro';
+    final ctaKey = !adsEnabled ? 'out_of_scans_ios_btn' : 'btn_get_pro';
     final ctaLabel = TranslationService.tr(lang, ctaKey);
     final badgeColor = (!adsEnabled || canWatchAd)
         ? _aaEmerald

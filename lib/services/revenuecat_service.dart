@@ -122,6 +122,20 @@ class RevenueCatService {
 
   static bool _isPurchasing = false;
 
+  /// Picks the best Play Billing SubscriptionOption (preferring an active free
+  /// trial phase on Android when available across subscriptionOptions).
+  static SubscriptionOption? findPreferredSubscriptionOption(StoreProduct product) {
+    final def = product.defaultOption;
+    if (def != null && def.freePhase != null) return def;
+    final opts = product.subscriptionOptions;
+    if (opts != null) {
+      for (final opt in opts) {
+        if (opt.freePhase != null) return opt;
+      }
+    }
+    return def;
+  }
+
   /// Purchase a specific package. Returns the updated CustomerInfo on success, null if cancelled.
   static Future<CustomerInfo?> purchasePackage(Package package) async {
     if (_isPurchasing) {
@@ -131,7 +145,13 @@ class RevenueCatService {
     _isPurchasing = true;
     try {
       await ensureInitialized();
-      final result = await Purchases.purchase(PurchaseParams.package(package));
+      final trialOpt = (!kIsWeb && Platform.isAndroid)
+          ? findPreferredSubscriptionOption(package.storeProduct)
+          : null;
+      final params = (trialOpt != null && trialOpt.freePhase != null)
+          ? PurchaseParams.subscriptionOption(trialOpt)
+          : PurchaseParams.package(package);
+      final result = await Purchases.purchase(params);
       final customerInfo = result.customerInfo;
       _syncPlanFromCustomerInfo(customerInfo, logPurchase: true);
       return customerInfo;

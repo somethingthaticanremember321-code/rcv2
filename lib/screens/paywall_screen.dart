@@ -12,6 +12,7 @@ import '../providers/user_provider.dart';
 import '../services/analytics_service.dart';
 import '../services/revenuecat_service.dart';
 import '../services/translation_service.dart';
+import '../services/usage_service.dart';
 import '../theme/app_theme.dart';
 import 'privacy_modal.dart';
 
@@ -48,23 +49,29 @@ class PaywallScreen extends ConsumerStatefulWidget {
     }
 
     // Google Play Billing v5+ subscriptions populate defaultOption.freePhase
-    // even when introductoryPrice is null.
-    final freePhase = product.defaultOption?.freePhase;
-    final freePeriod = freePhase?.billingPeriod;
-    if (freePeriod != null && freePeriod.value > 0) {
-      final cycles = (freePhase?.billingCycleCount ?? 1) > 0
-          ? (freePhase?.billingCycleCount ?? 1)
-          : 1;
-      final totalUnits = freePeriod.value * cycles;
-      switch (freePeriod.unit) {
-        case PeriodUnit.day:
-          return totalUnits;
-        case PeriodUnit.week:
-          return totalUnits * 7;
-        case PeriodUnit.month:
-        case PeriodUnit.year:
-        case PeriodUnit.unknown:
-          return null;
+    // or one of subscriptionOptions[*].freePhase even when introductoryPrice is null.
+    final candidates = <SubscriptionOption?>[
+      product.defaultOption,
+      ...?product.subscriptionOptions,
+    ];
+    for (final option in candidates) {
+      final freePhase = option?.freePhase;
+      final freePeriod = freePhase?.billingPeriod;
+      if (freePeriod != null && freePeriod.value > 0) {
+        final cycles = (freePhase?.billingCycleCount ?? 1) > 0
+            ? (freePhase?.billingCycleCount ?? 1)
+            : 1;
+        final totalUnits = freePeriod.value * cycles;
+        switch (freePeriod.unit) {
+          case PeriodUnit.day:
+            return totalUnits;
+          case PeriodUnit.week:
+            return totalUnits * 7;
+          case PeriodUnit.month:
+          case PeriodUnit.year:
+          case PeriodUnit.unknown:
+            continue;
+        }
       }
     }
 
@@ -327,7 +334,7 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
     final lifetime = offering?.lifetime;
     final hasPackages = monthly != null || annual != null || lifetime != null;
     final adsSupported =
-        widget.adsSupportedOverride ?? true;
+        widget.adsSupportedOverride ?? UsageService.adsSupportedOnPlatform;
     final selectedPkg = _selectedPackage ?? annual ?? monthly ?? lifetime;
     final selectedTrialDays = selectedPkg != null
         ? PaywallScreen.extractFreeTrialDays(selectedPkg.storeProduct)

@@ -708,6 +708,15 @@ class _ProductSheetState extends ConsumerState<ProductSheet> {
                     child: InkWell(
                       onTap: widget.onAskAI ??
                           () {
+                            final isPro = ref.read(userPlanProvider) != UserPlan.free;
+                            if (!isPro) {
+                              Navigator.of(context).push(
+                                MaterialPageRoute(
+                                  builder: (_) => const PaywallScreen(),
+                                ),
+                              );
+                              return;
+                            }
                             Navigator.of(context).push(
                               MaterialPageRoute(
                                 builder: (_) => DietitianScreen(

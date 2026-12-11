@@ -44,6 +44,7 @@ final class AppState {
     var scannerMode: ScannerMode = .barcode
     var isCompareSheetPresented: Bool = false
     var isPaywallPresented: Bool = false
+    var isProOverrideForTesting: Bool? = nil
 
     var selectedVerdictRecord: ScanRecord? = nil
     var scannerPeekRecord: ScanRecord? = nil
@@ -87,7 +88,21 @@ final class AppState {
     }
 
     var isPro: Bool {
-        PurchaseService.shared.isPro
+        isProOverrideForTesting ?? PurchaseService.shared.isPro
+    }
+
+    func presentPaywall() {
+        if isScannerPresented {
+            pendingPostDismissAction = .showPaywall
+            isScannerPresented = false
+        } else if selectedVerdictRecord != nil {
+            selectedVerdictRecord = nil
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) { [weak self] in
+                self?.isPaywallPresented = true
+            }
+        } else {
+            isPaywallPresented = true
+        }
     }
 
     var remainingFreeScans: Int {
@@ -540,6 +555,10 @@ final class AppState {
     }
 
     func askAIAboutProduct(_ record: ScanRecord) {
+        guard isPro else {
+            presentPaywall()
+            return
+        }
         let kindWord = record.isCosmetic ? "skincare/cosmetic formula" : "ingredients and nutrition"
         pendingDietitianPrompt = "What do you think about \(record.productName) (Score \(record.score)/100)? Break down its \(kindWord) and tell me if I should keep or swap it."
         selectedVerdictRecord = nil
@@ -579,6 +598,10 @@ final class AppState {
     }
 
     func openSwapPreview(alternative: Alternative, isCosmetic: Bool, modelContext: ModelContext) {
+        guard isPro else {
+            presentPaywall()
+            return
+        }
         let facts = ProductFacts(
             barcode: alternative.barcode ?? "swap_\(stableHash(alternative.name))",
             name: alternative.name,

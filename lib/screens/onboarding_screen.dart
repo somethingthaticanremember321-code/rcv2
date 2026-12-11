@@ -550,8 +550,22 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                 const SizedBox(height: 18),
                 Row(
                   children: [
-                    ScoreBadge(score: score, lang: lang, size: ScoreBadgeSize.large),
-                    const SizedBox(width: 14),
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(14),
+                      child: Container(
+                        width: 64,
+                        height: 64,
+                        color: const Color(0xFFF5F5F7),
+                        padding: const EdgeInsets.all(4),
+                        child: Image.asset(
+                          _showCleanDemo
+                              ? 'assets/images/ob_pack_chips.png'
+                              : 'assets/images/ob_pack_cereal.png',
+                          fit: BoxFit.contain,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -559,7 +573,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                           Text(
                             title,
                             style: GoogleFonts.outfit(
-                              fontSize: 17,
+                              fontSize: 16.5,
                               fontWeight: FontWeight.w800,
                               color: textPrimary,
                             ),
@@ -568,7 +582,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                           Text(
                             desc,
                             style: GoogleFonts.outfit(
-                              fontSize: 13,
+                              fontSize: 12.5,
                               color: textSecondary,
                               height: 1.35,
                             ),
@@ -576,6 +590,8 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                         ],
                       ),
                     ),
+                    const SizedBox(width: 8),
+                    ScoreBadge(score: score, lang: lang, size: ScoreBadgeSize.small),
                   ],
                 ),
                 const SizedBox(height: 16),

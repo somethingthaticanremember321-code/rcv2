@@ -50,8 +50,11 @@ class OfflineDBService {
   static const String _dbFileName = 'products.db';
   static const String _gzFileName = 'products.db.gz';
 
-  /// Check if the database is ready to use.
-  static bool get isReady => _db != null && _writableDb != null;
+  /// True when the local writable SQLite DB (`user_products` & chat history) is open.
+  static bool get isReady => _writableDb != null;
+
+  /// True when the pre-built catalog `products.db` is downloaded and open.
+  static bool get isCatalogReady => _db != null;
 
   /// Initialize the database. Returns a progress stream (0.0 to 1.0).
   /// If DB already exists locally, opens it instantly.

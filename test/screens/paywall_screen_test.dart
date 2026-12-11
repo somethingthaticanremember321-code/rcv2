@@ -5,6 +5,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:purchases_flutter/purchases_flutter.dart';
 import 'package:yuck/providers/user_provider.dart';
 import 'package:yuck/screens/paywall_screen.dart';
+import 'package:yuck/services/revenuecat_service.dart';
 
 Offering _buildTestOffering({
   bool withTrial = true,
@@ -182,7 +183,7 @@ void main() {
     await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
     await tester.pumpAndSettle();
 
-    expect(find.text('100% Ad-Free Experience'), findsOneWidget);
+    expect(find.text('100% Ad-Free Experience'), findsNothing);
     expect(find.text('Unlimited barcode & label scans'), findsOneWidget);
     expect(find.text('Instant Clean Swaps & healthy alternatives'), findsOneWidget);
     expect(find.byKey(const Key('paywall_trust_strip')), findsOneWidget);
@@ -343,5 +344,68 @@ void main() {
     );
 
     expect(PaywallScreen.extractFreeTrialDays(product), 3);
+  });
+
+  test('PaywallScreen & RevenueCatService detect trial-3-days across subscriptionOptions when defaultOption is non-trial', () {
+    const yearPeriod = Period(PeriodUnit.year, 1, 'P1Y');
+    const freePeriod = Period(PeriodUnit.day, 3, 'P3D');
+    const basePhase = PricingPhase(
+      yearPeriod,
+      RecurrenceMode.infiniteRecurring,
+      null,
+      Price(r'$19.99', 19990000, 'USD'),
+      null,
+    );
+    const freePhase = PricingPhase(
+      freePeriod,
+      RecurrenceMode.finiteRecurring,
+      1,
+      Price('Free', 0, 'USD'),
+      OfferPaymentMode.freeTrial,
+    );
+    const nonTrialDefault = SubscriptionOption(
+      'yearly-plan',
+      'yearly:yearly-plan',
+      'yearly',
+      [basePhase],
+      [],
+      true,
+      yearPeriod,
+      false,
+      basePhase,
+      null,
+      null,
+      null,
+      null,
+    );
+    const trialOption = SubscriptionOption(
+      'yearly-plan:trial-3-days',
+      'yearly:yearly-plan',
+      'yearly',
+      [freePhase, basePhase],
+      ['trial-3-days'],
+      false,
+      yearPeriod,
+      false,
+      basePhase,
+      freePhase,
+      freePhase,
+      null,
+      null,
+    );
+    const product = StoreProduct(
+      'yearly:yearly-plan',
+      'Master Plan',
+      'Yuck Master Yearly',
+      19.99,
+      r'$19.99',
+      'USD',
+      introductoryPrice: null,
+      defaultOption: nonTrialDefault,
+      subscriptionOptions: [trialOption, nonTrialDefault],
+    );
+
+    expect(PaywallScreen.extractFreeTrialDays(product), 3);
+    expect(RevenueCatService.findPreferredSubscriptionOption(product)?.id, 'yearly-plan:trial-3-days');
   });
 }

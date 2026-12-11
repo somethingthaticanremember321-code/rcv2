@@ -40,31 +40,13 @@ struct OnboardingStep1Welcome: View {
                         .clipShape(Capsule())
                 }
 
-                // Clean Dual-Category Scanner Emblem
-                ZStack {
-                    Circle()
-                        .fill(theme.card)
-                        .frame(width: 112, height: 112)
-                        .overlay {
-                            Circle().stroke(theme.hairline, lineWidth: 1)
-                        }
-                        .shadow(color: theme.cardShadow, radius: 10, y: 4)
-
-                    VStack(spacing: 6) {
-                        Image(systemName: "barcode.viewfinder")
-                            .font(.system(size: 38, weight: .semibold))
-                            .foregroundStyle(EmeraldPalette.vibrant)
-                        HStack(spacing: 10) {
-                            Image(systemName: "fork.knife")
-                                .font(.system(size: 13, weight: .semibold))
-                                .foregroundStyle(theme.subtleInk)
-                            Image(systemName: "drop.fill")
-                                .font(.system(size: 13, weight: .semibold))
-                                .foregroundStyle(theme.subtleInk)
-                        }
-                    }
+                // Shared Real Product Packshot Trio (Food + Clean Swaps + Skincare Parity)
+                HStack(spacing: 12) {
+                    onboardingPackTile(imageName: "ob_pack_cereal", label: "24 · Poor", tint: EmeraldPalette.scoreBad)
+                    onboardingPackTile(imageName: "ob_pack_chips", label: "92 · Clean", tint: EmeraldPalette.scoreExcellent)
+                    onboardingPackTile(imageName: "ob_pack_serum", label: "78 · Good", tint: EmeraldPalette.scoreGood)
                 }
-                .padding(.top, 10)
+                .padding(.top, 4)
 
                 VStack(spacing: 10) {
                     Text(appState.t("ob_welcome_title"))
@@ -103,6 +85,32 @@ struct OnboardingStep1Welcome: View {
         }
         .safeAreaInset(edge: .bottom) {
             OnboardingStickyCTA(title: appState.t("ob_welcome_cta"), action: onContinue)
+        }
+    }
+
+    private func onboardingPackTile(imageName: String, label: String, tint: Color) -> some View {
+        VStack(spacing: 6) {
+            Image(imageName)
+                .resizable()
+                .scaledToFit()
+                .padding(6)
+                .frame(width: 82, height: 82)
+                .background(theme.card)
+                .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+                .overlay {
+                    RoundedRectangle(cornerRadius: 16, style: .continuous)
+                        .stroke(theme.hairline, lineWidth: 1)
+                }
+                .shadow(color: theme.cardShadow, radius: 6, y: 2)
+
+            HStack(spacing: 4) {
+                Circle()
+                    .fill(tint)
+                    .frame(width: 6, height: 6)
+                Text(label)
+                    .font(YuckTypography.nunito(11, weight: .bold))
+                    .foregroundStyle(theme.ink)
+            }
         }
     }
 }

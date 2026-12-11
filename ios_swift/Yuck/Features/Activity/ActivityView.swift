@@ -519,7 +519,8 @@ struct ActivityView: View {
 
             ScrollView(showsIndicators: false) {
                 VStack(alignment: .leading, spacing: 12) {
-                    ForEach(filteredTopPicks) { swap in
+                    let visiblePicks = appState.isPro ? filteredTopPicks : Array(filteredTopPicks.prefix(2))
+                    ForEach(visiblePicks) { swap in
                         let isCosm = swap.categoryKey == "skincare"
                         Button {
                             appState.openSwapPreview(
@@ -585,9 +586,25 @@ struct ActivityView: View {
                         }
                         .buttonStyle(TactilePressStyle())
                     }
+
+                    if !appState.isPro && filteredTopPicks.count > 2 {
+                        YuckCard(padding: 18) {
+                            VStack(alignment: .leading, spacing: 10) {
+                                Text("Unlock all \(filteredTopPicks.count) Top Picks")
+                                    .font(YuckTypography.sectionHeadline)
+                                    .foregroundStyle(theme.ink)
+                                Text("Browse clean snacks, oils, drinks, chocolates, and gentle skincare vetted for high scores.")
+                                    .font(YuckTypography.proseSmall)
+                                    .foregroundStyle(theme.subtleInk)
+                                YuckPrimaryButton(title: "Try 3 Days Free", sfSymbol: "arrow.right") {
+                                    appState.presentPaywall()
+                                }
+                            }
+                        }
+                    }
                 }
                 .padding(.horizontal, 20)
-                .padding(.bottom, 108)
+                .padding(.bottom, 124)
             }
         }
     }
@@ -620,6 +637,10 @@ struct ActivityView: View {
     }
 
     private func runAISwapSearch() {
+        guard appState.isPro else {
+            appState.presentPaywall()
+            return
+        }
         let q = swapSearchText.trimmingCharacters(in: .whitespacesAndNewlines)
         guard q.count >= 2, !isSearchingSwaps else { return }
         isSearchingSwaps = true

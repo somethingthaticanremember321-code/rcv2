@@ -50,7 +50,9 @@ class _DietitianScreenState extends ConsumerState<DietitianScreen> {
       });
       _scrollToBottom();
 
-      if (widget.initialPrompt != null && widget.initialPrompt!.trim().isNotEmpty) {
+      if (widget.initialPrompt != null &&
+          widget.initialPrompt!.trim().isNotEmpty &&
+          ref.read(userPlanProvider) != UserPlan.free) {
         final prompt = widget.initialPrompt!.trim();
         _controller.text = prompt;
         WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -74,6 +76,10 @@ class _DietitianScreenState extends ConsumerState<DietitianScreen> {
 
   Future<void> _sendMessage() async {
     if (_isLoading) return;
+    if (ref.read(userPlanProvider) == UserPlan.free &&
+        widget.onSendOverride == null) {
+      return;
+    }
     final text = _controller.text.trim();
     if (text.isEmpty) return;
 

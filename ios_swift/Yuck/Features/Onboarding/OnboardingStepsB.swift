@@ -267,11 +267,13 @@ struct OnboardingStep7AhaDemo: View {
                 YuckCard(padding: 20) {
                     VStack(alignment: .leading, spacing: 16) {
                         HStack(spacing: 14) {
-                            ProductThumbView(
-                                productName: facts.name,
-                                categoryBucket: "Snacks",
-                                size: 58
-                            )
+                            Image(demoSwapped ? "ob_pack_chips" : "ob_pack_cereal")
+                                .resizable()
+                                .scaledToFit()
+                                .padding(4)
+                                .frame(width: 62, height: 62)
+                                .background(theme.softBand)
+                                .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
 
                             VStack(alignment: .leading, spacing: 4) {
                                 HStack(spacing: 6) {

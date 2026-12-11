@@ -243,7 +243,7 @@ void main() {
       ),
       findsOneWidget,
     );
-    expect(find.text('Get Yuck Pro'), findsOneWidget);
+    expect(find.text('Start Free Trial'), findsOneWidget);
 
     final proFinder = find.byKey(const Key('out_of_scans_get_pro_btn'));
     expect(proFinder, findsOneWidget);
@@ -286,6 +286,6 @@ void main() {
     expect(find.byKey(const Key('ad_meter_pill_0')), findsNothing);
     expect(find.byKey(const Key('out_of_scans_watch_ad_btn')), findsNothing);
     expect(find.text('اكتملت عمليات المسح المجانية'), findsOneWidget);
-    expect(find.text('الترقية إلى Yuck Pro'), findsOneWidget);
+    expect(find.text('ابدأ التجربة المجانية'), findsOneWidget);
   });
 }

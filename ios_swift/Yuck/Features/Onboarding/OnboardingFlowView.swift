@@ -34,7 +34,10 @@ struct OnboardingFlowView: View {
                         }
                     },
                     onSkip: {
-                        finishOnboardingToApp()
+                        hapticTrigger += 1
+                        withAnimation(YuckMotion.snappy) {
+                            stepIndex = totalSteps
+                        }
                     }
                 )
             }

@@ -332,6 +332,15 @@ struct ProductVerdictView: View {
                                 Text("Cleaner swaps")
                                     .font(YuckTypography.sectionHeadline)
                                     .foregroundStyle(theme.ink)
+                                if !appState.isPro {
+                                    Text("PRO")
+                                        .font(YuckTypography.nunito(10, weight: .bold))
+                                        .foregroundStyle(EmeraldPalette.vibrant)
+                                        .padding(.horizontal, 7)
+                                        .padding(.vertical, 3)
+                                        .background(theme.softBand)
+                                        .clipShape(Capsule())
+                                }
                                 Spacer()
                                 Image(systemName: "arrow.up.right.circle.fill")
                                     .font(.system(size: 18, weight: .semibold))
@@ -375,11 +384,15 @@ struct ProductVerdictView: View {
                                             Spacer(minLength: 4)
 
                                             Button {
+                                                guard appState.isPro else {
+                                                    appState.presentPaywall()
+                                                    return
+                                                }
                                                 withAnimation(YuckMotion.bouncy) {
                                                     addAlternativeToChecklist(alt)
                                                 }
                                             } label: {
-                                                Text("+ Save")
+                                                Text(appState.isPro ? "+ Save" : "Unlock")
                                                     .font(YuckTypography.caption)
                                                     .foregroundStyle(.white)
                                                     .padding(.horizontal, 12)

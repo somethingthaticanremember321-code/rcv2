@@ -74,20 +74,37 @@ struct ShelfCompareView: View {
                     .background(EmeraldPalette.deepForest)
                     .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
 
-                    YuckCard(padding: 16) {
-                        VStack(spacing: 0) {
-                            compareRow("Score", left: "\(left.score)/100", right: "\(right.score)/100")
-                            compareRow("Category", left: left.categoryBucket, right: right.categoryBucket)
-                            compareRow("Additives", left: "\(left.decodedFacts?.additives.count ?? 0)", right: "\(right.decodedFacts?.additives.count ?? 0)")
-                            compareRow("Sugar / 100g", left: fmtSugar(left), right: fmtSugar(right), showDivider: false)
+                    if !appState.isPro {
+                        YuckCard(padding: 18) {
+                            VStack(alignment: .leading, spacing: 12) {
+                                Text("Unlock Side-by-Side Comparison")
+                                    .font(YuckTypography.sectionHeadline)
+                                    .foregroundStyle(theme.ink)
+                                Text("Compare sugar, additives, and clean swaps between any two products.")
+                                    .font(YuckTypography.proseSmall)
+                                    .foregroundStyle(theme.subtleInk)
+                                YuckPrimaryButton(title: "Try 3 Days Free", sfSymbol: "arrow.right") {
+                                    appState.isCompareSheetPresented = false
+                                    appState.presentPaywall()
+                                }
+                            }
                         }
-                    }
+                    } else {
+                        YuckCard(padding: 16) {
+                            VStack(spacing: 0) {
+                                compareRow("Score", left: "\(left.score)/100", right: "\(right.score)/100")
+                                compareRow("Category", left: left.categoryBucket, right: right.categoryBucket)
+                                compareRow("Additives", left: "\(left.decodedFacts?.additives.count ?? 0)", right: "\(right.decodedFacts?.additives.count ?? 0)")
+                                compareRow("Sugar / 100g", left: fmtSugar(left), right: fmtSugar(right), showDivider: false)
+                            }
+                        }
 
-                    YuckPrimaryButton(
-                        title: savedBanner ? "Saved to Your Swaps ✓" : "Save \(winner.productName) as Clean Swap",
-                        icon: .checklistSprout
-                    ) {
-                        saveComparisonSwap(winner: winner, loser: loser)
+                        YuckPrimaryButton(
+                            title: savedBanner ? "Saved to Your Swaps ✓" : "Save \(winner.productName) as Clean Swap",
+                            icon: .checklistSprout
+                        ) {
+                            saveComparisonSwap(winner: winner, loser: loser)
+                        }
                     }
                 } else if scans.count < 2 {
                     YuckCard(padding: 18) {

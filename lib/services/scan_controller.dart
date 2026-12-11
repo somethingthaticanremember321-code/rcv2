@@ -184,12 +184,8 @@ class ScanController extends StateNotifier<ScanState> {
         return;
       }
 
-      await UsageService.incrementScanCount(barcode: barcode);
-      if (!mounted || opId != _activeOperationId) return;
-
       ProductFacts? initialFacts;
       ProductVerdict? initialVerdict;
-
       if (lookupResult['product_facts'] is ProductFacts) {
         initialFacts = lookupResult['product_facts'] as ProductFacts;
       } else if (lookupResult['result'] is Map &&
@@ -310,6 +306,9 @@ class ScanController extends StateNotifier<ScanState> {
         return;
       }
 
+      await UsageService.incrementScanCount(barcode: barcode);
+      if (!mounted || opId != _activeOperationId) return;
+
       AnalyticsService.logScanSuccess(barcode);
       AnalyticsService.logScanResultShown(barcode, initialVerdict.score);
       state = ScanState(
@@ -347,6 +346,8 @@ class ScanController extends StateNotifier<ScanState> {
     ProductVerdict verdict,
   ) async {
     final opId = ++_activeOperationId;
+    await UsageService.incrementScanCount(barcode: facts.barcode);
+    if (!mounted || opId != _activeOperationId) return;
     state = ScanState(
       status: ScanStatus.scored,
       barcode: facts.barcode,
@@ -415,6 +416,9 @@ class ScanController extends StateNotifier<ScanState> {
         ? ScoringService.scoreCosmetic(mergedFacts)
         : ScoringService.scoreFood(mergedFacts);
 
+    await UsageService.incrementScanCount(barcode: barcode);
+    if (!mounted || opId != _activeOperationId) return;
+
     state = ScanState(
       status: ScanStatus.scored,
       barcode: barcode,
@@ -446,13 +450,22 @@ class ScanController extends StateNotifier<ScanState> {
     try {
       final lang = ref.read(languageProvider);
       final profile = ref.read(healthProfileProvider);
-      final aiResult = await AIService.analyzeProduct(
+      final aiFuture = AIService.analyzeProduct(
         facts.name,
         healthGoal: profile.label,
         isCosmetic: isCosmetic,
         language: lang,
         knownIngredients: ingredients.isNotEmpty ? ingredients : null,
       );
+      final imgFuture = (facts.imageUrl == null || facts.imageUrl!.trim().isEmpty)
+          ? ProductLookupService.findProductImage(
+              facts.name,
+              isCosmetic: isCosmetic,
+            )
+          : Future<String?>.value(facts.imageUrl);
+      final results = await Future.wait<dynamic>([aiFuture, imgFuture]);
+      final aiResult = results[0] as Map<String, dynamic>?;
+      final fetchedImg = results[1] as String?;
 
       if (!mounted || opId != _activeOperationId) return;
 
@@ -485,7 +498,7 @@ class ScanController extends StateNotifier<ScanState> {
           name: facts.name.isNotEmpty ? facts.name : enrichedFacts.name,
           brand: facts.brand.isNotEmpty ? facts.brand : enrichedFacts.brand,
           barcode: facts.barcode.isNotEmpty ? facts.barcode : barcode,
-          imageUrl: facts.imageUrl ?? enrichedFacts.imageUrl,
+          imageUrl: facts.imageUrl ?? enrichedFacts.imageUrl ?? fetchedImg,
           category: facts.category,
           nutrition: mergedNutrition,
           servingSizeG: facts.servingSizeG ?? enrichedFacts.servingSizeG,
@@ -581,8 +594,9 @@ class ScanController extends StateNotifier<ScanState> {
     final cleanName = name.trim();
     if (cleanName.isEmpty) return;
 
+    final quotaKey = 'query_${cleanName.toLowerCase().hashCode}';
     final userPlan = ref.read(userPlanProvider);
-    if (!UsageService.canScan(userPlan != UserPlan.free)) {
+    if (!UsageService.canScan(userPlan != UserPlan.free, barcode: quotaKey)) {
       _pendingManualLookup = PendingManualLookup(
         name: cleanName,
         category: category,
@@ -616,13 +630,13 @@ class ScanController extends StateNotifier<ScanState> {
       if (aiResult == null) {
         state = const ScanState(
           status: ScanStatus.error,
-          errorMessage: 'offline_title',
-          isOffline: true,
+          errorMessage: 'ai_unavailable',
+          isOffline: false,
         );
         return;
       }
 
-      await UsageService.incrementScanCount();
+      await UsageService.incrementScanCount(barcode: quotaKey);
       if (!mounted || opId != _activeOperationId) return;
 
       final facts = aiResult['product_facts'] as ProductFacts? ??

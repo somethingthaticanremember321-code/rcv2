@@ -13,6 +13,7 @@ import '../services/analytics_service.dart';
 import '../services/label_ocr_service.dart';
 import '../services/scan_controller.dart';
 import '../services/translation_service.dart';
+import '../services/usage_service.dart';
 import '../theme/app_theme.dart';
 import '../widgets/scan/not_found_sheet.dart';
 import '../widgets/scan/out_of_scans_sheet.dart';
@@ -337,6 +338,11 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen> {
   /// extracted text into [ScanController.manualLookup].
   Future<void> _launchStandaloneLabelScan() async {
     if (_isFlowLocked) return;
+    final isPro = ref.read(userPlanProvider) != UserPlan.free;
+    if (!UsageService.canScan(isPro)) {
+      await _openOutOfScansSheet();
+      return;
+    }
     _isFlowLocked = true;
     await _safeStopCamera();
     if (!mounted) return;
@@ -512,6 +518,8 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen> {
         final err = next.errorMessage ?? '';
         if (next.isOffline) {
           msg = TranslationService.tr(lang, 'offline_unknown_desc');
+        } else if (err == 'ai_unavailable') {
+          msg = 'Service temporarily unavailable — please try again in a moment.';
         } else if (err.startsWith('rate_limit_burst:')) {
           final sec = err.split(':').last;
           msg = TranslationService.tr(lang, 'rate_limit_burst')

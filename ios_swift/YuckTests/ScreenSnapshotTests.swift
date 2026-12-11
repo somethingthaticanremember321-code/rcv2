@@ -191,6 +191,7 @@ final class ScreenSnapshotTests: XCTestCase {
         try renderAndSave(RootTabView(), fileName: "07_home_seeded.png", appState: appState, container: container)
         try renderAndSave(RootTabView(), fileName: "08_home_empty.png", appState: appState, container: emptyContainer)
 
+        appState.isProOverrideForTesting = true
         appState.activeTab = .activity
         try renderAndSave(RootTabView(initialActivitySegment: .history), fileName: "09_activity_history.png", appState: appState, container: container)
         try renderAndSave(RootTabView(initialActivitySegment: .swaps), fileName: "10_activity_swaps.png", appState: appState, container: container)
@@ -198,6 +199,7 @@ final class ScreenSnapshotTests: XCTestCase {
 
         appState.activeTab = .dietitian
         try renderAndSave(RootTabView(), fileName: "11_ai_dietitian.png", appState: appState, container: container)
+        appState.isProOverrideForTesting = nil
 
         appState.activeTab = .settings
         try renderAndSave(RootTabView(), fileName: "12_settings.png", appState: appState, container: container)
