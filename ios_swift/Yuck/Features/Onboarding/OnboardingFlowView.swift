@@ -6,17 +6,17 @@ struct OnboardingFlowView: View {
 
     @State private var stepIndex: Int
     @State private var hapticTrigger: Int = 0
-    private let initialStep5Ready: Bool
+    private let initialStepReady: Bool
 
-    // 5 fast Food & Cosmetic steps + Step 6 Offer Paywall
-    private let totalSteps = 6
+    // 8 personalized Food, Living & Cosmetic steps + Step 9 Offer Paywall
+    private let totalSteps = 9
 
     init(
         initialStep: Int = 1,
-        initialStep5Ready: Bool = false
+        initialStepReady: Bool = false
     ) {
         _stepIndex = State(initialValue: initialStep)
-        self.initialStep5Ready = initialStep5Ready
+        self.initialStepReady = initialStepReady
     }
 
     var body: some View {
@@ -26,7 +26,7 @@ struct OnboardingFlowView: View {
                     stepIndex: stepIndex,
                     totalSteps: totalSteps - 1,
                     canGoBack: stepIndex > 1,
-                    showSkip: stepIndex < 5,
+                    showSkip: stepIndex < 8,
                     onBack: {
                         hapticTrigger += 1
                         withAnimation(YuckMotion.snappy) {
@@ -45,25 +45,35 @@ struct OnboardingFlowView: View {
             TabView(selection: $stepIndex) {
                 OnboardingStep1Welcome(onContinue: advanceStep)
                     .tag(1)
-                OnboardingStep3Goals(hapticTrigger: $hapticTrigger, onContinue: advanceStep)
+                OnboardingStep2Validation(onContinue: advanceStep)
                     .tag(2)
-                OnboardingStepDietAndSkin(hapticTrigger: $hapticTrigger, onContinue: advanceStep)
+                OnboardingStep3Goals(hapticTrigger: $hapticTrigger, onContinue: advanceStep)
                     .tag(3)
-                OnboardingStep4Avoid(hapticTrigger: $hapticTrigger, onContinue: advanceStep)
+                OnboardingStepLifestyle(hapticTrigger: $hapticTrigger, onContinue: advanceStep)
                     .tag(4)
+                OnboardingStep5Diet(hapticTrigger: $hapticTrigger, onContinue: advanceStep)
+                    .tag(5)
+                OnboardingStep6Skin(
+                    hapticTrigger: $hapticTrigger,
+                    onContinue: advanceStep,
+                    onSkipSkin: advanceStep
+                )
+                .tag(6)
+                OnboardingStep4Avoid(hapticTrigger: $hapticTrigger, onContinue: advanceStep)
+                    .tag(7)
                 OnboardingStep8ReadyAndCamera(
-                    isActive: stepIndex == 5,
-                    initialReady: initialStep5Ready,
+                    isActive: stepIndex == 8,
+                    initialReady: initialStepReady,
                     onContinue: advanceStep
                 )
-                .tag(5)
+                .tag(8)
                 EmeraldPaywallView(
                     isFromOnboarding: true,
                     onDismissComplete: {
                         finishOnboardingToApp()
                     }
                 )
-                .tag(6)
+                .tag(9)
             }
             .tabViewStyle(.page(indexDisplayMode: .never))
             .animation(YuckMotion.snappy, value: stepIndex)
@@ -93,6 +103,8 @@ struct OnboardingFlowView: View {
         appState.profile.hasCompletedOnboarding = true
         AnalyticsService.shared.track("ob_completed", props: [
             "goals_count": appState.profile.goals.count,
+            "daily_routine": appState.profile.dailyRoutine.rawValue,
+            "shopping_cadence": appState.profile.shoppingCadence.rawValue,
             "shields_count": appState.profile.activeShields.count,
             "blacklist_count": appState.profile.personalBlacklist.count
         ])

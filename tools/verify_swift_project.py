@@ -29,7 +29,7 @@ def main():
 
     # 1. project.yml
     proj_yml = open(os.path.join(IOS_DIR, "project.yml"), encoding="utf-8").read()
-    for needle in ['PRODUCT_BUNDLE_IDENTIFIER: com.zyad.yuck', 'MARKETING_VERSION: "4.0.0"', 'CURRENT_PROJECT_VERSION: "124"', 'DEVELOPMENT_TEAM: UJFJ34QS79']:
+    for needle in ['PRODUCT_BUNDLE_IDENTIFIER: com.zyad.yuck', 'MARKETING_VERSION: "4.0.0"', 'CURRENT_PROJECT_VERSION: "125"', 'DEVELOPMENT_TEAM: UJFJ34QS79']:
         if needle not in proj_yml:
             errors.append(f"project.yml missing: {needle}")
 

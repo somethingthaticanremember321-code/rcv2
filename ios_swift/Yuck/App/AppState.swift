@@ -156,6 +156,16 @@ final class AppState {
         }
     }
 
+    func toggleLivingFocus(_ token: String) {
+        let trimmed = token.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return }
+        if let idx = profile.livingFocus.firstIndex(where: { $0.caseInsensitiveCompare(trimmed) == .orderedSame }) {
+            profile.livingFocus.remove(at: idx)
+        } else {
+            profile.livingFocus.append(trimmed)
+        }
+    }
+
     // MARK: - Barcode Scan (Instant Lookup + Anti-Misinfo Prompt + 2-Phase AI Enrichment)
 
     func scanBarcode(

@@ -165,6 +165,9 @@ enum DeepSeekAnalyzerService {
         Keep answers concise (90-170 words) with clear bullet rhythm.
 
         USER PROFILE:
+        - Daily Living & Work: \(profile.dailyRoutine.rawValue) (\(profile.dailyRoutine.plainSubtitle))
+        - Shopping Habit: \(profile.shoppingCadence.rawValue)
+        - Lifestyle Focus: \(profile.livingFocus.isEmpty ? "Balanced clean living" : profile.livingFocus.joined(separator: ", "))
         - Goals: \(profile.primaryGoalString)
         - Diet: \(profile.diet.rawValue)
         - Skin Type: \(profile.skinProfile.rawValue)
@@ -224,6 +227,8 @@ enum DeepSeekAnalyzerService {
         The user wants healthier, cleaner alternatives to: "\(query)"
         Category hint: \(isCosmetic ? "Cosmetic / Skincare / Personal Care" : "Food or Beverage")
         User preferences:
+        - Daily Living: \(profile.dailyRoutine.rawValue) · \(profile.shoppingCadence.rawValue)
+        - Lifestyle Focus: \(profile.livingFocus.isEmpty ? "General" : profile.livingFocus.joined(separator: ", "))
         - Goals: \(profile.primaryGoalString)
         - Diet: \(profile.diet.rawValue)
         - Skin profile: \(profile.skinProfile.rawValue)
@@ -292,6 +297,8 @@ enum DeepSeekAnalyzerService {
         TARGET PRODUCT: "\(productName)"
         BRAND: "\(brand)"
         USER HEALTH GOALS: "\(profile.primaryGoalString)"
+        USER DAILY LIVING: "\(profile.dailyRoutine.rawValue) · \(profile.shoppingCadence.rawValue)"
+        USER LIFESTYLE FOCUS: "\(profile.livingFocus.isEmpty ? "General clean living" : profile.livingFocus.joined(separator: ", "))"
         USER DIET: "\(profile.diet.rawValue)"
         USER SKIN PROFILE: "\(profile.skinProfile.rawValue)"
         ACTIVE TOXIN SHIELDS: "\(profile.activeShields.map(\.rawValue).joined(separator: ", "))"

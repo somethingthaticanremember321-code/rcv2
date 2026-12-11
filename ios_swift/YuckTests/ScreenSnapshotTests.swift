@@ -178,44 +178,47 @@ final class ScreenSnapshotTests: XCTestCase {
         appState.profile = .default
         appState.profile.hasCompletedOnboarding = true
 
-        // Streamlined 5-Step Food + Cosmetic Onboarding + Paywall
+        // 8-Step Food, Living & Cosmetic Onboarding + Paywall
         try renderAndSave(OnboardingFlowView(initialStep: 1), fileName: "01_ob_welcome.png", appState: appState, container: container)
-        try renderAndSave(OnboardingFlowView(initialStep: 2), fileName: "02_ob_goals.png", appState: appState, container: container)
-        try renderAndSave(OnboardingFlowView(initialStep: 3), fileName: "03_ob_diet_skin.png", appState: appState, container: container)
-        try renderAndSave(OnboardingFlowView(initialStep: 4), fileName: "04_ob_avoid.png", appState: appState, container: container)
-        try renderAndSave(OnboardingFlowView(initialStep: 5, initialStep5Ready: true), fileName: "05_ob_camera_ready.png", appState: appState, container: container)
-        try renderAndSave(EmeraldPaywallView(isFromOnboarding: true), fileName: "06_paywall.png", appState: appState, container: container)
+        try renderAndSave(OnboardingFlowView(initialStep: 2), fileName: "02_ob_validation.png", appState: appState, container: container)
+        try renderAndSave(OnboardingFlowView(initialStep: 3), fileName: "03_ob_goals.png", appState: appState, container: container)
+        try renderAndSave(OnboardingFlowView(initialStep: 4), fileName: "04_ob_lifestyle.png", appState: appState, container: container)
+        try renderAndSave(OnboardingFlowView(initialStep: 5), fileName: "05_ob_diet.png", appState: appState, container: container)
+        try renderAndSave(OnboardingFlowView(initialStep: 6), fileName: "06_ob_skin.png", appState: appState, container: container)
+        try renderAndSave(OnboardingFlowView(initialStep: 7), fileName: "07_ob_avoid.png", appState: appState, container: container)
+        try renderAndSave(OnboardingFlowView(initialStep: 8, initialStepReady: true), fileName: "08_ob_camera_ready.png", appState: appState, container: container)
+        try renderAndSave(EmeraldPaywallView(isFromOnboarding: true), fileName: "09_paywall.png", appState: appState, container: container)
 
         // Core 5-Tab App Flow
         appState.activeTab = .home
-        try renderAndSave(RootTabView(), fileName: "07_home_seeded.png", appState: appState, container: container)
-        try renderAndSave(RootTabView(), fileName: "08_home_empty.png", appState: appState, container: emptyContainer)
+        try renderAndSave(RootTabView(), fileName: "10_home_seeded.png", appState: appState, container: container)
+        try renderAndSave(RootTabView(), fileName: "11_home_empty.png", appState: appState, container: emptyContainer)
 
         appState.isProOverrideForTesting = true
         appState.activeTab = .activity
-        try renderAndSave(RootTabView(initialActivitySegment: .history), fileName: "09_activity_history.png", appState: appState, container: container)
-        try renderAndSave(RootTabView(initialActivitySegment: .swaps), fileName: "10_activity_swaps.png", appState: appState, container: container)
-        try renderAndSave(RootTabView(initialActivitySegment: .top), fileName: "21_activity_top_picks.png", appState: appState, container: container)
+        try renderAndSave(RootTabView(initialActivitySegment: .history), fileName: "12_activity_history.png", appState: appState, container: container)
+        try renderAndSave(RootTabView(initialActivitySegment: .swaps), fileName: "13_activity_swaps.png", appState: appState, container: container)
+        try renderAndSave(RootTabView(initialActivitySegment: .top), fileName: "14_activity_top_picks.png", appState: appState, container: container)
 
         appState.activeTab = .dietitian
-        try renderAndSave(RootTabView(), fileName: "11_ai_dietitian.png", appState: appState, container: container)
+        try renderAndSave(RootTabView(), fileName: "15_ai_dietitian.png", appState: appState, container: container)
         appState.isProOverrideForTesting = nil
 
         appState.activeTab = .settings
-        try renderAndSave(RootTabView(), fileName: "12_settings.png", appState: appState, container: container)
+        try renderAndSave(RootTabView(), fileName: "16_settings.png", appState: appState, container: container)
 
-        try renderAndSave(NavigationStack { LearnGuideView() }, fileName: "13_learn_guide.png", appState: appState, container: container)
+        try renderAndSave(NavigationStack { LearnGuideView() }, fileName: "17_learn_guide.png", appState: appState, container: container)
 
         // Product Sheets (Food & Cosmetic Parity), Scanner Modes & Anti-Misinfo Popups
-        try renderAndSave(ProductVerdictView(record: poorRec, initialExpandedRowID: "salt"), fileName: "14_verdict_food_poor.png", appState: appState, container: container)
-        try renderAndSave(ProductVerdictView(record: cosRec), fileName: "15_verdict_cosmetic.png", appState: appState, container: container)
+        try renderAndSave(ProductVerdictView(record: poorRec, initialExpandedRowID: "salt"), fileName: "18_verdict_food_poor.png", appState: appState, container: container)
+        try renderAndSave(ProductVerdictView(record: cosRec), fileName: "19_verdict_cosmetic.png", appState: appState, container: container)
 
         appState.scannerMode = .barcode
         appState.scannerPeekRecord = cosRec
-        try renderAndSave(ScannerView(), fileName: "16_scanner_barcode.png", appState: appState, container: container)
+        try renderAndSave(ScannerView(), fileName: "20_scanner_barcode.png", appState: appState, container: container)
         appState.scannerPeekRecord = nil
         appState.scannerMode = .label
-        try renderAndSave(ScannerView(), fileName: "17_scanner_label.png", appState: appState, container: container)
+        try renderAndSave(ScannerView(), fileName: "21_scanner_label.png", appState: appState, container: container)
         appState.scannerMode = .barcode
 
         let missingPrompt = PendingLabelPrompt(
@@ -223,10 +226,10 @@ final class ScreenSnapshotTests: XCTestCase {
             facts: ProductFacts(barcode: "0012345678905", name: "Organic Oat Milk", brand: "Oatly", category: .food, isDataIncomplete: true),
             verdict: ProductVerdict(score: 45, verdict: .poor, hasEstimates: true)
         )
-        try renderAndSave(ScanLabelPromptSheet(prompt: missingPrompt), fileName: "18_prompt_label_food.png", appState: appState, container: container)
-        try renderAndSave(NotFoundSheet(barcode: "0789123456012"), fileName: "19_not_found_sheet.png", appState: appState, container: container)
+        try renderAndSave(ScanLabelPromptSheet(prompt: missingPrompt), fileName: "22_prompt_label_food.png", appState: appState, container: container)
+        try renderAndSave(NotFoundSheet(barcode: "0789123456012"), fileName: "23_not_found_sheet.png", appState: appState, container: container)
 
         appState.activeTab = .home
-        try renderAndSave(RootTabView(), fileName: "20_home_dark.png", appState: appState, container: container, isDark: true)
+        try renderAndSave(RootTabView(), fileName: "24_home_dark.png", appState: appState, container: container, isDark: true)
     }
 }

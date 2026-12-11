@@ -194,7 +194,7 @@ struct OnboardingStep2Validation: View {
                     }
                 }
 
-                Text("In 4 quick questions, Yuck! learns what *you* want to avoid so you never have to squint at fine print again.")
+                Text("In a few quick taps, Yuck! learns how you live & eat so you never have to squint at fine print again.")
                     .font(YuckTypography.proseSmall)
                     .foregroundStyle(theme.subtleInk)
                     .padding(.horizontal, 4)
@@ -215,7 +215,7 @@ struct OnboardingStep3Goals: View {
     @Binding var hapticTrigger: Int
     let onContinue: () -> Void
 
-    private let primaryGoals: [HealthGoal] = [.cleanEating, .radiantSkin, .familySafety, .gutBalance]
+    private let primaryGoals: [HealthGoal] = HealthGoal.allCases
 
     var body: some View {
         ScrollView(showsIndicators: false) {
@@ -315,7 +315,7 @@ struct OnboardingStep4Avoid: View {
                             .font(YuckTypography.subheadline)
                             .foregroundStyle(theme.ink)
 
-                        FlowChipWrap(items: quickAllergens, selected: appState.profile.personalBlacklist) { token in
+                        OnboardingFlowChipWrap(items: quickAllergens, selected: appState.profile.personalBlacklist) { token in
                             hapticTrigger += 1
                             withAnimation(YuckMotion.snappy) {
                                 appState.toggleBlacklistToken(token)
@@ -358,14 +358,15 @@ struct OnboardingStep4Avoid: View {
     }
 }
 
-private struct FlowChipWrap: View {
+struct OnboardingFlowChipWrap: View {
     @Environment(\.emeraldTheme) private var theme
     let items: [String]
     let selected: [String]
+    var minimumWidth: CGFloat = 95
     let onTap: (String) -> Void
 
     var body: some View {
-        LazyVGrid(columns: [GridItem(.adaptive(minimum: 95), spacing: 8)], spacing: 8) {
+        LazyVGrid(columns: [GridItem(.adaptive(minimum: minimumWidth), spacing: 8)], spacing: 8) {
             ForEach(items, id: \.self) { token in
                 let isBanned = selected.contains { $0.caseInsensitiveCompare(token) == .orderedSame }
                 Button {

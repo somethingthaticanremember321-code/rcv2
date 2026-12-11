@@ -1,6 +1,143 @@
 import SwiftUI
 import AVFoundation
 
+struct OnboardingStepLifestyle: View {
+    @Environment(AppState.self) private var appState
+    @Environment(\.emeraldTheme) private var theme
+    @Binding var hapticTrigger: Int
+    let onContinue: () -> Void
+
+    private let columns = [
+        GridItem(.flexible(), spacing: 10),
+        GridItem(.flexible(), spacing: 10),
+    ]
+
+    var body: some View {
+        ScrollView(showsIndicators: false) {
+            VStack(alignment: .leading, spacing: 18) {
+                VStack(alignment: .leading, spacing: 6) {
+                    Text("How do you live & shop?")
+                        .font(YuckTypography.screenTitle)
+                        .foregroundStyle(theme.ink)
+                    Text("This teaches our AI about your daily routine so swaps actually fit your life.")
+                        .font(YuckTypography.prose)
+                        .foregroundStyle(theme.subtleInk)
+                }
+
+                VStack(alignment: .leading, spacing: 10) {
+                    Text("YOUR DAILY LIVING & WORK")
+                        .font(YuckTypography.caption)
+                        .foregroundStyle(EmeraldPalette.vibrant)
+                    LazyVGrid(columns: columns, spacing: 10) {
+                        ForEach(DailyRoutine.allCases) { routine in
+                            let selected = appState.profile.dailyRoutine == routine
+                            lifestyleTile(
+                                title: routine.plainTitle,
+                                subtitle: routine.plainSubtitle,
+                                sfSymbol: routine.sfSymbol,
+                                isSelected: selected
+                            ) {
+                                withAnimation(YuckMotion.snappy) {
+                                    appState.profile.dailyRoutine = routine
+                                }
+                                hapticTrigger += 1
+                            }
+                        }
+                    }
+                }
+
+                VStack(alignment: .leading, spacing: 10) {
+                    Text("WHO & HOW YOU SHOP")
+                        .font(YuckTypography.caption)
+                        .foregroundStyle(EmeraldPalette.vibrant)
+                    LazyVGrid(columns: columns, spacing: 10) {
+                        ForEach(ShoppingCadence.allCases) { cadence in
+                            let selected = appState.profile.shoppingCadence == cadence
+                            lifestyleTile(
+                                title: cadence.plainTitle,
+                                subtitle: cadence.plainSubtitle,
+                                sfSymbol: cadence.sfSymbol,
+                                isSelected: selected
+                            ) {
+                                withAnimation(YuckMotion.snappy) {
+                                    appState.profile.shoppingCadence = cadence
+                                }
+                                hapticTrigger += 1
+                            }
+                        }
+                    }
+                }
+
+                YuckCard(padding: 16) {
+                    VStack(alignment: .leading, spacing: 12) {
+                        Text("Tailor your AI Specialist for")
+                            .font(YuckTypography.subheadline)
+                            .foregroundStyle(theme.ink)
+
+                        OnboardingFlowChipWrap(
+                            items: UserProfile.presetLivingFocus,
+                            selected: appState.profile.livingFocus,
+                            minimumWidth: 135
+                        ) { focus in
+                            hapticTrigger += 1
+                            withAnimation(YuckMotion.snappy) {
+                                appState.toggleLivingFocus(focus)
+                            }
+                        }
+                    }
+                }
+            }
+            .padding(.horizontal, 20)
+            .padding(.top, 8)
+            .padding(.bottom, 108)
+        }
+        .safeAreaInset(edge: .bottom) {
+            OnboardingStickyCTA(title: "Continue", action: onContinue)
+        }
+    }
+
+    private func lifestyleTile(
+        title: String,
+        subtitle: String,
+        sfSymbol: String,
+        isSelected: Bool,
+        action: @escaping () -> Void
+    ) -> some View {
+        Button(action: action) {
+            VStack(alignment: .leading, spacing: 4) {
+                HStack {
+                    Image(systemName: sfSymbol)
+                        .font(.system(size: 15, weight: .semibold))
+                        .foregroundStyle(isSelected ? theme.interactiveTint : theme.subtleInk)
+                    Spacer()
+                    if isSelected {
+                        YuckIconView(icon: .checkMark, size: 13, color: EmeraldPalette.vibrant)
+                    }
+                }
+                Text(title)
+                    .font(YuckTypography.nunito(13.5, weight: .bold))
+                    .foregroundStyle(theme.ink)
+                    .lineLimit(2)
+                    .fixedSize(horizontal: false, vertical: true)
+                Text(subtitle)
+                    .font(YuckTypography.nunito(11, weight: .medium))
+                    .foregroundStyle(theme.subtleInk)
+                    .lineLimit(2)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .padding(10)
+            .frame(maxWidth: .infinity, minHeight: 82, alignment: .topLeading)
+            .background(isSelected ? theme.mistBand : theme.card)
+            .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+            .overlay {
+                RoundedRectangle(cornerRadius: 16, style: .continuous)
+                    .stroke(isSelected ? EmeraldPalette.vibrant : theme.hairline, lineWidth: isSelected ? 1.8 : 1)
+            }
+        }
+        .buttonStyle(TactilePressStyle())
+    }
+}
+
 struct OnboardingStepDietAndSkin: View {
     @Environment(AppState.self) private var appState
     @Environment(\.emeraldTheme) private var theme
@@ -436,13 +573,16 @@ struct OnboardingStep8ReadyAndCamera: View {
                             Text("Active in your guide")
                                 .font(YuckTypography.caption)
                                 .foregroundStyle(EmeraldPalette.vibrant)
+                            Text("• Living: \(appState.profile.dailyRoutine.plainTitle) · \(appState.profile.shoppingCadence.plainTitle)")
+                                .font(YuckTypography.proseSmall)
+                                .foregroundStyle(theme.ink)
                             Text("• Goals: \(appState.profile.primaryGoalString)")
                                 .font(YuckTypography.proseSmall)
                                 .foregroundStyle(theme.ink)
-                            Text("• Watching: \(appState.profile.activeShields.map(\.plainTitle).prefix(3).joined(separator: ", "))")
+                            Text("• Diet: \(appState.profile.diet.plainTitle) · Skin: \(appState.profile.skinProfile.plainTitle)")
                                 .font(YuckTypography.proseSmall)
                                 .foregroundStyle(theme.ink)
-                            Text("• Skin profile: \(appState.profile.skinProfile.plainTitle)")
+                            Text("• Watching: \(appState.profile.activeShields.map(\.plainTitle).prefix(3).joined(separator: ", "))")
                                 .font(YuckTypography.proseSmall)
                                 .foregroundStyle(theme.ink)
                         }

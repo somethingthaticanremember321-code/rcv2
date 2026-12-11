@@ -178,6 +178,69 @@ enum ShoppingCadence: String, Codable, CaseIterable, Sendable, Identifiable {
     case skincareRefresh = "Skincare routine audit"
 
     var id: String { rawValue }
+
+    var plainTitle: String {
+        switch self {
+        case .daily:           return "Daily quick grabs"
+        case .weekly:          return "Weekly grocery run"
+        case .familyBulk:      return "Family bulk restock"
+        case .skincareRefresh: return "Skincare shelf audit"
+        }
+    }
+
+    var plainSubtitle: String {
+        switch self {
+        case .daily:           return "On-the-go drinks, cafes & snacks"
+        case .weekly:          return "Weekly staples, bread & pantry"
+        case .familyBulk:      return "Kid-safe packs & home staples"
+        case .skincareRefresh: return "Cleansers, SPF, body & hair"
+        }
+    }
+
+    var sfSymbol: String {
+        switch self {
+        case .daily:           return "cup.and.saucer.fill"
+        case .weekly:          return "cart.fill"
+        case .familyBulk:      return "house.fill"
+        case .skincareRefresh: return "drop.fill"
+        }
+    }
+}
+
+enum DailyRoutine: String, Codable, CaseIterable, Sendable, Identifiable {
+    case busyDesk = "Busy Work & On-The-Go"
+    case activeGym = "Active & Training"
+    case familyHome = "Parent & Family Home"
+    case homeCook = "Home Cook & Label Reader"
+
+    var id: String { rawValue }
+
+    var plainTitle: String {
+        switch self {
+        case .busyDesk:   return "Busy work & commute"
+        case .activeGym:  return "Active & gym training"
+        case .familyHome: return "Parent & family home"
+        case .homeCook:   return "Home cook & chef"
+        }
+    }
+
+    var plainSubtitle: String {
+        switch self {
+        case .busyDesk:   return "Fast grab-and-go clean swaps"
+        case .activeGym:  return "Clean protein, electrolytes & recovery"
+        case .familyHome: return "Dye-free kids snacks & gentle care"
+        case .homeCook:   return "Clean oils, sauces & pantry basics"
+        }
+    }
+
+    var sfSymbol: String {
+        switch self {
+        case .busyDesk:   return "briefcase.fill"
+        case .activeGym:  return "figure.run"
+        case .familyHome: return "figure.2.and.child.holdinghands"
+        case .homeCook:   return "fork.knife"
+        }
+    }
 }
 
 enum AIPersonality: String, Codable, CaseIterable, Sendable, Identifiable {
@@ -205,6 +268,8 @@ struct UserProfile: Codable, Sendable, Equatable {
     var activeShields: [ToxinShield]
     var personalBlacklist: [String]
     var shoppingCadence: ShoppingCadence
+    var dailyRoutine: DailyRoutine
+    var livingFocus: [String]
     var aiPersonality: AIPersonality
     var languageCode: String
     var colorTheme: AppColorTheme
@@ -219,6 +284,8 @@ struct UserProfile: Codable, Sendable, Equatable {
         activeShields: [ToxinShield],
         personalBlacklist: [String],
         shoppingCadence: ShoppingCadence,
+        dailyRoutine: DailyRoutine = .busyDesk,
+        livingFocus: [String] = [],
         aiPersonality: AIPersonality,
         languageCode: String,
         colorTheme: AppColorTheme,
@@ -232,6 +299,8 @@ struct UserProfile: Codable, Sendable, Equatable {
         self.activeShields = activeShields
         self.personalBlacklist = personalBlacklist
         self.shoppingCadence = shoppingCadence
+        self.dailyRoutine = dailyRoutine
+        self.livingFocus = livingFocus
         self.aiPersonality = aiPersonality
         self.languageCode = languageCode
         self.colorTheme = colorTheme
@@ -248,6 +317,8 @@ struct UserProfile: Codable, Sendable, Equatable {
         self.activeShields = try c.decodeIfPresent([ToxinShield].self, forKey: .activeShields) ?? [.seedOils, .syntheticDyes, .endocrineDisruptors]
         self.personalBlacklist = try c.decodeIfPresent([String].self, forKey: .personalBlacklist) ?? ["Red 40", "Canola Oil"]
         self.shoppingCadence = try c.decodeIfPresent(ShoppingCadence.self, forKey: .shoppingCadence) ?? .weekly
+        self.dailyRoutine = try c.decodeIfPresent(DailyRoutine.self, forKey: .dailyRoutine) ?? .busyDesk
+        self.livingFocus = try c.decodeIfPresent([String].self, forKey: .livingFocus) ?? []
         self.aiPersonality = try c.decodeIfPresent(AIPersonality.self, forKey: .aiPersonality) ?? .brutalHonest
         self.languageCode = try c.decodeIfPresent(String.self, forKey: .languageCode) ?? "en"
         self.colorTheme = try c.decodeIfPresent(AppColorTheme.self, forKey: .colorTheme) ?? .lightEmerald
@@ -263,11 +334,22 @@ struct UserProfile: Codable, Sendable, Equatable {
         activeShields: [.seedOils, .syntheticDyes, .endocrineDisruptors],
         personalBlacklist: ["Red 40", "Canola Oil"],
         shoppingCadence: .weekly,
+        dailyRoutine: .busyDesk,
+        livingFocus: ["Quick grab-and-go swaps"],
         aiPersonality: .brutalHonest,
         languageCode: "en",
         colorTheme: .lightEmerald,
         hasCompletedOnboarding: false
     )
+
+    static let presetLivingFocus: [String] = [
+        "Quick grab-and-go swaps",
+        "Kids & family lunchbox",
+        "Budget-friendly clean picks",
+        "Clean coffee & sweets",
+        "Gym protein & hydration",
+        "Fragrance-free home & body"
+    ]
 
     static let presetBlacklistTokens: [String] = [
         "Red 40", "Yellow 5", "Yellow 6", "Canola Oil", "Soybean Oil",
