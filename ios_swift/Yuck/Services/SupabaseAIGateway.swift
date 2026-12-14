@@ -6,6 +6,13 @@ actor SupabaseAIGateway {
     private let supabaseURL = "https://ltxehjhxigulawmknxrx.supabase.co"
     private let publishableKey = "sb_publishable_hWiQx-5Ux1JA_CssBi_qbw_RbtentwU"
     private let session: URLSession
+    private let ocrSession: URLSession = {
+        let config = URLSessionConfiguration.default
+        config.timeoutIntervalForRequest = 3.5
+        config.timeoutIntervalForResource = 6.0
+        config.waitsForConnectivity = false
+        return URLSession(configuration: config)
+    }()
     private var cachedJWT: String?
 
     init(session: URLSession = .shared) {
@@ -40,6 +47,31 @@ actor SupabaseAIGateway {
         return nil
     }
 
+    private func performData(for request: URLRequest, kind: String) async throws -> (Data, URLResponse) {
+        guard kind == "ocr" else {
+            return try await session.data(for: request)
+        }
+        var ocrReq = request
+        ocrReq.timeoutInterval = 3.5
+        for retry in 0..<2 {
+            do {
+                let (data, response) = try await ocrSession.data(for: ocrReq)
+                if let http = response as? HTTPURLResponse, http.statusCode >= 500, retry == 0 {
+                    try? await Task.sleep(for: .milliseconds(250))
+                    continue
+                }
+                return (data, response)
+            } catch {
+                if retry == 0, !Task.isCancelled {
+                    try? await Task.sleep(for: .milliseconds(250))
+                    continue
+                }
+                throw error
+            }
+        }
+        return try await ocrSession.data(for: ocrReq)
+    }
+
     func complete(
         kind: String,
         messages: [[String: String]],
@@ -47,13 +79,14 @@ actor SupabaseAIGateway {
     ) async -> String {
         guard let url = URL(string: "\(supabaseURL)/functions/v1/ai-proxy") else { return "" }
 
+        let effectiveTimeout = (kind == "ocr") ? min(timeout, 6.0) : timeout
         for attempt in 0..<2 {
             guard let jwt = await ensureJWT(forceRefresh: attempt == 1) else {
                 return ""
             }
             var req = URLRequest(url: url)
             req.httpMethod = "POST"
-            req.timeoutInterval = timeout
+            req.timeoutInterval = effectiveTimeout
             req.setValue("application/json", forHTTPHeaderField: "Content-Type")
             req.setValue(publishableKey, forHTTPHeaderField: "apikey")
             req.setValue("Bearer \(jwt)", forHTTPHeaderField: "Authorization")
@@ -65,7 +98,7 @@ actor SupabaseAIGateway {
             req.httpBody = try? JSONSerialization.data(withJSONObject: payload)
 
             do {
-                let (data, response) = try await session.data(for: req)
+                let (data, response) = try await performData(for: req, kind: kind)
                 if let http = response as? HTTPURLResponse {
                     if http.statusCode == 401 && attempt == 0 {
                         cachedJWT = nil

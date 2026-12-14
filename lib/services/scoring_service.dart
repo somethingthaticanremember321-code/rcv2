@@ -288,7 +288,12 @@ class ScoringService {
     if (nut?.sugarG != null) {
       final s = nut!.sugarG!;
       final text = '${_fmt(s)} g';
-      final pos = (s / 50.0).clamp(0.0, 1.0);
+      final pos = scalePosition(
+        s,
+        ScoringThresholds.sugarLow,
+        ScoringThresholds.sugarHigh,
+        45.0,
+      );
       if (s > ScoringThresholds.sugarHigh) {
         negatives.add(FactRowData(
           id: 'sugar',
@@ -329,7 +334,12 @@ class ScoringService {
     if (nut?.satFatG != null) {
       final sf = nut!.satFatG!;
       final text = '${_fmt(sf)} g';
-      final pos = (sf / 12.0).clamp(0.0, 1.0);
+      final pos = scalePosition(
+        sf,
+        ScoringThresholds.satFatLow,
+        ScoringThresholds.satFatHigh,
+        12.0,
+      );
       if (sf > ScoringThresholds.satFatHigh) {
         negatives.add(FactRowData(
           id: 'sat_fat',
@@ -370,7 +380,12 @@ class ScoringService {
     if (nut?.saltG != null) {
       final salt = nut!.saltG!;
       final text = '${_fmt(salt)} g';
-      final pos = (salt / 3.0).clamp(0.0, 1.0);
+      final pos = scalePosition(
+        salt,
+        ScoringThresholds.saltLow,
+        ScoringThresholds.saltHigh,
+        3.0,
+      );
       if (salt > ScoringThresholds.saltHigh) {
         negatives.add(FactRowData(
           id: 'salt',
@@ -411,7 +426,12 @@ class ScoringService {
     if (nut?.kcal != null) {
       final cal = nut!.kcal!;
       final text = '${cal.round()} kcal';
-      final pos = (cal / 600.0).clamp(0.0, 1.0);
+      final pos = scalePosition(
+        cal,
+        ScoringThresholds.calLow,
+        ScoringThresholds.calHigh,
+        650.0,
+      );
       if (cal > ScoringThresholds.calHigh) {
         negatives.add(FactRowData(
           id: 'calories',
@@ -955,6 +975,26 @@ class ScoringService {
     if (score >= 50) return Verdict.good;
     if (score >= 25) return Verdict.poor;
     return Verdict.bad;
+  }
+
+  /// Piecewise 4-zone scale mapper aligned with 25% color segments:
+  /// [0.04, 0.50] = green (<= low), (0.50, 0.75] = orange (<= high), (0.75, 0.97] = red (> high).
+  static double scalePosition(
+    double value,
+    double low,
+    double high,
+    double maxVal,
+  ) {
+    if (value <= low) {
+      final ratio = max(0.0, value) / max(low, 0.0001);
+      return (0.04 + ratio * 0.46).clamp(0.04, 0.50);
+    }
+    if (value <= high) {
+      final ratio = (value - low) / max(high - low, 0.0001);
+      return (0.50 + ratio * 0.25).clamp(0.501, 0.75);
+    }
+    final ratio = (value - high) / max(maxVal - high, 0.0001);
+    return (0.75 + min(1.0, ratio) * 0.22).clamp(0.751, 0.97);
   }
 
   static String _fmt(double val) {

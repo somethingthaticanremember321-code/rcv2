@@ -11,8 +11,10 @@ import '../providers/theme_provider.dart';
 import '../providers/user_provider.dart';
 import '../services/feedback_service.dart';
 import '../services/revenuecat_service.dart';
+import '../models/product_verdict.dart';
 import '../services/translation_service.dart';
 import '../theme/app_theme.dart';
+import '../widgets/sheet/score_info_sheet.dart';
 import '../widgets/ui/feedback_sheet.dart';
 import 'dietitian_screen.dart';
 import 'learn_screen.dart';
@@ -509,6 +511,21 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 textSecondary: textSecondary,
                 accent: accent,
                 onTap: FeedbackService.openStoreRating,
+              ),
+              Divider(height: 1, color: dividerColor),
+              _buildListRow(
+                icon: PhosphorIcons.info(PhosphorIconsStyle.bold),
+                title: 'How Yuck! Scores',
+                subtitle: 'Scoring methodology, allergen notice & OpenFoodFacts ODbL',
+                textPrimary: textPrimary,
+                textSecondary: textSecondary,
+                accent: accent,
+                onTap: () => ScoreInfoSheet.show(
+                  context: context,
+                  verdict: const ProductVerdict(score: 75, verdict: Verdict.excellent),
+                  lang: language,
+                  showFullMethodology: true,
+                ),
               ),
               Divider(height: 1, color: dividerColor),
               _buildListRow(

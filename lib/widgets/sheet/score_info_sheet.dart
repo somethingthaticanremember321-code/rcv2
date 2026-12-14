@@ -15,17 +15,20 @@ import '../ui/app_sheet.dart';
 class ScoreInfoSheet extends StatelessWidget {
   final ProductVerdict verdict;
   final String lang;
+  final bool showFullMethodology;
 
   const ScoreInfoSheet({
     super.key,
     required this.verdict,
     required this.lang,
+    this.showFullMethodology = false,
   });
 
   static Future<void> show({
     required BuildContext context,
     required ProductVerdict verdict,
     required String lang,
+    bool showFullMethodology = false,
   }) {
     return AppSheet.show<void>(
       context: context,
@@ -33,6 +36,7 @@ class ScoreInfoSheet extends StatelessWidget {
       child: ScoreInfoSheet(
         verdict: verdict,
         lang: lang,
+        showFullMethodology: showFullMethodology,
       ),
     );
   }
@@ -59,9 +63,18 @@ class ScoreInfoSheet extends StatelessWidget {
               borderRadius: BorderRadius.circular(16),
               border: Border.all(color: dividerColor, width: 1),
             ),
-            child: verdict.isCosmetic
-                ? _buildCosmeticExplanation(context)
-                : _buildFoodBreakdown(context),
+            child: showFullMethodology
+                ? Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      _buildFoodBreakdown(context),
+                      Divider(height: 24, thickness: 1, color: dividerColor),
+                      _buildCosmeticExplanation(context),
+                    ],
+                  )
+                : (verdict.isCosmetic
+                    ? _buildCosmeticExplanation(context)
+                    : _buildFoodBreakdown(context)),
           ),
           const SizedBox(height: 12),
 
@@ -139,11 +152,12 @@ class ScoreInfoSheet extends StatelessWidget {
             const SizedBox(height: 12),
           ],
 
-          // Citation Sources
+          // Citation Sources & ODbL 1.0 Attribution
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
             child: Text(
-              TranslationService.tr(lang, 'sheet_score_sources'),
+              '${TranslationService.tr(lang, 'sheet_score_sources')} '
+              'Product data sourced in part from Open Food Facts and Open Beauty Facts (ODbL 1.0 · world.openfoodfacts.org/terms-of-use).',
               style: GoogleFonts.outfit(
                 fontSize: 12,
                 fontWeight: FontWeight.w500,
@@ -152,18 +166,27 @@ class ScoreInfoSheet extends StatelessWidget {
               ),
             ),
           ),
-          const SizedBox(height: 4),
+          const SizedBox(height: 6),
 
-          // Disclaimer
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 4),
+          // Prominent Informational / Allergen Disclaimer
+          Container(
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: AppTheme.scorePoor.withValues(alpha: isDark ? 0.14 : 0.08),
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(
+                color: AppTheme.scorePoor.withValues(alpha: 0.3),
+                width: 1,
+              ),
+            ),
             child: Text(
-              TranslationService.tr(lang, 'sheet_score_disclaimer'),
+              '${TranslationService.tr(lang, 'sheet_score_disclaimer')} '
+              'Informational only — always check the physical product label for allergens and dietary restrictions.',
               style: GoogleFonts.outfit(
-                fontSize: 11,
-                fontWeight: FontWeight.w400,
-                color: textSecondary.withValues(alpha: 0.7),
-                height: 1.3,
+                fontSize: 12,
+                fontWeight: FontWeight.w500,
+                color: textPrimary,
+                height: 1.35,
               ),
             ),
           ),

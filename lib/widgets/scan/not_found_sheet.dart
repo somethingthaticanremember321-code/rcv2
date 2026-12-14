@@ -16,12 +16,20 @@ class NotFoundSubmission {
   final ProductCategory category;
   final String name;
   final String? ingredients;
+  final bool snapLabelRequested;
 
   const NotFoundSubmission({
     required this.category,
     required this.name,
     this.ingredients,
+    this.snapLabelRequested = false,
   });
+
+  const NotFoundSubmission.snapLabel()
+      : category = ProductCategory.food,
+        name = '',
+        ingredients = null,
+        snapLabelRequested = true;
 }
 
 /// Not Found Sheet (12.6)
@@ -56,8 +64,9 @@ class NotFoundSheet extends ConsumerStatefulWidget {
 }
 
 class _NotFoundSheetState extends ConsumerState<NotFoundSheet> {
-  ProductCategory? _selectedCategory;
+  ProductCategory? _selectedCategory = ProductCategory.food;
   bool _isOther = false;
+  bool _showManualForm = false;
   final TextEditingController _nameController = TextEditingController();
   final TextEditingController _ingredientsController = TextEditingController();
   bool _showIngredientsField = false;
@@ -123,7 +132,48 @@ class _NotFoundSheetState extends ConsumerState<NotFoundSheet> {
               color: textColor,
             ),
           ),
+          const SizedBox(height: 8),
+          Text(
+            'Snap a photo of the nutrition facts or ingredients list for an instant score.',
+            style: TextStyle(fontSize: 13.5, color: subColor, height: 1.4),
+          ),
           const SizedBox(height: 16),
+
+          // Single 1-Tap Primary Action: Instant Label OCR
+          SizedBox(
+            width: double.infinity,
+            height: 52,
+            child: ElevatedButton.icon(
+              key: const Key('not_found_ocr_cta'),
+              onPressed: () => Navigator.of(context).pop(const NotFoundSubmission.snapLabel()),
+              icon: Icon(PhosphorIcons.camera(PhosphorIconsStyle.bold), size: 20),
+              label: Text(
+                'Snap back label (OCR)',
+                style: GoogleFonts.outfit(fontSize: 15.5, fontWeight: FontWeight.w700),
+              ),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppTheme.scoreExcellent,
+                foregroundColor: Colors.white,
+                elevation: 0,
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+              ),
+            ),
+          ),
+          const SizedBox(height: 8),
+
+          Center(
+            child: TextButton(
+              style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
+              onPressed: () => setState(() => _showManualForm = !_showManualForm),
+              child: Text(
+                _showManualForm ? 'Hide manual entry' : 'Or type product name manually',
+                style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: subColor),
+              ),
+            ),
+          ),
+
+          if (_showManualForm) ...[
+          const SizedBox(height: 8),
 
           // Step 1: Category Picker
           Text(
@@ -335,6 +385,7 @@ class _NotFoundSheetState extends ConsumerState<NotFoundSheet> {
               ),
             ),
           ],
+          ] // end _showManualForm
         ],
       ),
     );

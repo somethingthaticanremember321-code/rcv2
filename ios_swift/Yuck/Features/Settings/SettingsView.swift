@@ -11,6 +11,7 @@ struct SettingsView: View {
     @State private var restoreStatus: String? = nil
     @State private var showPaywallSheet: Bool = false
     @State private var showReportsSheet: Bool = false
+    @State private var showMethodologySheet: Bool = false
 
     var body: some View {
         NavigationStack {
@@ -175,6 +176,21 @@ struct SettingsView: View {
                                     iconTint: EmeraldPalette.vibrant,
                                     title: "Ingredients & Additives Guide",
                                     subtitle: "Learn about E-numbers, seed oils & cosmetic INCI",
+                                    showDivider: true
+                                ) {
+                                    YuckIconView(icon: .arrowRight, size: 14, color: theme.subtleInk)
+                                }
+                            }
+                            .buttonStyle(.plain)
+
+                            Button {
+                                showMethodologySheet = true
+                            } label: {
+                                YuckListRow(
+                                    icon: .shieldCheck,
+                                    iconTint: EmeraldPalette.vibrant,
+                                    title: "How Yuck! Scores",
+                                    subtitle: "Scoring formula, allergen notice & OpenFoodFacts ODbL",
                                     showDivider: false
                                 ) {
                                     YuckIconView(icon: .arrowRight, size: 14, color: theme.subtleInk)
@@ -304,7 +320,7 @@ struct SettingsView: View {
                 }
                 .padding(.horizontal, 20)
                 .padding(.top, 10)
-                .padding(.bottom, isModal ? 32 : 108)
+                .padding(.bottom, 28)
             }
             .background(theme.canvas)
             .toolbar {
@@ -324,6 +340,9 @@ struct SettingsView: View {
             }
             .sheet(isPresented: $showReportsSheet) {
                 PantryReportsView()
+            }
+            .sheet(isPresented: $showMethodologySheet) {
+                MethodologySheetView()
             }
         }
     }

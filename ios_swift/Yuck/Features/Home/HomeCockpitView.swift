@@ -79,7 +79,41 @@ struct HomeCockpitView: View {
                 }
                 .padding(.top, 4)
 
-                // Clean Yuka-Style Search Trigger Bar
+                // Single Unmistakable Hero Scanner CTA
+                Button {
+                    appState.openScanner(mode: .barcode)
+                } label: {
+                    HStack(spacing: 14) {
+                        ZStack {
+                            RoundedRectangle(cornerRadius: 12, style: .continuous)
+                                .fill(Color.white.opacity(0.18))
+                                .frame(width: 44, height: 44)
+                            Image(systemName: "barcode.viewfinder")
+                                .font(.system(size: 22, weight: .semibold))
+                                .foregroundStyle(.white)
+                        }
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("Scan Barcode or Label")
+                                .font(YuckTypography.nunito(16.5, weight: .bold))
+                                .foregroundStyle(.white)
+                            Text("Instant food & skincare score")
+                                .font(YuckTypography.nunito(12.5, weight: .medium))
+                                .foregroundStyle(.white.opacity(0.88))
+                        }
+                        Spacer(minLength: 0)
+                        Image(systemName: "chevron.right")
+                            .font(.system(size: 14, weight: .bold))
+                            .foregroundStyle(.white.opacity(0.88))
+                    }
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 14)
+                    .frame(maxWidth: .infinity, minHeight: 68)
+                    .background(EmeraldPalette.vibrant)
+                    .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+                }
+                .buttonStyle(TactilePressStyle())
+
+                // Clean Search Trigger Bar Below Hero CTA (no duplicate scan icon)
                 Button {
                     appState.isSearchSheetPresented = true
                 } label: {
@@ -91,9 +125,6 @@ struct HomeCockpitView: View {
                             .font(YuckTypography.prose)
                             .foregroundStyle(theme.subtleInk)
                         Spacer()
-                        Image(systemName: "barcode.viewfinder")
-                            .font(.system(size: 16, weight: .medium))
-                            .foregroundStyle(EmeraldPalette.vibrant)
                     }
                     .padding(.horizontal, 16)
                     .frame(height: 48)
@@ -105,61 +136,6 @@ struct HomeCockpitView: View {
                     }
                 }
                 .buttonStyle(TactilePressStyle())
-
-                // Two Crisp Equal Action Buttons: Scan Barcode & Scan Label
-                HStack(spacing: 10) {
-                    Button {
-                        appState.openScanner(mode: .barcode)
-                    } label: {
-                        HStack(spacing: 10) {
-                            Image(systemName: "barcode.viewfinder")
-                                .font(.system(size: 20, weight: .semibold))
-                                .foregroundStyle(.white)
-                            VStack(alignment: .leading, spacing: 1) {
-                                Text("Scan Barcode")
-                                    .font(YuckTypography.nunito(15, weight: .bold))
-                                    .foregroundStyle(.white)
-                                Text("Instant score")
-                                    .font(YuckTypography.nunito(11.5, weight: .medium))
-                                    .foregroundStyle(.white.opacity(0.85))
-                            }
-                            Spacer(minLength: 0)
-                        }
-                        .padding(14)
-                        .frame(maxWidth: .infinity)
-                        .background(EmeraldPalette.vibrant)
-                        .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
-                    }
-                    .buttonStyle(TactilePressStyle())
-
-                    Button {
-                        appState.openScanner(mode: .label)
-                    } label: {
-                        HStack(spacing: 10) {
-                            Image(systemName: "doc.text.viewfinder")
-                                .font(.system(size: 20, weight: .semibold))
-                                .foregroundStyle(theme.ink)
-                            VStack(alignment: .leading, spacing: 1) {
-                                Text("Scan Label")
-                                    .font(YuckTypography.nunito(15, weight: .bold))
-                                    .foregroundStyle(theme.ink)
-                                Text("Nutrition or INCI")
-                                    .font(YuckTypography.nunito(11.5, weight: .medium))
-                                    .foregroundStyle(theme.subtleInk)
-                            }
-                            Spacer(minLength: 0)
-                        }
-                        .padding(14)
-                        .frame(maxWidth: .infinity)
-                        .background(theme.card)
-                        .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
-                        .overlay {
-                            RoundedRectangle(cornerRadius: 16, style: .continuous)
-                                .stroke(theme.hairline, lineWidth: 0.75)
-                        }
-                    }
-                    .buttonStyle(TactilePressStyle())
-                }
 
                 // Pure White Routine Summary Card (Zero dark green gradient box!)
                 let foodCount = scans.filter { !$0.isCosmetic }.count
@@ -288,7 +264,7 @@ struct HomeCockpitView: View {
                 }
             }
             .padding(.horizontal, 20)
-            .padding(.bottom, 108)
+            .padding(.bottom, 28)
         }
         .background(theme.canvas)
         .sheet(isPresented: $isReportsPresented) {

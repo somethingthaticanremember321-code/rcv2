@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
+import 'package:http/io_client.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../models/cached_product.dart';
@@ -15,6 +16,43 @@ import 'scoring_service.dart';
 import 'ai_gateway.dart';
 
 class ProductLookupService {
+  static const Duration _connectTimeout = Duration(milliseconds: 3500);
+  static const Duration _totalTimeout = Duration(seconds: 6);
+
+  static Future<http.Response> _timedHttpGet(
+    Uri uri, {
+    Map<String, String>? headers,
+  }) async {
+    for (var attempt = 0; attempt < 2; attempt++) {
+      final rawClient = HttpClient()..connectionTimeout = _connectTimeout;
+      final ioClient = IOClient(rawClient);
+      try {
+        final response = await ioClient
+            .get(uri, headers: headers)
+            .timeout(_totalTimeout);
+        if (response.statusCode >= 500 && attempt == 0) {
+          await Future.delayed(const Duration(milliseconds: 250));
+          continue;
+        }
+        return response;
+      } on TimeoutException {
+        if (attempt == 0) {
+          await Future.delayed(const Duration(milliseconds: 250));
+          continue;
+        }
+        rethrow;
+      } on SocketException {
+        if (attempt == 0) {
+          await Future.delayed(const Duration(milliseconds: 250));
+          continue;
+        }
+        rethrow;
+      } finally {
+        ioClient.close();
+      }
+    }
+    throw TimeoutException('HTTP lookup failed after retry', _totalTimeout);
+  }
   static Future<bool> _hasInternetConnection() async {
     try {
       final result = await InternetAddress.lookup('google.com')
@@ -599,13 +637,13 @@ class ProductLookupService {
 
     for (final baseUrl in endpoints) {
       try {
-        final response = await http.get(
+        final response = await _timedHttpGet(
           Uri.parse('$baseUrl/$barcode.json'),
           headers: {
             'User-Agent': 'yuckApp/7.0 (Android) zyad1-dev',
             'Accept': 'application/json',
           },
-        ).timeout(const Duration(seconds: 4));
+        );
 
         if (response.statusCode == 200) {
           final data = jsonDecode(response.body);
@@ -783,9 +821,9 @@ class ProductLookupService {
 
   /// Query Brocade.io (Free barcode DB)
   static Future<Map<String, dynamic>?> _tryBrocade(String barcode) async {
-    final response = await http.get(
+    final response = await _timedHttpGet(
       Uri.parse('https://brocade.io/api/items/$barcode'),
-    ).timeout(const Duration(seconds: 4));
+    );
 
     if (response.statusCode == 200) {
       final data = jsonDecode(response.body);
@@ -806,9 +844,9 @@ class ProductLookupService {
 
   /// Query UPCitemdb Public Tier
   static Future<Map<String, dynamic>?> _tryUpcItemDb(String barcode) async {
-    final response = await http.get(
+    final response = await _timedHttpGet(
       Uri.parse('https://api.upcitemdb.com/prod/trial/lookup?upc=$barcode'),
-    ).timeout(const Duration(seconds: 4));
+    );
 
     if (response.statusCode == 200) {
       final data = jsonDecode(response.body);
@@ -843,13 +881,13 @@ class ProductLookupService {
   /// Silent Web Scraper Fallback using DuckDuckGo HTML (Strictly Sanitized)
   static Future<Map<String, dynamic>?> _tryDuckDuckGoScraper(String barcode, bool isCosmetic) async {
     final query = isCosmetic ? '"$barcode" cosmetic skincare product' : '"$barcode" product';
-    final response = await http.get(
+    final response = await _timedHttpGet(
       Uri.parse('https://html.duckduckgo.com/html/?q=${Uri.encodeComponent(query)}'),
       headers: {
         'User-Agent':
             'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
       },
-    ).timeout(const Duration(seconds: 5));
+    );
 
     if (response.statusCode == 200) {
       final html = response.body;
@@ -900,13 +938,13 @@ class ProductLookupService {
     final pureBarcode = barcode.replaceAll(RegExp(r'[^\d]'), '');
     if (pureBarcode.isEmpty) return null;
 
-    final response = await http.get(
+    final response = await _timedHttpGet(
       Uri.parse('https://go-upc.com/search?q=$pureBarcode'),
       headers: {
         'User-Agent':
             'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
       },
-    ).timeout(const Duration(seconds: 5));
+    );
 
     if (response.statusCode == 200) {
       final html = response.body;
@@ -1120,10 +1158,10 @@ You must output ONLY valid JSON in this exact schema:
             'fields': 'image_front_small_url,image_front_url,image_url',
           },
         );
-        final res = await http.get(
+        final res = await _timedHttpGet(
           uri,
           headers: const {'User-Agent': 'yuckApp/7.0 (Android) zyad1-dev'},
-        ).timeout(const Duration(seconds: 4));
+        );
         if (res.statusCode == 200) {
           final json = jsonDecode(res.body);
           if (json is Map && json['products'] is List) {

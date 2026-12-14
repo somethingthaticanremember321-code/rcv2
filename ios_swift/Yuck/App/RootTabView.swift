@@ -32,19 +32,21 @@ struct RootTabView: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .transition(.opacity.animation(.easeOut(duration: 0.16)))
             .safeAreaInset(edge: .bottom, spacing: 0) {
-                ZStack(alignment: .bottom) {
+                VStack(spacing: 0) {
                     LinearGradient(
-                        colors: [theme.canvas.opacity(0), theme.canvas.opacity(0.92), theme.canvas],
+                        colors: [theme.canvas.opacity(0), theme.canvas],
                         startPoint: .top,
                         endPoint: .bottom
                     )
-                    .frame(height: 88)
+                    .frame(height: 14)
                     .allowsHitTesting(false)
 
                     FloatingTabDock(
                         activeTab: $bindable.activeTab,
                         onTapScan: { appState.openScanner(mode: .barcode) }
                     )
+                    .frame(maxWidth: .infinity)
+                    .background(theme.canvas.ignoresSafeArea(edges: .bottom))
                 }
             }
         }
@@ -62,7 +64,9 @@ struct RootTabView: View {
             ScanLabelPromptSheet(prompt: prompt)
                 .presentationDetents([.large])
         }
-        .sheet(isPresented: notFoundBinding) {
+        .sheet(isPresented: notFoundBinding, onDismiss: {
+            appState.flushPendingAfterDismiss()
+        }) {
             if let code = appState.pendingNotFoundBarcode {
                 NotFoundSheet(barcode: code)
                     .presentationDetents([.large])

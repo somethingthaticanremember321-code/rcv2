@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -60,25 +61,46 @@ class AiGateway {
   }) async {
     await ensureAnonymousSession();
     final client = Supabase.instance.client;
-    try {
-      return await client.functions.invoke('ai-proxy', body: body).timeout(timeout);
-    } on FunctionException catch (e) {
-      if (e.status == 429) {
-        throw _limitFromException(kind, e);
-      }
-      if (e.status == 401) {
-        await ensureAnonymousSession(forceRefresh: true);
-        try {
-          return await client.functions.invoke('ai-proxy', body: body).timeout(timeout);
-        } on FunctionException catch (retryErr) {
-          if (retryErr.status == 429) {
-            throw _limitFromException(kind, retryErr);
-          }
-          rethrow;
+    final effectiveTimeout = kind == 'ocr' && timeout > const Duration(seconds: 6)
+        ? const Duration(seconds: 6)
+        : timeout;
+    var refreshedAuth = false;
+    for (var attempt = 0; attempt < 2; attempt++) {
+      try {
+        return await client.functions
+            .invoke('ai-proxy', body: body)
+            .timeout(effectiveTimeout);
+      } on FunctionException catch (e) {
+        if (e.status == 429) {
+          throw _limitFromException(kind, e);
         }
+        if (e.status == 401 && !refreshedAuth && attempt == 0) {
+          refreshedAuth = true;
+          await ensureAnonymousSession(forceRefresh: true);
+          continue;
+        }
+        if (e.status >= 500 && attempt == 0) {
+          await Future.delayed(const Duration(milliseconds: 250));
+          continue;
+        }
+        rethrow;
+      } on TimeoutException {
+        if (attempt == 0) {
+          await Future.delayed(const Duration(milliseconds: 250));
+          continue;
+        }
+        rethrow;
+      } on SocketException {
+        if (attempt == 0) {
+          await Future.delayed(const Duration(milliseconds: 250));
+          continue;
+        }
+        rethrow;
       }
-      rethrow;
     }
+    return await client.functions
+        .invoke('ai-proxy', body: body)
+        .timeout(effectiveTimeout);
   }
 
   /// Sends a completion request exclusively through the authenticated Supabase Edge Function proxy.

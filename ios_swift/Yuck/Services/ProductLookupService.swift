@@ -19,6 +19,35 @@ struct ProductSearchSuggestion: Identifiable, Sendable {
 }
 
 enum ProductLookupService {
+    private static let lookupSession: URLSession = {
+        let config = URLSessionConfiguration.default
+        config.timeoutIntervalForRequest = 3.5
+        config.timeoutIntervalForResource = 6.0
+        config.waitsForConnectivity = false
+        return URLSession(configuration: config)
+    }()
+
+    private static func dataWithRetry(for request: URLRequest) async throws -> (Data, URLResponse) {
+        var req = request
+        req.timeoutInterval = 3.5
+        for attempt in 0..<2 {
+            do {
+                let (data, response) = try await lookupSession.data(for: req)
+                if let http = response as? HTTPURLResponse, http.statusCode >= 500, attempt == 0 {
+                    try? await Task.sleep(for: .milliseconds(250))
+                    continue
+                }
+                return (data, response)
+            } catch {
+                if attempt == 0, !Task.isCancelled {
+                    try? await Task.sleep(for: .milliseconds(250))
+                    continue
+                }
+                throw error
+            }
+        }
+        return try await lookupSession.data(for: req)
+    }
     private static let garbagePatterns = [
         "find isbn", "isbn", "barcode lookup", "barcodelookup", "product lookup",
         "search upc", "search ean", "ean search", "upc lookup", "ean lookup", "gtin lookup",
@@ -289,7 +318,7 @@ enum ProductLookupService {
         req.setValue("YuckApp-iOS/4.2 (zyad199911@gmail.com)", forHTTPHeaderField: "User-Agent")
 
         do {
-            let (data, response) = try await URLSession.shared.data(for: req)
+            let (data, response) = try await dataWithRetry(for: req)
             guard let http = response as? HTTPURLResponse, http.statusCode == 200,
                   let root = try JSONSerialization.jsonObject(with: data) as? [String: Any],
                   (root["status"] as? Int) == 1 || (root["status"] as? String) == "success",
@@ -324,7 +353,7 @@ enum ProductLookupService {
         req.setValue("YuckApp-iOS/4.2 (zyad199911@gmail.com)", forHTTPHeaderField: "User-Agent")
 
         do {
-            let (data, response) = try await URLSession.shared.data(for: req)
+            let (data, response) = try await dataWithRetry(for: req)
             guard let http = response as? HTTPURLResponse, http.statusCode == 200,
                   let root = try JSONSerialization.jsonObject(with: data) as? [String: Any],
                   let products = root["products"] as? [[String: Any]] else {
@@ -473,7 +502,7 @@ enum ProductLookupService {
         req.setValue("Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15", forHTTPHeaderField: "User-Agent")
 
         do {
-            let (data, response) = try await URLSession.shared.data(for: req)
+            let (data, response) = try await dataWithRetry(for: req)
             guard let http = response as? HTTPURLResponse, http.statusCode == 200,
                   let html = String(data: data, encoding: .utf8) else {
                 return nil
@@ -532,7 +561,7 @@ enum ProductLookupService {
         req.timeoutInterval = 4
 
         do {
-            let (data, response) = try await URLSession.shared.data(for: req)
+            let (data, response) = try await dataWithRetry(for: req)
             guard let http = response as? HTTPURLResponse, http.statusCode == 200,
                   let json = try JSONSerialization.jsonObject(with: data) as? [String: Any],
                   let rawName = json["name"] as? String,
@@ -572,7 +601,7 @@ enum ProductLookupService {
         req.timeoutInterval = 4
 
         do {
-            let (data, response) = try await URLSession.shared.data(for: req)
+            let (data, response) = try await dataWithRetry(for: req)
             guard let http = response as? HTTPURLResponse, http.statusCode == 200,
                   let json = try JSONSerialization.jsonObject(with: data) as? [String: Any],
                   let items = json["items"] as? [[String: Any]],

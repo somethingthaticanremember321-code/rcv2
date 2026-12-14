@@ -299,14 +299,22 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
         ),
         backgroundColor: Colors.transparent,
         automaticallyImplyLeading: false,
-        leading: widget.isOnboarding
-            ? null
-            : IconButton(
-                constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
-                icon: const Icon(Icons.close_rounded, color: Colors.white70),
-                tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
-                onPressed: () => Navigator.pop(context),
-              ),
+        leading: IconButton(
+          key: const Key('paywall_close_btn'),
+          constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+          icon: const Icon(Icons.close_rounded, color: Colors.white70),
+          tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
+          onPressed: () {
+            if (widget.isOnboarding) {
+              Navigator.pushReplacement(
+                context,
+                MaterialPageRoute(builder: (_) => const AppShell()),
+              );
+            } else {
+              Navigator.pop(context);
+            }
+          },
+        ),
         actions: [
           TextButton(
             style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
@@ -340,28 +348,13 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
         ? PaywallScreen.extractFreeTrialDays(selectedPkg.storeProduct)
         : null;
 
-    final savingsPct = annual != null
-        ? PaywallScreen.computeAnnualSavingsPct(
-            monthly?.storeProduct,
-            annual.storeProduct,
-          )
-        : null;
-    final annualBadge = savingsPct != null
-        ? TranslationService.tr(lang, 'paywall_save_pct')
-            .replaceAll('{pct}', '$savingsPct')
-        : TranslationService.tr(lang, 'paywall_best_value_badge');
+    final annualBadge = TranslationService.tr(lang, 'paywall_best_value_badge');
     final annualTrialDays = annual != null
         ? PaywallScreen.extractFreeTrialDays(annual.storeProduct)
         : null;
     final annualTrialBadge = annualTrialDays != null
         ? TranslationService.tr(lang, 'paywall_trial_badge')
             .replaceAll('{n}', '$annualTrialDays')
-        : null;
-    final annualPerMonth = annual != null
-        ? TranslationService.tr(lang, 'paywall_per_month_anchor').replaceAll(
-            '{price}',
-            PaywallScreen.formatPerMonthPrice(annual.storeProduct),
-          )
         : null;
 
     return Stack(
@@ -406,7 +399,6 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
                             isSelected: selectedPkg?.identifier == annual.identifier,
                             badge: annualBadge,
                             trialBadge: annualTrialBadge,
-                            subPriceLine: annualPerMonth,
                             lang: lang,
                           ),
                           const SizedBox(height: 12),
@@ -469,34 +461,6 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
                       _buildFeatureRow(Icons.psychology_rounded, TranslationService.tr(lang, 'paywall_feat_ai')),
                       _buildFeatureRow(Icons.history_rounded, TranslationService.tr(lang, 'paywall_feat_history')),
                       _buildFeatureRow(Icons.shield_rounded, TranslationService.tr(lang, 'paywall_feat_shield')),
-
-                      if (widget.isOnboarding) ...[
-                        const SizedBox(height: 8),
-                        SizedBox(
-                          height: 48,
-                          child: TextButton(
-                            key: const Key('paywall_skip_free_btn'),
-                            onPressed: _isPurchasing
-                                ? null
-                                : () {
-                                    Navigator.pushReplacement(
-                                      context,
-                                      MaterialPageRoute(builder: (_) => const AppShell()),
-                                    );
-                                  },
-                            style: TextButton.styleFrom(foregroundColor: Colors.white70),
-                            child: Text(
-                              TranslationService.tr(lang, 'paywall_skip_free'),
-                              style: GoogleFonts.outfit(
-                                fontSize: 15,
-                                fontWeight: FontWeight.w700,
-                                decoration: TextDecoration.underline,
-                                decorationColor: Colors.white38,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ],
 
                       const SizedBox(height: 20),
                       _buildLegalComplianceFooter(context, lang),
@@ -953,9 +917,9 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
                     Text(
                       displayPrice,
                       style: GoogleFonts.outfit(
-                        color: Colors.white70,
-                        fontSize: 14,
-                        fontWeight: FontWeight.w600,
+                        color: Colors.white,
+                        fontSize: 18,
+                        fontWeight: FontWeight.w800,
                       ),
                     ),
                     if (subPriceLine != null) ...[

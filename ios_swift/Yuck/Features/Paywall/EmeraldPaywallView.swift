@@ -1,5 +1,4 @@
 import SwiftUI
-import UserNotifications
 import RevenueCat
 
 struct EmeraldPaywallView: View {
@@ -11,7 +10,6 @@ struct EmeraldPaywallView: View {
     var onDismissComplete: (() -> Void)? = nil
 
     @State private var selectedPlanAnnual: Bool = true
-    @State private var reminderOptIn: Bool = true
     @State private var statusBanner: String? = nil
 
     private let purchase = PurchaseService.shared
@@ -47,11 +45,13 @@ struct EmeraldPaywallView: View {
                                 ZStack {
                                     Circle()
                                         .fill(theme.softBand)
-                                        .frame(width: 30, height: 30)
+                                        .frame(width: 34, height: 34)
                                     Image(systemName: "xmark")
-                                        .font(.system(size: 12, weight: .bold))
+                                        .font(.system(size: 13, weight: .bold))
                                         .foregroundStyle(theme.ink)
                                 }
+                                .frame(width: 44, height: 44)
+                                .contentShape(Rectangle())
                             }
                             .accessibilityLabel("Close Paywall")
                         }
@@ -91,13 +91,13 @@ struct EmeraldPaywallView: View {
                     }
                 }
 
-                // Compact Plan Cards (Both fit cleanly above sticky CTA)
+                // Plan Cards ($19.99/yr visually dominant with explicit renewal & cancel terms)
                 VStack(spacing: 8) {
                     planCard(
                         selected: selectedPlanAnnual,
-                        badge: "BEST VALUE · 3-DAY FREE TRIAL",
+                        badge: "ANNUAL · 3-DAY FREE TRIAL",
                         title: "\(annualPriceText) / year",
-                        detail: "3 days free, then \(annualPriceText)/year. Cancel anytime."
+                        detail: "3 days free, then \(annualPriceText)/year. Auto-renews unless canceled at least 24h before period ends in Apple ID Settings."
                     ) {
                         withAnimation(YuckMotion.snappy) { selectedPlanAnnual = true }
                     }
@@ -106,23 +106,10 @@ struct EmeraldPaywallView: View {
                         selected: !selectedPlanAnnual,
                         badge: "MONTHLY",
                         title: "\(monthlyPriceText) / month",
-                        detail: "Billed monthly at \(monthlyPriceText). Cancel anytime."
+                        detail: "Billed monthly at \(monthlyPriceText). Auto-renews unless canceled at least 24h before period ends."
                     ) {
                         withAnimation(YuckMotion.snappy) { selectedPlanAnnual = false }
                     }
-                }
-
-                // Trial Reminder Toggle
-                YuckCard(padding: 8) {
-                    Toggle(isOn: $reminderOptIn) {
-                        HStack(spacing: 10) {
-                            YuckIconView(icon: .bellDigest, size: 15, color: theme.interactiveTint)
-                            Text("Remind me 24h before trial ends")
-                                .font(YuckTypography.proseSmall)
-                                .foregroundStyle(theme.ink)
-                        }
-                    }
-                    .tint(EmeraldPalette.vibrant)
                 }
 
                 if let statusBanner {
@@ -156,9 +143,6 @@ struct EmeraldPaywallView: View {
                         if let pkg = targetPkg {
                             let ok = await purchase.purchase(package: pkg)
                             if ok {
-                                if reminderOptIn && selectedPlanAnnual {
-                                    scheduleTrialReminderIfAuthorized()
-                                }
                                 closePaywall()
                             } else if let err = purchase.lastError {
                                 statusBanner = err
@@ -169,13 +153,6 @@ struct EmeraldPaywallView: View {
                         }
                     }
                 }
-
-                Button(appState.t("paywall_free_scans")) {
-                    closePaywall()
-                }
-                .font(YuckTypography.proseSmall)
-                .foregroundStyle(theme.ink)
-                .padding(.vertical, 4)
 
                 HStack(spacing: 18) {
                     Button(appState.t("restore_purchases")) {
@@ -259,20 +236,6 @@ struct EmeraldPaywallView: View {
             onDismissComplete()
         } else {
             dismiss()
-        }
-    }
-
-    private func scheduleTrialReminderIfAuthorized() {
-        let center = UNUserNotificationCenter.current()
-        center.getNotificationSettings { settings in
-            guard settings.authorizationStatus == .authorized || settings.authorizationStatus == .provisional else { return }
-            let content = UNMutableNotificationContent()
-            content.title = "Yuck! Free Trial Reminder"
-            content.body = "Your 3-day Pro trial ends tomorrow. Manage anytime in Apple Settings."
-            content.sound = .default
-            let trigger = UNTimeIntervalNotificationTrigger(timeInterval: 48 * 3600, repeats: false)
-            let req = UNNotificationRequest(identifier: "yuck_trial_day2_reminder", content: content, trigger: trigger)
-            center.add(req)
         }
     }
 }

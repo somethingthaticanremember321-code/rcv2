@@ -430,6 +430,11 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen> {
 
     _isFlowLocked = false;
     if (submission != null) {
+      if (submission.snapLabelRequested) {
+        notifier.reset();
+        await _launchStandaloneLabelScan();
+        return;
+      }
       notifier.manualLookup(
         submission.name,
         category: submission.category,

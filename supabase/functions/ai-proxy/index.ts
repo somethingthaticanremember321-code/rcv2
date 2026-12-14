@@ -12,6 +12,7 @@ const ALLOWED_KINDS = new Set([
   "ocr",
   "chat",
   "alt_lookup",
+  "swaps",
   "news",
   "lookup",
   "search",
@@ -199,6 +200,7 @@ function getRateLimitSpec(kind: string, rcConfigured: boolean, isPro: boolean): 
         ipDaily: 80,
       };
     case "alt_lookup":
+    case "swaps":
       return {
         userBurst: 4,
         userDaily: rcConfigured ? (isPro ? 40 : 10) : 20,

@@ -187,8 +187,11 @@ void main() {
     expect(find.text('Unlimited barcode & label scans'), findsOneWidget);
     expect(find.text('Instant Clean Swaps & healthy alternatives'), findsOneWidget);
     expect(find.byKey(const Key('paywall_trust_strip')), findsOneWidget);
-    expect(find.byKey(const Key('paywall_skip_free_btn')), findsOneWidget);
-    expect(find.text('Continue with 5 Free Scans'), findsOneWidget);
+    expect(find.byKey(const Key('paywall_close_btn')), findsOneWidget);
+    expect(tester.getSize(find.byKey(const Key('paywall_close_btn'))).width, greaterThanOrEqualTo(48));
+    expect(tester.getSize(find.byKey(const Key('paywall_close_btn'))).height, greaterThanOrEqualTo(48));
+    expect(find.byKey(const Key('paywall_skip_free_btn')), findsNothing);
+    expect(find.text('Continue with 5 Free Scans'), findsNothing);
     expect(find.text('Terms of Service'), findsOneWidget);
     expect(find.text('Privacy Policy'), findsOneWidget);
   });
@@ -209,7 +212,8 @@ void main() {
     await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
     await tester.pumpAndSettle();
 
-    expect(find.text('المتابعة بـ 5 عمليات مسح مجانية'), findsOneWidget);
+    expect(find.byKey(const Key('paywall_close_btn')), findsOneWidget);
+    expect(find.text('المتابعة بـ 5 عمليات مسح مجانية'), findsNothing);
     expect(find.text('شروط الاستخدام'), findsOneWidget);
     expect(find.text('سياسة الخصوصية'), findsOneWidget);
   });
@@ -235,11 +239,12 @@ void main() {
 
     await tester.pumpAndSettle();
 
-    // Annual selected by default -> trial timeline visible with TRY currency
+    // Annual selected by default -> trial timeline visible with TRY currency (no per-month anchor or Save % badge)
     expect(find.byKey(const Key('paywall_trial_timeline')), findsOneWidget);
     expect(find.text('7-Day Free Trial'), findsOneWidget);
-    expect(find.text('Save 50%'), findsOneWidget);
-    expect(find.text('Only ₺29.99/mo'), findsOneWidget);
+    expect(find.text('Save 50%'), findsNothing);
+    expect(find.text('Only ₺29.99/mo'), findsNothing);
+    expect(find.text('₺359.88'), findsOneWidget);
     expect(
       find.text('Unlock unlimited barcode & AI label scans — ₺0 due today.'),
       findsOneWidget,
@@ -298,11 +303,11 @@ void main() {
     expect(find.text('تجربة خالية تماماً من الإعلانات'), findsNothing);
     expect(find.text('بدائل نظيفة فورية ومنتجات صحية'), findsOneWidget);
 
-    // Trial timeline, savings, per-month anchor & trust strip localized in Arabic
+    // Trial timeline & trust strip localized in Arabic (no per-month anchor or Save % badge)
     expect(find.byKey(const Key('paywall_trial_timeline')), findsOneWidget);
     expect(find.text('كيف تعمل تجربتك المجانية'), findsOneWidget);
-    expect(find.text('وفّر 50%'), findsOneWidget);
-    expect(find.text('فقط ₺29.99/شهرياً'), findsOneWidget);
+    expect(find.text('وفّر 50%'), findsNothing);
+    expect(find.text('فقط ₺29.99/شهرياً'), findsNothing);
     expect(find.text('إلغاء بأي وقت'), findsOneWidget);
     expect(find.text('خاص ومحلي'), findsOneWidget);
     expect(find.text('استعادة بأي وقت'), findsOneWidget);

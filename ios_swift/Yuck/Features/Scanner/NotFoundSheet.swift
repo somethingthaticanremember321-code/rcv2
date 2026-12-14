@@ -14,6 +14,7 @@ struct NotFoundSheet: View {
     @State private var productName: String = ""
     @State private var ingredientsText: String = ""
     @State private var showIngredientsField: Bool = false
+    @State private var showManualForm: Bool = false
     @State private var validationError: String? = nil
 
     var body: some View {
@@ -39,120 +40,163 @@ struct NotFoundSheet: View {
                                 .frame(width: 34, height: 34)
                             YuckIconView(icon: .closeCross, size: 13, color: theme.subtleInk)
                         }
+                        .frame(width: 44, height: 44)
+                        .contentShape(Rectangle())
                     }
                     .buttonStyle(TactilePressStyle())
+                    .accessibilityLabel("Close")
                 }
 
-                VStack(alignment: .leading, spacing: 10) {
-                    Text("1. Choose product type")
-                        .font(YuckTypography.caption)
-                        .foregroundStyle(EmeraldPalette.vibrant)
-
-                    categoryOption(
-                        category: .food,
-                        icon: .appleWhole,
-                        title: "Food & Drinks",
-                        subtitle: "Snacks, groceries, beverages & pantry items"
-                    )
-                    categoryOption(
-                        category: .cosmetic,
-                        icon: .cosmeticDrop,
-                        title: "Beauty & Skincare",
-                        subtitle: "Creams, cleansers, shampoos, makeup & personal care"
-                    )
-                    categoryOption(
-                        category: .other,
-                        icon: .pantryJar,
-                        title: "Other products",
-                        subtitle: "Electronics, clothing, household tools"
-                    )
-                }
-
-                if selectedCategory == .other {
-                    YuckCard(padding: 16) {
-                        Text("Yuck! currently scores food, beverages, and cosmetic/personal care formulas.")
+                // Single 1-Tap Primary Action: Instant Back-of-Pack Label OCR
+                YuckCard(padding: 16) {
+                    VStack(alignment: .leading, spacing: 12) {
+                        Text("Take a quick photo of the nutrition box or ingredients list to get an instant score.")
                             .font(YuckTypography.proseSmall)
                             .foregroundStyle(theme.subtleInk)
+                            .fixedSize(horizontal: false, vertical: true)
+
+                        YuckPrimaryButton(
+                            title: "Snap Back Label (OCR)",
+                            icon: .ocrDocument
+                        ) {
+                            appState.pendingPostDismissAction = .showScanner(.label)
+                            appState.pendingNotFoundBarcode = nil
+                            dismiss()
+                        }
                     }
-                    YuckSecondaryButton(title: "Close") {
-                        appState.pendingNotFoundBarcode = nil
-                        dismiss()
+                }
+
+                Button {
+                    withAnimation(YuckMotion.snappy) {
+                        showManualForm.toggle()
                     }
-                } else if let cat = selectedCategory {
+                } label: {
+                    HStack(spacing: 6) {
+                        Text(showManualForm ? "Hide manual entry" : "Or type product name manually")
+                            .font(YuckTypography.proseSmall)
+                            .foregroundStyle(theme.subtleInk)
+                        Image(systemName: showManualForm ? "chevron.up" : "chevron.down")
+                            .font(.system(size: 11, weight: .semibold))
+                            .foregroundStyle(theme.subtleInk)
+                    }
+                    .frame(minHeight: 44)
+                    .frame(maxWidth: .infinity)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+
+                if showManualForm {
                     VStack(alignment: .leading, spacing: 10) {
-                        Text("2. Enter exact product name")
+                        Text("1. Choose product type")
                             .font(YuckTypography.caption)
                             .foregroundStyle(EmeraldPalette.vibrant)
 
-                        TextField(
-                            cat == .cosmetic ? "e.g. CeraVe Moisturizing Cream" : "e.g. Siete Sea Salt Chips",
-                            text: $productName
+                        categoryOption(
+                            category: .food,
+                            icon: .appleWhole,
+                            title: "Food & Drinks",
+                            subtitle: "Snacks, groceries, beverages & pantry items"
                         )
-                        .font(YuckTypography.prose)
-                        .foregroundStyle(theme.ink)
-                        .padding(.horizontal, 14)
-                        .frame(height: 50)
-                        .background(theme.card)
-                        .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
-                        .overlay {
-                            RoundedRectangle(cornerRadius: 16, style: .continuous)
-                                .stroke(theme.hairline, lineWidth: 1)
-                        }
+                        categoryOption(
+                            category: .cosmetic,
+                            icon: .cosmeticDrop,
+                            title: "Beauty & Skincare",
+                            subtitle: "Creams, cleansers, shampoos, makeup & personal care"
+                        )
+                        categoryOption(
+                            category: .other,
+                            icon: .pantryJar,
+                            title: "Other products",
+                            subtitle: "Electronics, clothing, household tools"
+                        )
+                    }
 
-                        if !showIngredientsField {
-                            Button {
-                                withAnimation(YuckMotion.snappy) { showIngredientsField = true }
-                            } label: {
-                                HStack(spacing: 6) {
-                                    YuckIconView(icon: .plusAdd, size: 13, color: EmeraldPalette.vibrant)
-                                    Text("Add ingredients (or snap label on next step)")
-                                        .font(YuckTypography.caption)
-                                        .foregroundStyle(EmeraldPalette.vibrant)
-                                }
-                                .padding(.vertical, 4)
-                            }
-                            .buttonStyle(.plain)
-                        } else {
-                            TextField("Paste ingredients list...", text: $ingredientsText, axis: .vertical)
-                                .lineLimit(2...5)
+                    if selectedCategory == .other {
+                        YuckCard(padding: 16) {
+                            Text("Yuck! currently scores food, beverages, and cosmetic/personal care formulas.")
                                 .font(YuckTypography.proseSmall)
-                                .foregroundStyle(theme.ink)
-                                .padding(12)
-                                .background(theme.card)
-                                .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
-                                .overlay {
-                                    RoundedRectangle(cornerRadius: 14, style: .continuous)
-                                        .stroke(theme.hairline, lineWidth: 1)
-                                }
+                                .foregroundStyle(theme.subtleInk)
                         }
-
-                        if let validationError {
-                            Text(validationError)
+                        YuckSecondaryButton(title: "Close") {
+                            appState.pendingNotFoundBarcode = nil
+                            dismiss()
+                        }
+                    } else if let cat = selectedCategory {
+                        VStack(alignment: .leading, spacing: 10) {
+                            Text("2. Enter exact product name")
                                 .font(YuckTypography.caption)
-                                .foregroundStyle(theme.badInk)
-                        }
+                                .foregroundStyle(EmeraldPalette.vibrant)
 
-                        YuckPrimaryButton(
-                            title: "Add & Check Product",
-                            icon: .scanFrame,
-                            isDisabled: appState.isAnalyzingScan
-                        ) {
-                            let trimmed = productName.trimmingCharacters(in: .whitespacesAndNewlines)
-                            guard trimmed.count >= 3 else {
-                                validationError = "Please enter the full product name (3+ letters)."
-                                return
+                            TextField(
+                                cat == .cosmetic ? "e.g. CeraVe Moisturizing Cream" : "e.g. Siete Sea Salt Chips",
+                                text: $productName
+                            )
+                            .font(YuckTypography.prose)
+                            .foregroundStyle(theme.ink)
+                            .padding(.horizontal, 14)
+                            .frame(height: 50)
+                            .background(theme.card)
+                            .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+                            .overlay {
+                                RoundedRectangle(cornerRadius: 16, style: .continuous)
+                                    .stroke(theme.hairline, lineWidth: 1)
                             }
-                            validationError = nil
-                            let ing = ingredientsText.trimmingCharacters(in: .whitespacesAndNewlines)
-                            Task {
-                                await appState.submitNotFoundProduct(
-                                    barcode: barcode,
-                                    name: trimmed,
-                                    category: cat,
-                                    ingredients: ing.isEmpty ? nil : ing,
-                                    modelContext: modelContext,
-                                    existingRecords: scans
-                                )
+
+                            if !showIngredientsField {
+                                Button {
+                                    withAnimation(YuckMotion.snappy) { showIngredientsField = true }
+                                } label: {
+                                    HStack(spacing: 6) {
+                                        YuckIconView(icon: .plusAdd, size: 13, color: EmeraldPalette.vibrant)
+                                        Text("Add ingredients (optional)")
+                                            .font(YuckTypography.caption)
+                                            .foregroundStyle(EmeraldPalette.vibrant)
+                                    }
+                                    .frame(minHeight: 44)
+                                }
+                                .buttonStyle(.plain)
+                            } else {
+                                TextField("Paste ingredients list...", text: $ingredientsText, axis: .vertical)
+                                    .lineLimit(2...5)
+                                    .font(YuckTypography.proseSmall)
+                                    .foregroundStyle(theme.ink)
+                                    .padding(12)
+                                    .background(theme.card)
+                                    .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+                                    .overlay {
+                                        RoundedRectangle(cornerRadius: 14, style: .continuous)
+                                            .stroke(theme.hairline, lineWidth: 1)
+                                    }
+                            }
+
+                            if let validationError {
+                                Text(validationError)
+                                    .font(YuckTypography.caption)
+                                    .foregroundStyle(theme.badInk)
+                            }
+
+                            YuckPrimaryButton(
+                                title: "Add & Check Product",
+                                icon: .scanFrame,
+                                isDisabled: appState.isAnalyzingScan
+                            ) {
+                                let trimmed = productName.trimmingCharacters(in: .whitespacesAndNewlines)
+                                guard trimmed.count >= 3 else {
+                                    validationError = "Please enter the full product name (3+ letters)."
+                                    return
+                                }
+                                validationError = nil
+                                let ing = ingredientsText.trimmingCharacters(in: .whitespacesAndNewlines)
+                                Task {
+                                    await appState.submitNotFoundProduct(
+                                        barcode: barcode,
+                                        name: trimmed,
+                                        category: cat,
+                                        ingredients: ing.isEmpty ? nil : ing,
+                                        modelContext: modelContext,
+                                        existingRecords: scans
+                                    )
+                                }
                             }
                         }
                     }

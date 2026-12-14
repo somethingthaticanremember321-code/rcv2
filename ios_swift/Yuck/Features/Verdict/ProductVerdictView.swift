@@ -25,6 +25,7 @@ struct ProductVerdictView: View {
     @State private var breakdownExpanded: Bool = false
     @State private var didSyncDefaultServing: Bool = false
     @State private var expandedRowIDs: Set<String> = []
+    @State private var showMethodology: Bool = false
 
     var body: some View {
         let facts = record.decodedFacts ?? ProductFacts(
@@ -153,7 +154,20 @@ struct ProductVerdictView: View {
                                         .font(YuckTypography.proseSmall)
                                         .foregroundStyle(theme.subtleInk)
 
-                                    YuckScoreBadge(score: verdict.score, showLabel: true)
+                                    HStack(spacing: 6) {
+                                        YuckScoreBadge(score: verdict.score, showLabel: true)
+                                        Button {
+                                            showMethodology = true
+                                        } label: {
+                                            Image(systemName: "info.circle")
+                                                .font(.system(size: 16, weight: .semibold))
+                                                .foregroundStyle(theme.subtleInk)
+                                                .frame(width: 44, height: 44)
+                                                .contentShape(Rectangle())
+                                        }
+                                        .buttonStyle(.plain)
+                                        .accessibilityLabel("How Yuck scores products")
+                                    }
                                 }
                                 .frame(maxWidth: .infinity, alignment: .leading)
                             }
@@ -464,6 +478,9 @@ struct ProductVerdictView: View {
             }
             .sheet(isPresented: $isSharePresented) {
                 EmeraldShareSheet(record: record, verdict: verdict)
+            }
+            .sheet(isPresented: $showMethodology) {
+                MethodologySheetView()
             }
         }
     }
@@ -799,7 +816,7 @@ struct ProductVerdictView: View {
                     .minimumScaleFactor(0.82)
             }
             .padding(.horizontal, 4)
-            .frame(maxWidth: .infinity, minHeight: 38)
+            .frame(maxWidth: .infinity, minHeight: 44)
             .background(active ? EmeraldPalette.vibrant : theme.softBand)
             .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
         }

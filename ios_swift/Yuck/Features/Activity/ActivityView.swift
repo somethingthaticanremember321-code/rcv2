@@ -192,7 +192,7 @@ struct ActivityView: View {
                     .padding(.horizontal, 44)
                     Spacer()
                 }
-                .padding(.bottom, 96)
+                .padding(.bottom, 28)
             } else {
                 List {
                     ForEach(filteredScans) { rec in
@@ -270,7 +270,7 @@ struct ActivityView: View {
                 }
                 .listStyle(.plain)
                 .scrollContentBackground(.hidden)
-                .safeAreaPadding(.bottom, 96)
+                .safeAreaPadding(.bottom, 28)
             }
         }
     }
@@ -468,7 +468,7 @@ struct ActivityView: View {
                 }
             }
             .padding(.horizontal, 20)
-            .padding(.bottom, 124)
+            .padding(.bottom, 28)
         }
     }
 
@@ -590,7 +590,7 @@ struct ActivityView: View {
                     if !appState.isPro && filteredTopPicks.count > 2 {
                         YuckCard(padding: 18) {
                             VStack(alignment: .leading, spacing: 10) {
-                                Text("Unlock all \(filteredTopPicks.count) Top Picks")
+                                Text("Unlock Clean Food & Beauty Picks")
                                     .font(YuckTypography.sectionHeadline)
                                     .foregroundStyle(theme.ink)
                                 Text("Browse clean snacks, oils, drinks, chocolates, and gentle skincare vetted for high scores.")
@@ -604,7 +604,7 @@ struct ActivityView: View {
                     }
                 }
                 .padding(.horizontal, 20)
-                .padding(.bottom, 124)
+                .padding(.bottom, 28)
             }
         }
     }

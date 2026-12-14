@@ -264,7 +264,7 @@ enum ScoringEngine {
 
         if let nut = facts.nutrition {
             if let s = nut.sugarG {
-                let pos = clamp(s / 50.0, 0, 1)
+                let pos = scalePosition(value: s, low: ScoringThresholds.sugarLow, high: ScoringThresholds.sugarHigh, maxVal: 45.0)
                 if s > ScoringThresholds.sugarHigh {
                     negatives.append(FactRowData(id: "sugar", labelKey: "row_sugar", descKey: "desc_sugar_high", valueText: "\(fmt(s)) g", level: .bad, scalePosition: pos, value: s))
                 } else if s > ScoringThresholds.sugarLow {
@@ -274,7 +274,7 @@ enum ScoringEngine {
                 }
             }
             if let sf = nut.satFatG {
-                let pos = clamp(sf / 12.0, 0, 1)
+                let pos = scalePosition(value: sf, low: ScoringThresholds.satFatLow, high: ScoringThresholds.satFatHigh, maxVal: 12.0)
                 if sf > ScoringThresholds.satFatHigh {
                     negatives.append(FactRowData(id: "sat_fat", labelKey: "row_sat_fat", descKey: "desc_sat_fat_high", valueText: "\(fmt(sf)) g", level: .bad, scalePosition: pos, value: sf))
                 } else if sf > ScoringThresholds.satFatLow {
@@ -284,7 +284,7 @@ enum ScoringEngine {
                 }
             }
             if let salt = nut.saltG {
-                let pos = clamp(salt / 3.0, 0, 1)
+                let pos = scalePosition(value: salt, low: ScoringThresholds.saltLow, high: ScoringThresholds.saltHigh, maxVal: 3.0)
                 if salt > ScoringThresholds.saltHigh {
                     negatives.append(FactRowData(id: "salt", labelKey: "row_salt", descKey: "desc_salt_high", valueText: "\(fmt(salt)) g", level: .bad, scalePosition: pos, value: salt))
                 } else if salt > ScoringThresholds.saltLow {
@@ -294,7 +294,7 @@ enum ScoringEngine {
                 }
             }
             if let cal = nut.kcal {
-                let pos = clamp(cal / 600.0, 0, 1)
+                let pos = scalePosition(value: cal, low: ScoringThresholds.calLow, high: ScoringThresholds.calHigh, maxVal: 650.0)
                 if cal > ScoringThresholds.calHigh {
                     negatives.append(FactRowData(id: "calories", labelKey: "row_calories", descKey: "desc_calories_high", valueText: "\(Int(cal.rounded())) kcal", level: .bad, scalePosition: pos, value: cal))
                 } else if cal > ScoringThresholds.calLow {
@@ -468,6 +468,21 @@ enum ScoringEngine {
         if score >= 50 { return .good }
         if score >= 25 { return .poor }
         return .bad
+    }
+
+    /// Piecewise 4-zone scale mapper matching `NutritionScaleBar` quartiles:
+    /// [0.04, 0.50] = green (<= low), (0.50, 0.75] = orange (<= high), (0.75, 0.97] = red (> high).
+    static func scalePosition(value: Double, low: Double, high: Double, maxVal: Double) -> Double {
+        if value <= low {
+            let ratio = Swift.max(0.0, value) / Swift.max(low, 0.0001)
+            return clamp(0.04 + ratio * 0.46, 0.04, 0.50)
+        } else if value <= high {
+            let ratio = (value - low) / Swift.max(high - low, 0.0001)
+            return clamp(0.50 + ratio * 0.25, 0.501, 0.75)
+        } else {
+            let ratio = (value - high) / Swift.max(maxVal - high, 0.0001)
+            return clamp(0.75 + Swift.min(1.0, ratio) * 0.22, 0.751, 0.97)
+        }
     }
 
     private static func clamp(_ val: Double, _ low: Double, _ high: Double) -> Double {

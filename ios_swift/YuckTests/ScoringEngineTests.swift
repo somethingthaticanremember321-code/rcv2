@@ -47,4 +47,35 @@ final class ScoringEngineTests: XCTestCase {
         XCTAssertLessThanOrEqual(verdict.score, 24)
         XCTAssertEqual(verdict.verdict, .bad)
     }
+
+    func testSaltAbove1Point5MapsToRedZoneAndBadLevel() {
+        let salty = ProductFacts(
+            name: "High Salt Chips",
+            category: .food,
+            nutrition: NutritionPer100(kcal: 220, saltG: 1.8)
+        )
+        let badVerdict = ScoringEngine.scoreFood(salty)
+        let badSalt = badVerdict.negatives.first { $0.id == "salt" }
+        XCTAssertEqual(badSalt?.level, .bad)
+        XCTAssertGreaterThan(badSalt?.scalePosition ?? 0, 0.75)
+
+        let moderate = ProductFacts(
+            name: "Moderate Salt Crackers",
+            category: .food,
+            nutrition: NutritionPer100(kcal: 200, saltG: 0.8)
+        )
+        let modSalt = ScoringEngine.scoreFood(moderate).negatives.first { $0.id == "salt" }
+        XCTAssertEqual(modSalt?.level, .moderate)
+        XCTAssertGreaterThan(modSalt?.scalePosition ?? 0, 0.50)
+        XCTAssertLessThanOrEqual(modSalt?.scalePosition ?? 1, 0.75)
+
+        let low = ProductFacts(
+            name: "Low Salt Soup",
+            category: .food,
+            nutrition: NutritionPer100(kcal: 120, saltG: 0.2)
+        )
+        let goodSalt = ScoringEngine.scoreFood(low).positives.first { $0.id == "salt" }
+        XCTAssertEqual(goodSalt?.level, .good)
+        XCTAssertLessThanOrEqual(goodSalt?.scalePosition ?? 1, 0.50)
+    }
 }
