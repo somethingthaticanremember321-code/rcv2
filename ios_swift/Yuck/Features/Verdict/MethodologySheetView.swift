@@ -17,7 +17,7 @@ struct MethodologySheetView: View {
                             .foregroundStyle(theme.subtleInk)
                     }
 
-                    YuckCard(background: theme.surface, padding: 16, borderColor: theme.hairline) {
+                    YuckCard(background: theme.card, padding: 16, borderColor: theme.hairline) {
                         VStack(alignment: .leading, spacing: 12) {
                             Text("Food & beverage weighting")
                                 .font(YuckTypography.nunito(16, weight: .bold))
@@ -31,7 +31,7 @@ struct MethodologySheetView: View {
                         }
                     }
 
-                    YuckCard(background: theme.surface, padding: 16, borderColor: theme.hairline) {
+                    YuckCard(background: theme.card, padding: 16, borderColor: theme.hairline) {
                         VStack(alignment: .leading, spacing: 10) {
                             Text("Skincare & cosmetics (INCI)")
                                 .font(YuckTypography.nunito(16, weight: .bold))
