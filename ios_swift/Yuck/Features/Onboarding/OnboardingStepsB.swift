@@ -517,10 +517,16 @@ struct OnboardingStep8ReadyAndCamera: View {
 
     @State private var isReady: Bool
 
-    init(isActive: Bool, initialReady: Bool = false, onContinue: @escaping () -> Void) {
+    init(
+        isActive: Bool,
+        initialReady: Bool = true,
+        onContinue: @escaping () -> Void,
+        onTrySampleScan: (() -> Void)? = nil
+    ) {
         self.isActive = isActive
         self.initialReady = initialReady
         self.onContinue = onContinue
+        self.onTrySampleScan = onTrySampleScan
         _isReady = State(initialValue: initialReady)
     }
 
