@@ -9,13 +9,13 @@ class UsageService {
   static const String _secureAllTimeKey = 'yuck_all_time_scans_completed';
   static const String _secureAdsWatchedKey = 'yuck_ads_watched_count';
 
-  /// First 5 scans are 100% ad-free
-  static const int freeInitialScans = 5;
+  /// First 3 scans are 100% ad-free before hard paywall at scan 4+
+  static const int freeInitialScans = 3;
 
-  /// Maximum rewarded ads allowed before Hard Paywall
-  static const int maxRewardedAds = 5;
+  /// Rewarded ads removed in Batch 2 for faster Pro conversion
+  static const int maxRewardedAds = 0;
 
-  /// Total all-time non-Pro scans allowed (5 free + 5 rewarded ads) before Hard Paywall at scan 11+
+  /// Total all-time non-Pro scans allowed (3 free, zero ads) before Hard Paywall at scan 4+
   static const int maxAllTimeScans = freeInitialScans + maxRewardedAds;
 
   static QuotaSecureStore _secureStore = FlutterSecureStorageQuotaStore();
@@ -106,14 +106,15 @@ class UsageService {
         .clamp(0, maxAllTimeScans);
   }
 
-  /// Number of rewarded ads already watched across the user's lifetime (0..5)
+  /// Number of rewarded ads already watched across the user's lifetime (0)
   static int getAdsWatchedCount() {
-    if (!Hive.isBoxOpen(_boxName)) return 0;
+    if (maxRewardedAds <= 0 || !Hive.isBoxOpen(_boxName)) return 0;
     return (_box.get('ads_watched_count', defaultValue: 0) as num).toInt().clamp(0, maxRewardedAds);
   }
 
-  /// Rewarded ads still available before the Hard Paywall (0..5)
+  /// Rewarded ads still available before the Hard Paywall
   static int getRemainingAds() {
+    if (maxRewardedAds <= 0) return 0;
     return (maxRewardedAds - getAdsWatchedCount()).clamp(0, maxRewardedAds);
   }
 

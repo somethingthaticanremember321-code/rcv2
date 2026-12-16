@@ -19,7 +19,7 @@ void main() {
     UsageService.setSecureStoreForTest(InMemoryQuotaSecureStore());
     await UsageService.resetForTest();
     await UsageService.init();
-    for (int i = 1; i <= 5; i++) {
+    for (int i = 1; i <= 3; i++) {
       await UsageService.incrementScanCount(barcode: 'free_$i');
     }
   });
@@ -41,100 +41,7 @@ void main() {
   }
 
   testWidgets(
-      'ad-eligible state renders 5-pill meter, Watch Ad CTA (>=48dp), and 6-state transitions',
-      (tester) async {
-    UsageService.adsSupportedOverrideForTest = true;
-    usePhoneViewport(tester);
-    final adState = ValueNotifier<AdLoadState>(AdLoadState.loading);
-    OutOfScansAction? result;
-    int retryCalls = 0;
-    Future<void> Function()? capturedReward;
-    VoidCallback? capturedClose;
-
-    await tester.pumpWidget(
-      ProviderScope(
-        child: MaterialApp(
-          home: Scaffold(
-            body: Builder(
-              builder: (context) => ElevatedButton(
-                onPressed: () async {
-                  result = await showModalBottomSheet<OutOfScansAction>(
-                    context: context,
-                    isScrollControlled: true,
-                    builder: (_) => Padding(
-                      padding: const EdgeInsets.all(20),
-                      child: OutOfScansSheet(
-                        adStateListenable: adState,
-                        adsSupportedOverride: true,
-                        canWatchAdOverride: true,
-                        adsWatchedOverride: 2,
-                        onRetryAd: () => retryCalls++,
-                        showAdOverride: ({
-                          required onRewardEarned,
-                          required onAdClosed,
-                          onAdFailed,
-                        }) {
-                          capturedReward = onRewardEarned;
-                          capturedClose = onAdClosed;
-                        },
-                      ),
-                    ),
-                  );
-                },
-                child: const Text('Open'),
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-
-    await tester.tap(find.text('Open'));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 350));
-
-    for (int i = 0; i < 5; i++) {
-      expect(find.byKey(Key('ad_meter_pill_$i')), findsOneWidget);
-    }
-    expect(find.text('2 of 5 ad scans used'), findsOneWidget);
-
-    expect(find.text('Loading ad…'), findsOneWidget);
-    expect(find.byKey(const Key('out_of_scans_watch_ad_btn')), findsNothing);
-
-    adState.value = AdLoadState.unavailable;
-    await tester.pump();
-    final retryFinder = find.byKey(const Key('out_of_scans_retry_ad_btn'));
-    expect(retryFinder, findsOneWidget);
-    expect(tester.getSize(retryFinder).height, greaterThanOrEqualTo(48));
-    await tester.tap(retryFinder);
-    expect(retryCalls, 1);
-
-    adState.value = AdLoadState.ready;
-    await tester.pump();
-    final watchFinder = find.byKey(const Key('out_of_scans_watch_ad_btn'));
-    expect(watchFinder, findsOneWidget);
-    expect(tester.getSize(watchFinder).height, greaterThanOrEqualTo(48));
-
-    final proFinder = find.byKey(const Key('out_of_scans_get_pro_btn'));
-    expect(tester.getSize(proFinder).height, greaterThanOrEqualTo(48));
-
-    await tester.ensureVisible(watchFinder);
-    await tester.tap(watchFinder);
-    await tester.pump();
-
-    expect(capturedReward, isNotNull);
-    expect(capturedClose, isNotNull);
-
-    await tester.runAsync(() => capturedReward!());
-    capturedClose!();
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 350));
-
-    expect(result, OutOfScansAction.scanGranted);
-    expect(UsageService.getAdsWatchedCount(), 1);
-  });
-
-  testWidgets('hard-paywall state hides Watch Ad button completely',
+      'hard-paywall state hides ad meter pills and Watch Ad button completely',
       (tester) async {
     usePhoneViewport(tester);
     final adState = ValueNotifier<AdLoadState>(AdLoadState.ready);
@@ -156,7 +63,7 @@ void main() {
                         adStateListenable: adState,
                         adsSupportedOverride: true,
                         canWatchAdOverride: false,
-                        adsWatchedOverride: 5,
+                        adsWatchedOverride: 0,
                       ),
                     ),
                   );
@@ -173,13 +80,13 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 350));
 
-    expect(find.text('Free trial complete'), findsOneWidget);
-    expect(find.text('5 of 5 ad scans used'), findsOneWidget);
+    expect(find.byKey(const Key('ad_meter_pill_0')), findsNothing);
     expect(find.byKey(const Key('out_of_scans_watch_ad_btn')), findsNothing);
     expect(find.byKey(const Key('out_of_scans_retry_ad_btn')), findsNothing);
 
     final proFinder = find.byKey(const Key('out_of_scans_get_pro_btn'));
     expect(proFinder, findsOneWidget);
+    expect(tester.getSize(proFinder).height, greaterThanOrEqualTo(48));
     await tester.ensureVisible(proFinder);
     await tester.tap(proFinder);
     await tester.pump();
@@ -189,7 +96,7 @@ void main() {
   });
 
   testWidgets(
-      'iOS mode (adsSupportedOverride: false) hides ad meter & ad CTA and shows Start Free Trial',
+      'ad-free hard paywall shows 3-scan copy and Start Free Trial button (>=48dp)',
       (tester) async {
     usePhoneViewport(tester);
     OutOfScansAction? result;
@@ -210,7 +117,7 @@ void main() {
                     builder: (_) => const Padding(
                       padding: EdgeInsets.all(20),
                       child: OutOfScansSheet(
-                        canWatchAdOverride: true,
+                        canWatchAdOverride: false,
                         adsWatchedOverride: 0,
                         adsSupportedOverride: false,
                       ),
@@ -229,9 +136,7 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 350));
 
-    for (int i = 0; i < 5; i++) {
-      expect(find.byKey(Key('ad_meter_pill_$i')), findsNothing);
-    }
+    expect(find.byKey(const Key('ad_meter_pill_0')), findsNothing);
     expect(find.byKey(const Key('out_of_scans_watch_ad_btn')), findsNothing);
     expect(find.byKey(const Key('out_of_scans_retry_ad_btn')), findsNothing);
     expect(find.textContaining('ad scans used'), findsNothing);
@@ -239,7 +144,7 @@ void main() {
     expect(find.text('Starter Scans Complete'), findsOneWidget);
     expect(
       find.text(
-        'You used your 5 ad-free starter scans. Unlock unlimited barcode & AI label checks with Yuck Pro.',
+        'You used your 3 ad-free starter scans. Unlock unlimited barcode & AI label checks with Yuck Pro.',
       ),
       findsOneWidget,
     );
@@ -256,7 +161,7 @@ void main() {
     expect(result, OutOfScansAction.openPaywall);
   });
 
-  testWidgets('iOS mode renders Arabic RTL copy cleanly without ad widgets',
+  testWidgets('ad-free mode renders Arabic RTL copy cleanly without ad widgets',
       (tester) async {
     usePhoneViewport(tester);
 

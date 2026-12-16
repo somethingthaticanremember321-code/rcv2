@@ -95,11 +95,11 @@ final class InMemoryQuotaBackingStore: QuotaBackingStore, @unchecked Sendable {
 }
 
 /// 100% Ad-Free Free-Trial Scan Quota Manager:
-/// - New users get 5 free all-time scans with zero ads.
+/// - New users get 3 free all-time scans with zero ads.
 /// - Re-scanning an already unlocked barcode/item never consumes another credit.
 /// - Monotonic Keychain + UserDefaults sync prevents trivial state reset while respecting Pro users.
 final class UsageQuotaService: @unchecked Sendable {
-    static let freeInitialScans = 5
+    static let freeInitialScans = 3
     private static let usedCountKey = "yuck_swift_all_time_scans_used"
     private static let unlockedIdsKey = "yuck_swift_unlocked_product_ids"
 

@@ -2,18 +2,18 @@ import XCTest
 @testable import Yuck
 
 final class UsageQuotaServiceTests: XCTestCase {
-    func testFiveFreeScansAndRepeatBarcodeStaysFree() {
+    func testThreeFreeScansAndRepeatBarcodeStaysFree() {
         let quota = UsageQuotaService(store: InMemoryQuotaBackingStore())
-        XCTAssertEqual(quota.remainingFreeScans(isPro: false), 5)
+        XCTAssertEqual(quota.remainingFreeScans(isPro: false), 3)
 
-        for i in 1...5 {
+        for i in 1...3 {
             XCTAssertTrue(quota.consumeScanIfNeeded(identifier: "barcode_\(i)", isPro: false))
         }
         XCTAssertEqual(quota.remainingFreeScans(isPro: false), 0)
         // Repeat scan of unlocked barcode remains accessible
         XCTAssertTrue(quota.canPerformScan(identifier: "barcode_1", isPro: false))
-        // New 6th barcode requires Pro
-        XCTAssertFalse(quota.canPerformScan(identifier: "barcode_6", isPro: false))
-        XCTAssertTrue(quota.canPerformScan(identifier: "barcode_6", isPro: true))
+        // New 4th barcode requires Pro
+        XCTAssertFalse(quota.canPerformScan(identifier: "barcode_4", isPro: false))
+        XCTAssertTrue(quota.canPerformScan(identifier: "barcode_4", isPro: true))
     }
 }

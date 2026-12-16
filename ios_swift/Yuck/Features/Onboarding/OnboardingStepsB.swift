@@ -511,8 +511,9 @@ struct OnboardingStep8ReadyAndCamera: View {
     @Environment(\.emeraldTheme) private var theme
     @Environment(\.yuckAnimationsEnabled) private var animationsEnabled
     let isActive: Bool
-    var initialReady: Bool = false
+    var initialReady: Bool = true
     let onContinue: () -> Void
+    var onTrySampleScan: (() -> Void)? = nil
 
     @State private var isReady: Bool
 
@@ -557,12 +558,12 @@ struct OnboardingStep8ReadyAndCamera: View {
                     }
 
                     VStack(spacing: 8) {
-                        Text("Your scanner is ready!")
+                        Text("Scan your first item in 1 second")
                             .font(YuckTypography.screenTitle)
                             .multilineTextAlignment(.center)
                             .foregroundStyle(theme.ink)
 
-                        Text("Point your camera at any barcode or ingredient label to get your score in 1 second.")
+                        Text("Point at any food or skincare barcode or nutrition label — 3 free scans included, zero login.")
                             .font(YuckTypography.prose)
                             .multilineTextAlignment(.center)
                             .foregroundStyle(theme.subtleInk)
@@ -570,19 +571,16 @@ struct OnboardingStep8ReadyAndCamera: View {
 
                     YuckCard(padding: 16) {
                         VStack(alignment: .leading, spacing: 6) {
-                            Text("Active in your guide")
+                            Text("Ready in your scanner")
                                 .font(YuckTypography.caption)
                                 .foregroundStyle(EmeraldPalette.vibrant)
-                            Text("• Living: \(appState.profile.dailyRoutine.plainTitle) · \(appState.profile.shoppingCadence.plainTitle)")
+                            Text("• 3 ad-free starter scans with zero account needed")
                                 .font(YuckTypography.proseSmall)
                                 .foregroundStyle(theme.ink)
-                            Text("• Goals: \(appState.profile.primaryGoalString)")
+                            Text("• Food additives, seed oils & skincare INCI alerts active")
                                 .font(YuckTypography.proseSmall)
                                 .foregroundStyle(theme.ink)
-                            Text("• Diet: \(appState.profile.diet.plainTitle) · Skin: \(appState.profile.skinProfile.plainTitle)")
-                                .font(YuckTypography.proseSmall)
-                                .foregroundStyle(theme.ink)
-                            Text("• Watching: \(appState.profile.activeShields.map(\.plainTitle).prefix(3).joined(separator: ", "))")
+                            Text("• 1-tap Back-Label OCR fallback for missing barcodes")
                                 .font(YuckTypography.proseSmall)
                                 .foregroundStyle(theme.ink)
                         }
@@ -596,12 +594,16 @@ struct OnboardingStep8ReadyAndCamera: View {
 
             if isReady {
                 VStack(spacing: 10) {
-                    YuckPrimaryButton(title: "Allow Camera & Start Scanning", icon: .scanFrame) {
+                    YuckPrimaryButton(title: "Scan Your First Item", icon: .scanFrame) {
                         AVCaptureDevice.requestAccess(for: .video) { _ in
                             DispatchQueue.main.async { onContinue() }
                         }
                     }
-                    YuckSecondaryButton(title: "I'll type barcodes later", action: onContinue)
+                    if let onTrySampleScan {
+                        YuckSecondaryButton(title: "Try a sample scan", action: onTrySampleScan)
+                    } else {
+                        YuckSecondaryButton(title: "I'll type barcodes later", action: onContinue)
+                    }
                 }
                 .padding(.horizontal, 20)
                 .padding(.bottom, 16)

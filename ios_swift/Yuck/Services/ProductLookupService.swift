@@ -1,6 +1,6 @@
 import Foundation
 
-struct LookedUpProduct: Sendable {
+struct LookedUpProduct: Codable, Sendable {
     let barcode: String
     let name: String
     let brand: String
@@ -170,6 +170,78 @@ enum ProductLookupService {
 
     // MARK: - Full Android-Parity Multi-Database Barcode Waterfall
 
+    private static let cacheTTLSeconds: TimeInterval = 30 * 24 * 60 * 60
+    private static let maxCachedEntries = 120
+
+    private struct CachedBarcodeEntry: Codable {
+        let savedAt: TimeInterval
+        let product: LookedUpProduct
+    }
+
+    private final class BarcodeDiskCache: @unchecked Sendable {
+        static let shared = BarcodeDiskCache()
+        private let lock = NSLock()
+        private var entries: [String: CachedBarcodeEntry]?
+
+        private var fileURL: URL? {
+            FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask).first?
+                .appendingPathComponent("yuck_barcode_cache_v1.json")
+        }
+
+        private func loadLocked() -> [String: CachedBarcodeEntry] {
+            if let entries { return entries }
+            guard let url = fileURL,
+                  let data = try? Data(contentsOf: url),
+                  let decoded = try? JSONDecoder().decode([String: CachedBarcodeEntry].self, from: data) else {
+                entries = [:]
+                return [:]
+            }
+            let now = Date().timeIntervalSince1970
+            let pruned = decoded.filter { now - $0.value.savedAt <= cacheTTLSeconds }
+            entries = pruned
+            return pruned
+        }
+
+        private func persistLocked(_ dict: [String: CachedBarcodeEntry]) {
+            guard let url = fileURL,
+                  let data = try? JSONEncoder().encode(dict) else { return }
+            try? data.write(to: url, options: .atomic)
+        }
+
+        func load(barcode: String) -> LookedUpProduct? {
+            lock.lock()
+            defer { lock.unlock() }
+            var dict = loadLocked()
+            guard let hit = dict[barcode] else { return nil }
+            let now = Date().timeIntervalSince1970
+            guard now - hit.savedAt <= cacheTTLSeconds else {
+                dict.removeValue(forKey: barcode)
+                entries = dict
+                persistLocked(dict)
+                return nil
+            }
+            return hit.product
+        }
+
+        func save(_ product: LookedUpProduct, for keys: [String]) {
+            lock.lock()
+            defer { lock.unlock() }
+            var dict = loadLocked()
+            let now = Date().timeIntervalSince1970
+            for key in keys where !key.isEmpty {
+                dict[key] = CachedBarcodeEntry(savedAt: now, product: product)
+            }
+            if dict.count > maxCachedEntries {
+                let oldestKeys = dict.sorted { $0.value.savedAt < $1.value.savedAt }
+                    .prefix(dict.count - maxCachedEntries)
+                    .map(\.key)
+                for k in oldestKeys { dict.removeValue(forKey: k) }
+            }
+            entries = dict
+            persistLocked(dict)
+        }
+    }
+
     static func lookupBarcode(_ barcode: String, preferCosmetic: Bool = false) async -> LookedUpProduct? {
         let clean = barcode.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !clean.isEmpty else { return nil }
@@ -179,6 +251,12 @@ enum ProductLookupService {
             variants.append("0\(clean)")
         } else if clean.count == 13 && clean.hasPrefix("0") {
             variants.append(String(clean.dropFirst()))
+        }
+
+        for code in variants {
+            if let cached = BarcodeDiskCache.shared.load(barcode: code) {
+                return cached
+            }
         }
 
         let openFactsHosts: [(url: String, isCosmetic: Bool)] = preferCosmetic
@@ -197,6 +275,7 @@ enum ProductLookupService {
         for code in variants {
             for host in openFactsHosts {
                 if let hit = await fetchOpenFacts(baseURL: host.url, barcode: code, defaultCosmetic: host.isCosmetic) {
+                    BarcodeDiskCache.shared.save(hit, for: variants)
                     return hit
                 }
             }
@@ -205,18 +284,21 @@ enum ProductLookupService {
         // 2. Go-UPC (strong cosmetic + US/global barcode coverage + packshots)
         for code in variants {
             if let hit = await fetchGoUPC(barcode: code, preferCosmetic: preferCosmetic) {
+                BarcodeDiskCache.shared.save(hit, for: variants)
                 return hit
             }
         }
 
         // 3. Brocade.io
         if let hit = await fetchBrocade(barcode: clean, preferCosmetic: preferCosmetic) {
+            BarcodeDiskCache.shared.save(hit, for: variants)
             return hit
         }
 
         // 4. UPCitemdb public tier
         for code in variants {
             if let hit = await fetchUPCItemDB(barcode: code, preferCosmetic: preferCosmetic) {
+                BarcodeDiskCache.shared.save(hit, for: variants)
                 return hit
             }
         }

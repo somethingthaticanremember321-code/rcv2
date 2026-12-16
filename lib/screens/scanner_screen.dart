@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:haptic_feedback/haptic_feedback.dart';
@@ -10,6 +11,7 @@ import '../models/product_facts.dart';
 import '../models/product_verdict.dart';
 import '../providers/user_provider.dart';
 import '../services/analytics_service.dart';
+import '../services/feedback_service.dart';
 import '../services/label_ocr_service.dart';
 import '../services/scan_controller.dart';
 import '../services/translation_service.dart';
@@ -213,6 +215,31 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen> {
       ),
     );
 
+    if (!mounted) {
+      notifier.reset();
+      return;
+    }
+    final isPro = ref.read(userPlanProvider) != UserPlan.free;
+    if (FeedbackService.shouldShowPostFirstScanPaywall(isPro: isPro)) {
+      await FeedbackService.markPostFirstScanPaywallShown();
+      if (mounted) {
+        await Navigator.of(context).push(
+          MaterialPageRoute(
+            builder: (_) => const PaywallScreen(isOnboarding: false),
+          ),
+        );
+      }
+    } else {
+      final totalScans = UsageService.getAllTimeScansCompleted();
+      if (totalScans >= 2) {
+        unawaited(
+          FeedbackService.maybePromptNativeReview(
+            totalScans: totalScans,
+            latestScore: verdict.score,
+          ),
+        );
+      }
+    }
     if (!mounted) {
       notifier.reset();
       return;

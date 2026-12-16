@@ -125,6 +125,25 @@ final class AppState {
         isScannerPresented = false
     }
 
+    func handleVerdictDismissed() {
+        if pendingVerdictRecord != nil || pendingPostDismissAction != nil {
+            flushPendingAfterDismiss()
+            return
+        }
+        let defaults = UserDefaults.standard
+        let postScan1PaywallKey = "yuck_post_scan1_paywall_shown"
+        if !isPro && !defaults.bool(forKey: postScan1PaywallKey) {
+            defaults.set(true, forKey: postScan1PaywallKey)
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) { [weak self] in
+                self?.isPaywallPresented = true
+            }
+            return
+        }
+        if quotaService.scansUsed >= 2 {
+            ReviewPromptManager.requestIfDelighted(completedUpgrades: 0, totalScans: quotaService.scansUsed)
+        }
+    }
+
     func flushPendingAfterDismiss() {
         if let rec = pendingVerdictRecord {
             pendingVerdictRecord = nil
@@ -723,11 +742,6 @@ final class AppState {
         ])
 
         presentVerdictRecord(record)
-
-        let totalScans = existingRecords.count + 1
-        if verdict.score >= 70 && totalScans >= 3 {
-            ReviewPromptManager.requestIfDelighted(completedUpgrades: 0, totalScans: totalScans)
-        }
         return record
     }
 

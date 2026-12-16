@@ -19,6 +19,12 @@ import 'screens/settings_screen.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'screens/onboarding_screen.dart';
 import 'models/cached_product.dart';
+import 'models/product_facts.dart';
+import 'models/product_verdict.dart';
+import 'services/scoring_service.dart';
+import 'services/feedback_service.dart';
+import 'screens/product_sheet.dart';
+import 'screens/paywall_screen.dart';
 import 'services/revenuecat_service.dart';
 import 'screens/privacy_modal.dart';
 import 'services/analytics_service.dart';
@@ -213,14 +219,21 @@ class MyApp extends ConsumerWidget {
 }
 
 class AppShell extends ConsumerStatefulWidget {
-  const AppShell({super.key});
+  final int initialIndex;
+  final bool openSampleOnLaunch;
+
+  const AppShell({
+    super.key,
+    this.initialIndex = 0,
+    this.openSampleOnLaunch = false,
+  });
 
   @override
   ConsumerState<AppShell> createState() => _AppShellState();
 }
 
 class _AppShellState extends ConsumerState<AppShell> {
-  int _currentIndex = 0;
+  late int _currentIndex;
 
   final List<String> _screenNames = [
     'Home',
@@ -234,10 +247,14 @@ class _AppShellState extends ConsumerState<AppShell> {
   @override
   void initState() {
     super.initState();
+    _currentIndex = widget.initialIndex.clamp(0, _screenNames.length - 1);
     AnalyticsService.logScreenView(_screenNames[_currentIndex]);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _checkPrivacy();
       _initOfflineDB();
+      if (widget.openSampleOnLaunch) {
+        unawaited(_presentSampleProductSheet());
+      }
       // Defer notification init & timezone DB load briefly so frame 1 and
       // camera permission prompts never contend or trigger ANRs.
       Future<void>.delayed(const Duration(seconds: 3), () async {
@@ -253,6 +270,79 @@ class _AppShellState extends ConsumerState<AppShell> {
       // Check for a Play Store update silently in the background.
       _checkForUpdate();
     });
+  }
+
+  Future<void> _presentSampleProductSheet() async {
+    if (!mounted) return;
+    const sampleFacts = ProductFacts(
+      name: 'Nacho Cheese Tortilla Chips',
+      brand: 'Conventional Snack Co.',
+      barcode: '0028400090896',
+      category: ProductCategory.food,
+      servingSizeG: 28,
+      novaGroup: 4,
+      ingredientsText:
+          'Corn, Vegetable Oil (Corn, Canola, and/or Sunflower Oil), Maltodextrin, Salt, Cheddar Cheese, Monosodium Glutamate, Red 40, Yellow 5, Yellow 6.',
+      nutrition: NutritionPer100(
+        kcal: 500,
+        carbsG: 61,
+        sugarG: 3.5,
+        fatG: 25,
+        satFatG: 3.6,
+        saltG: 1.8,
+        fiberG: 3.6,
+        proteinG: 7.1,
+      ),
+      additives: [
+        AdditiveFact(code: 'E129', name: 'Red 40 (Allura Red)', risk: RiskLevel.high),
+        AdditiveFact(code: 'E110', name: 'Yellow 6 (Sunset Yellow)', risk: RiskLevel.high),
+        AdditiveFact(code: 'E621', name: 'Monosodium Glutamate', risk: RiskLevel.moderate),
+      ],
+      sources: {'demo': FactSource.database},
+    );
+    final verdict = ScoringService.scoreFood(sampleFacts);
+    final lang = ref.read(languageProvider);
+    final translated = TranslationService.tr(lang, 'ob_sample_overview');
+    final sampleVerdict = ProductVerdict(
+      score: verdict.score,
+      verdict: verdict.verdict,
+      negatives: verdict.negatives,
+      positives: verdict.positives,
+      overview: translated == 'ob_sample_overview'
+          ? 'Sample scan: ultra-processed snack with synthetic dyes (Red 40, Yellow 6), refined seed oils, and 1.8 g salt per 100 g.'
+          : translated,
+      alternatives: verdict.alternatives,
+      hasEstimates: false,
+      cappedBy: verdict.cappedBy,
+      servingSizeText: '28 g',
+      isCosmetic: false,
+      breakdown: verdict.breakdown,
+      keyTakeaways: verdict.keyTakeaways,
+    );
+
+    await Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => ProductSheet(
+          facts: sampleFacts,
+          verdict: sampleVerdict,
+          avoidListWarning: 'Red 40',
+          isModal: false,
+        ),
+      ),
+    );
+    if (!mounted) return;
+    final isPro = ref.read(userPlanProvider) != UserPlan.free;
+    if (FeedbackService.shouldShowPostFirstScanPaywall(isPro: isPro)) {
+      await FeedbackService.markPostFirstScanPaywallShown();
+      if (mounted) {
+        await Navigator.of(context).push(
+          MaterialPageRoute(builder: (_) => const PaywallScreen(isOnboarding: false)),
+        );
+      }
+    }
+    if (mounted) {
+      setState(() => _currentIndex = 2);
+    }
   }
 
   /// Checks Google Play for a pending update and downloads it flexibly

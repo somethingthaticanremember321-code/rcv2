@@ -38,7 +38,7 @@ void main() {
       expect(FeedbackService.shouldShowCasualPrompt(totalScans: 12), isFalse);
     });
 
-    test('native store review eligibility waits for scan 3 or >=70 score and enforces 90-day cooldown', () async {
+    test('native store review eligibility waits for scan 2 or >=70 score and enforces 90-day cooldown', () async {
       final now = DateTime(2026, 11, 29, 12, 0);
 
       // Too early: 1 scan with low score
@@ -53,11 +53,17 @@ void main() {
         isTrue,
       );
 
-      // Regular 3rd scan milestone
+      // Regular 2nd scan milestone
       expect(
-        FeedbackService.isNativeReviewEligible(totalScans: 3, latestScore: 55, now: now),
+        FeedbackService.isNativeReviewEligible(totalScans: 2, latestScore: 55, now: now),
         isTrue,
       );
+
+      // Post-Scan #1 paywall helper fires once for free users
+      expect(FeedbackService.shouldShowPostFirstScanPaywall(isPro: true), isFalse);
+      expect(FeedbackService.shouldShowPostFirstScanPaywall(isPro: false), isTrue);
+      await FeedbackService.markPostFirstScanPaywallShown();
+      expect(FeedbackService.shouldShowPostFirstScanPaywall(isPro: false), isFalse);
 
       // Mark requested -> respects 90-day cooldown
       await FeedbackService.recordNativeReviewRequested(now: now);

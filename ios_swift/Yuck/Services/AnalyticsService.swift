@@ -30,13 +30,13 @@ final class AnalyticsService {
 
 /// Delight-gated App Store review requester:
 /// Triggers native StoreKit review prompt ONLY after authentic positive user value
-/// (e.g. checking off their first Better-Scans Upgrade OR completing 3+ clean scans), max once per 60 days.
+/// (e.g. checking off their first Better-Scans Upgrade OR completing 2+ clean scans), max once per 60 days.
 @MainActor
 enum ReviewPromptManager {
     private static let lastPromptKey = "yuck_last_review_prompt_ts"
 
     static func requestIfDelighted(completedUpgrades: Int, totalScans: Int) {
-        let qualified = completedUpgrades >= 1 || totalScans >= 3
+        let qualified = completedUpgrades >= 1 || totalScans >= 2
         guard qualified else { return }
 
         let now = Date().timeIntervalSince1970

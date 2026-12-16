@@ -4,6 +4,7 @@ struct OnboardingStep1Welcome: View {
     @Environment(AppState.self) private var appState
     @Environment(\.emeraldTheme) private var theme
     let onContinue: () -> Void
+    var onTrySampleScan: (() -> Void)? = nil
 
     var body: some View {
         ScrollView(showsIndicators: false) {
@@ -84,7 +85,22 @@ struct OnboardingStep1Welcome: View {
             .padding(.bottom, 104)
         }
         .safeAreaInset(edge: .bottom) {
-            OnboardingStickyCTA(title: appState.t("ob_welcome_cta"), action: onContinue)
+            VStack(spacing: 4) {
+                OnboardingStickyCTA(title: appState.t("ob_welcome_cta"), action: onContinue)
+                if let onTrySampleScan {
+                    Button(action: onTrySampleScan) {
+                        Text("Try a sample scan")
+                            .font(YuckTypography.nunito(14, weight: .bold))
+                            .foregroundStyle(theme.interactiveTint)
+                            .frame(maxWidth: .infinity, minHeight: 44)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .padding(.horizontal, 20)
+                    .padding(.bottom, 6)
+                }
+            }
+            .background(theme.canvas.ignoresSafeArea(edges: .bottom))
         }
     }
 

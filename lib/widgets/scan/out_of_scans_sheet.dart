@@ -192,7 +192,7 @@ class _OutOfScansSheetState extends ConsumerState<OutOfScansSheet> {
               color: textMuted,
             ),
           ),
-          if (adsEnabled) ...[
+          if (adsEnabled && UsageService.maxRewardedAds > 0) ...[
             const SizedBox(height: 18),
             _buildAdProgressMeter(
               adsWatched: adsWatched,

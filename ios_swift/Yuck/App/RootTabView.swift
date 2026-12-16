@@ -56,7 +56,7 @@ struct RootTabView: View {
             ScannerView()
         }
         .sheet(item: $bindable.selectedVerdictRecord, onDismiss: {
-            appState.flushPendingAfterDismiss()
+            appState.handleVerdictDismissed()
         }) { record in
             ProductVerdictView(record: record)
         }

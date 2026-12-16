@@ -9,7 +9,22 @@ class FeedbackService {
   static const String _dismissedAtKey = 'feedback_prompt_dismissed_at';
   static const String _submittedAtKey = 'feedback_submitted_at';
   static const String _lastReviewPromptKey = 'last_native_review_prompt_ms';
+  static const String _postScan1PaywallKey = 'post_scan1_paywall_shown';
   static const Duration _reviewCooldown = Duration(days: 90);
+
+  static bool shouldShowPostFirstScanPaywall({required bool isPro}) {
+    if (isPro) return false;
+    final box = _box;
+    if (box == null) return false;
+    return box.get(_postScan1PaywallKey, defaultValue: false) != true;
+  }
+
+  static Future<void> markPostFirstScanPaywallShown() async {
+    final box = _box;
+    if (box != null) {
+      await box.put(_postScan1PaywallKey, true);
+    }
+  }
 
   static Box? get _box =>
       Hive.isBoxOpen(_settingsBoxName) ? Hive.box(_settingsBoxName) : null;
@@ -39,7 +54,7 @@ class FeedbackService {
     DateTime? now,
   }) {
     final current = now ?? DateTime.now();
-    final hasMilestone = totalScans >= 3 || (latestScore != null && latestScore >= 70);
+    final hasMilestone = totalScans >= 2 || (latestScore != null && latestScore >= 70);
     if (!hasMilestone) return false;
 
     final box = _box;
