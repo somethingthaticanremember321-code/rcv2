@@ -12,6 +12,7 @@ import '../providers/user_provider.dart';
 import '../services/feedback_service.dart';
 import '../services/revenuecat_service.dart';
 import '../models/product_verdict.dart';
+import '../services/reviewer_access_service.dart';
 import '../services/translation_service.dart';
 import '../theme/app_theme.dart';
 import '../widgets/sheet/score_info_sheet.dart';
@@ -461,8 +462,11 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 accent: accent,
                 onTap: () async {
                   final info = await RevenueCatService.restorePurchases();
-                  final hasActive = info != null && info.entitlements.active.isNotEmpty;
-                  if (Hive.isBoxOpen('settings')) {
+                  final hasActive = ReviewerAccessService.isReviewerAccessActive() ||
+                      (info != null && info.entitlements.active.isNotEmpty);
+                  if (ReviewerAccessService.isReviewerAccessActive()) {
+                    ref.read(userPlanProvider.notifier).state = UserPlan.yearly;
+                  } else if (Hive.isBoxOpen('settings')) {
                     final saved = Hive.box('settings').get('userPlan', defaultValue: 'free');
                     ref.read(userPlanProvider.notifier).state = saved == 'yearly'
                         ? UserPlan.yearly
@@ -480,6 +484,18 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     );
                   }
                 },
+              ),
+              Divider(height: 1, color: dividerColor),
+              _buildListRow(
+                icon: PhosphorIcons.key(PhosphorIconsStyle.bold),
+                title: 'Enter access code',
+                subtitle: ReviewerAccessService.isReviewerAccessActive()
+                    ? 'Reviewer Pro access active'
+                    : 'Unlock Pro with an access code',
+                textPrimary: textPrimary,
+                textSecondary: textSecondary,
+                accent: accent,
+                onTap: () => _showAccessCodeDialog(context, ref),
               ),
             ],
           ),
@@ -562,6 +578,62 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         ],
       ),
     );
+  }
+
+  Future<void> _showAccessCodeDialog(BuildContext context, WidgetRef ref) async {
+    final controller = TextEditingController();
+    String? errorText;
+    await showDialog<void>(
+      context: context,
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (dialogContext, setDialogState) => AlertDialog(
+          title: const Text('Enter access code'),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              TextField(
+                key: const Key('reviewer_code_input'),
+                controller: controller,
+                autofocus: true,
+                textCapitalization: TextCapitalization.characters,
+                decoration: InputDecoration(
+                  hintText: 'XXXX-XXX-XXXX',
+                  errorText: errorText,
+                ),
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(),
+              child: const Text('Cancel'),
+            ),
+            ElevatedButton(
+              key: const Key('reviewer_code_submit'),
+              onPressed: () async {
+                final ok = await ReviewerAccessService.tryUnlock(controller.text);
+                if (ok) {
+                  ref.read(userPlanProvider.notifier).state = UserPlan.yearly;
+                  if (dialogContext.mounted) Navigator.of(dialogContext).pop();
+                  if (context.mounted) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(
+                        content: Text('Pro access unlocked! All features are now active.'),
+                      ),
+                    );
+                  }
+                } else {
+                  setDialogState(() => errorText = 'Invalid access code');
+                }
+              },
+              child: const Text('Unlock'),
+            ),
+          ],
+        ),
+      ),
+    );
+    controller.dispose();
   }
 
   Widget _buildSectionHeader(String title, Color textSecondary) {

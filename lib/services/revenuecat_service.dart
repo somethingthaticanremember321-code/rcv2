@@ -7,6 +7,7 @@ import 'package:hive_flutter/hive_flutter.dart';
 import '../providers/user_provider.dart';
 import 'ads_service.dart';
 import 'analytics_service.dart';
+import 'reviewer_access_service.dart';
 
 class RevenueCatService {
   static const String _apiKeyAndroid = 'goog_QpNfmiKmBoaInYhxbdlLRQwbUsG';
@@ -68,6 +69,7 @@ class RevenueCatService {
 
   /// Check if the user currently has any Pro entitlement active.
   static Future<bool> isProActive() async {
+    if (ReviewerAccessService.isReviewerAccessActive()) return true;
     try {
       await ensureInitialized();
       if (!_isConfigured) return false;
@@ -210,6 +212,10 @@ class RevenueCatService {
         customerInfo.entitlements.all['master']?.isActive == true ||
         customerInfo.entitlements.active.isNotEmpty) {
       newPlan = UserPlan.pro;
+    }
+
+    if (ReviewerAccessService.isReviewerAccessActive()) {
+      newPlan = UserPlan.yearly;
     }
 
     if (Hive.isBoxOpen('settings')) {

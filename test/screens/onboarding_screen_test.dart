@@ -30,7 +30,7 @@ void main() {
     } catch (_) {}
   });
 
-  testWidgets('OnboardingScreen switches languages live across 2 steps with 1-tap sample option and zero cold paywall', (tester) async {
+  testWidgets('OnboardingScreen switches languages live, avoids raw emoji slop, and advances to PaywallScreen', (tester) async {
     await tester.pumpWidget(
       const ProviderScope(
         child: MaterialApp(
@@ -47,11 +47,6 @@ void main() {
     expect(find.text('Breakfast Cereal Bar'), findsWidgets);
     expect(find.text('Seed oils, artificial dyes & 34g sugar'), findsOneWidget);
 
-    // 1-tap sample scan button present
-    final sampleBtn = find.byKey(const Key('ob_try_sample_btn'));
-    expect(sampleBtn, findsOneWidget);
-    expect(tester.getSize(sampleBtn).height, greaterThanOrEqualTo(44));
-
     // Switch live to Spanish and verify heading translates immediately
     await tester.tap(find.text('ES'));
     await tester.pump();
@@ -61,13 +56,28 @@ void main() {
     await tester.tap(find.text('EN'));
     await tester.pump();
 
-    // Advance Step 1 -> Step 2 (2-step funnel)
+    // Advance Steps 1 -> 5
+    for (int i = 0; i < 4; i++) {
+      await tester.tap(find.byKey(const Key('ob_primary_cta')));
+      await tester.pumpAndSettle();
+    }
+
+    // Step 5 shows personal scanner summary badge (no fake progress bar)
+    expect(find.text('3 Free Ad-Free Scans Ready'), findsOneWidget);
+    expect(find.text('See Pro & Start Scanning'), findsOneWidget);
+
+    // Final tap saves settings & navigates to onboarding PaywallScreen
     await tester.tap(find.byKey(const Key('ob_primary_cta')));
+    await tester.pump();
+    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 250)));
+    await tester.pump();
+    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
     await tester.pumpAndSettle();
 
-    expect(find.text('Scan your first item in 1 second'), findsOneWidget);
-    expect(find.text('Start Scanning'), findsOneWidget);
-    // No cold paywall pre-scan
-    expect(find.byType(PaywallScreen), findsNothing);
+    final box = Hive.box('settings');
+    expect(box.get('isFirstLaunch'), isFalse);
+    expect(box.get('userGoal'), isNotEmpty);
+    expect(box.get('blacklist'), isNotEmpty);
+    expect(find.byType(PaywallScreen), findsOneWidget);
   });
 }

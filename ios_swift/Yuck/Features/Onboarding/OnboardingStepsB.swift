@@ -511,22 +511,15 @@ struct OnboardingStep8ReadyAndCamera: View {
     @Environment(\.emeraldTheme) private var theme
     @Environment(\.yuckAnimationsEnabled) private var animationsEnabled
     let isActive: Bool
-    var initialReady: Bool = true
+    var initialReady: Bool = false
     let onContinue: () -> Void
-    var onTrySampleScan: (() -> Void)? = nil
 
     @State private var isReady: Bool
 
-    init(
-        isActive: Bool,
-        initialReady: Bool = true,
-        onContinue: @escaping () -> Void,
-        onTrySampleScan: (() -> Void)? = nil
-    ) {
+    init(isActive: Bool, initialReady: Bool = false, onContinue: @escaping () -> Void) {
         self.isActive = isActive
         self.initialReady = initialReady
         self.onContinue = onContinue
-        self.onTrySampleScan = onTrySampleScan
         _isReady = State(initialValue: initialReady)
     }
 
@@ -564,12 +557,12 @@ struct OnboardingStep8ReadyAndCamera: View {
                     }
 
                     VStack(spacing: 8) {
-                        Text("Scan your first item in 1 second")
+                        Text("Your scanner is ready!")
                             .font(YuckTypography.screenTitle)
                             .multilineTextAlignment(.center)
                             .foregroundStyle(theme.ink)
 
-                        Text("Point at any food or skincare barcode or nutrition label — 3 free scans included, zero login.")
+                        Text("Point your camera at any barcode or ingredient label to get your score in 1 second.")
                             .font(YuckTypography.prose)
                             .multilineTextAlignment(.center)
                             .foregroundStyle(theme.subtleInk)
@@ -577,16 +570,19 @@ struct OnboardingStep8ReadyAndCamera: View {
 
                     YuckCard(padding: 16) {
                         VStack(alignment: .leading, spacing: 6) {
-                            Text("Ready in your scanner")
+                            Text("Active in your guide")
                                 .font(YuckTypography.caption)
                                 .foregroundStyle(EmeraldPalette.vibrant)
-                            Text("• 3 ad-free starter scans with zero account needed")
+                            Text("• Living: \(appState.profile.dailyRoutine.plainTitle) · \(appState.profile.shoppingCadence.plainTitle)")
                                 .font(YuckTypography.proseSmall)
                                 .foregroundStyle(theme.ink)
-                            Text("• Food additives, seed oils & skincare INCI alerts active")
+                            Text("• Goals: \(appState.profile.primaryGoalString)")
                                 .font(YuckTypography.proseSmall)
                                 .foregroundStyle(theme.ink)
-                            Text("• 1-tap Back-Label OCR fallback for missing barcodes")
+                            Text("• Diet: \(appState.profile.diet.plainTitle) · Skin: \(appState.profile.skinProfile.plainTitle)")
+                                .font(YuckTypography.proseSmall)
+                                .foregroundStyle(theme.ink)
+                            Text("• Watching: \(appState.profile.activeShields.map(\.plainTitle).prefix(3).joined(separator: ", "))")
                                 .font(YuckTypography.proseSmall)
                                 .foregroundStyle(theme.ink)
                         }
@@ -600,16 +596,12 @@ struct OnboardingStep8ReadyAndCamera: View {
 
             if isReady {
                 VStack(spacing: 10) {
-                    YuckPrimaryButton(title: "Scan Your First Item", icon: .scanFrame) {
+                    YuckPrimaryButton(title: "Allow Camera & Start Scanning", icon: .scanFrame) {
                         AVCaptureDevice.requestAccess(for: .video) { _ in
                             DispatchQueue.main.async { onContinue() }
                         }
                     }
-                    if let onTrySampleScan {
-                        YuckSecondaryButton(title: "Try a sample scan", action: onTrySampleScan)
-                    } else {
-                        YuckSecondaryButton(title: "I'll type barcodes later", action: onContinue)
-                    }
+                    YuckSecondaryButton(title: "I'll type barcodes later", action: onContinue)
                 }
                 .padding(.horizontal, 20)
                 .padding(.bottom, 16)

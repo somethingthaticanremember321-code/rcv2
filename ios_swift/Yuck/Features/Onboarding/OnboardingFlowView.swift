@@ -1,59 +1,79 @@
 import SwiftUI
-import SwiftData
 
 struct OnboardingFlowView: View {
     @Environment(AppState.self) private var appState
     @Environment(\.emeraldTheme) private var theme
-    @Environment(\.modelContext) private var modelContext
 
     @State private var stepIndex: Int
     @State private var hapticTrigger: Int = 0
     private let initialStepReady: Bool
 
-    // Fast 2-step onboarding straight to camera (no cold paywall before Scan #1)
-    private let totalSteps = 2
+    // 8 personalized Food, Living & Cosmetic steps + Step 9 Offer Paywall
+    private let totalSteps = 9
 
     init(
         initialStep: Int = 1,
-        initialStepReady: Bool = true
+        initialStepReady: Bool = false
     ) {
-        _stepIndex = State(initialValue: min(max(1, initialStep), 2))
+        _stepIndex = State(initialValue: initialStep)
         self.initialStepReady = initialStepReady
     }
 
     var body: some View {
         VStack(spacing: 0) {
-            OnboardingHeaderBar(
-                stepIndex: stepIndex,
-                totalSteps: totalSteps,
-                canGoBack: stepIndex > 1,
-                showSkip: stepIndex < totalSteps,
-                onBack: {
-                    hapticTrigger += 1
-                    withAnimation(YuckMotion.snappy) {
-                        stepIndex = max(1, stepIndex - 1)
+            if stepIndex < totalSteps {
+                OnboardingHeaderBar(
+                    stepIndex: stepIndex,
+                    totalSteps: totalSteps - 1,
+                    canGoBack: stepIndex > 1,
+                    showSkip: stepIndex < 8,
+                    onBack: {
+                        hapticTrigger += 1
+                        withAnimation(YuckMotion.snappy) {
+                            stepIndex = max(1, stepIndex - 1)
+                        }
+                    },
+                    onSkip: {
+                        hapticTrigger += 1
+                        withAnimation(YuckMotion.snappy) {
+                            stepIndex = totalSteps
+                        }
                     }
-                },
-                onSkip: {
-                    hapticTrigger += 1
-                    finishOnboardingToScanner()
-                }
-            )
+                )
+            }
 
             TabView(selection: $stepIndex) {
-                OnboardingStep1Welcome(
+                OnboardingStep1Welcome(onContinue: advanceStep)
+                    .tag(1)
+                OnboardingStep2Validation(onContinue: advanceStep)
+                    .tag(2)
+                OnboardingStep3Goals(hapticTrigger: $hapticTrigger, onContinue: advanceStep)
+                    .tag(3)
+                OnboardingStepLifestyle(hapticTrigger: $hapticTrigger, onContinue: advanceStep)
+                    .tag(4)
+                OnboardingStep5Diet(hapticTrigger: $hapticTrigger, onContinue: advanceStep)
+                    .tag(5)
+                OnboardingStep6Skin(
+                    hapticTrigger: $hapticTrigger,
                     onContinue: advanceStep,
-                    onTrySampleScan: finishOnboardingWithSample
+                    onSkipSkin: advanceStep
                 )
-                .tag(1)
-
+                .tag(6)
+                OnboardingStep4Avoid(hapticTrigger: $hapticTrigger, onContinue: advanceStep)
+                    .tag(7)
                 OnboardingStep8ReadyAndCamera(
-                    isActive: stepIndex == 2,
+                    isActive: stepIndex == 8,
                     initialReady: initialStepReady,
-                    onContinue: finishOnboardingToScanner,
-                    onTrySampleScan: finishOnboardingWithSample
+                    onContinue: advanceStep
                 )
-                .tag(2)
+                .tag(8)
+                EmeraldPaywallView(
+                    isFromOnboarding: true,
+                    onDismissComplete: {
+                        finishOnboardingToApp()
+                    }
+                )
+                .tag(9)
             }
             .tabViewStyle(.page(indexDisplayMode: .never))
             .animation(YuckMotion.snappy, value: stepIndex)
@@ -74,56 +94,20 @@ struct OnboardingFlowView: View {
             if stepIndex < totalSteps {
                 stepIndex += 1
             } else {
-                finishOnboardingToScanner()
+                finishOnboardingToApp()
             }
         }
     }
 
-    private func finishOnboardingToScanner() {
+    private func finishOnboardingToApp() {
         appState.profile.hasCompletedOnboarding = true
         AnalyticsService.shared.track("ob_completed", props: [
-            "steps": totalSteps,
-            "sample_scan": false
+            "goals_count": appState.profile.goals.count,
+            "daily_routine": appState.profile.dailyRoutine.rawValue,
+            "shopping_cadence": appState.profile.shoppingCadence.rawValue,
+            "shields_count": appState.profile.activeShields.count,
+            "blacklist_count": appState.profile.personalBlacklist.count
         ])
-        Task { @MainActor in
-            try? await Task.sleep(for: .milliseconds(200))
-            appState.openScanner(mode: .barcode)
-        }
-    }
-
-    private func finishOnboardingWithSample() {
-        hapticTrigger += 1
-        let sampleFacts = DemoProducts.demoPoorSnackFacts
-        let sampleVerdict = ScoreReconciler.reconcile(
-            verdict: ScoringEngine.scoreProduct(sampleFacts, profile: appState.profile),
-            facts: sampleFacts
-        )
-        let record = ScanRecord(
-            barcode: sampleFacts.barcode ?? "0028400090896",
-            productName: sampleFacts.name,
-            brand: sampleFacts.brand,
-            categoryBucket: "Snacks",
-            isCosmetic: false,
-            score: sampleVerdict.score,
-            verdictRaw: sampleVerdict.verdict.rawValue,
-            roast: sampleVerdict.roast ?? "",
-            overview: sampleVerdict.overview,
-            facts: sampleFacts,
-            verdict: sampleVerdict
-        )
-        modelContext.insert(record)
-        try? modelContext.save()
-
-        appState.pendingVerdictRecord = record
-        appState.profile.hasCompletedOnboarding = true
-        AnalyticsService.shared.track("ob_completed", props: [
-            "steps": totalSteps,
-            "sample_scan": true
-        ])
-        Task { @MainActor in
-            try? await Task.sleep(for: .milliseconds(200))
-            appState.flushPendingAfterDismiss()
-        }
     }
 }
 

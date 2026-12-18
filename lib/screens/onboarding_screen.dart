@@ -4,15 +4,15 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
-import '../main.dart';
 import '../providers/user_provider.dart';
 import '../services/analytics_service.dart';
 import '../services/translation_service.dart';
 import '../theme/app_theme.dart';
 import '../widgets/ui/score_badge.dart';
+import 'paywall_screen.dart';
 
-/// Fast 2-step onboarding funnel dropping straight into the live scanner camera
-/// (or a 1-tap sample verdict) with 3 ad-free starter scans and zero cold paywall.
+/// Editorial 5-step onboarding funnel handing cleanly into Step 6 (`PaywallScreen(isOnboarding: true)`).
+/// Zero raw emoji slop, zero fake progress-bar theater, instant interactive value preview.
 class OnboardingScreen extends ConsumerStatefulWidget {
   const OnboardingScreen({super.key});
 
@@ -23,36 +23,24 @@ class OnboardingScreen extends ConsumerStatefulWidget {
 class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   final PageController _pageController = PageController();
   int _currentPage = 0;
-  static const int _totalSteps = 2;
+  static const int _totalSteps = 5;
 
   // Step 1 interactive preview state (false = Cereal Bar 24/100, true = Greek Yogurt 94/100)
   bool _showCleanDemo = false;
 
-  static const List<String> _defaultShieldTokens = [
-    'Canola Oil',
-    'Palm Oil',
-    'Soybean Oil',
-    'Corn Oil',
-    'Cottonseed Oil',
-    'Rapeseed Oil',
-    'Sunflower Oil',
-    'Red 40',
-    'Yellow 5',
-    'Yellow 6',
-    'Titanium Dioxide',
-    'Blue 1',
-    'BHA',
-    'BHT',
-    'Aspartame',
-    'High Fructose Corn Syrup',
-    'Propylparaben',
-    'Phthalates',
-    'PFAS',
-    'Carrageenan',
-    'Polysorbate 80',
-    'Sodium Lauryl Sulfate',
-    'Formaldehyde',
-  ];
+  // Step 2: Primary Health Goal
+  String _selectedGoal = 'Lose Weight & Burn Stubborn Fat';
+
+  // Step 3: Dietary Lifestyle
+  String _selectedDiet = 'Clean & Whole Foods';
+
+  // Step 4: Toxin Shield categories (4 enabled by default)
+  final Set<String> _selectedToxins = {
+    'Seed Oils & Industrial Fats',
+    'Synthetic Dyes & Additives',
+    'Endocrine & Hormone Disruptors',
+    'Ultra-Processed Emulsifiers (Nova 4)',
+  };
 
   @override
   void initState() {
@@ -64,6 +52,125 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   void dispose() {
     _pageController.dispose();
     super.dispose();
+  }
+
+  List<Map<String, dynamic>> _goals(String lang) => [
+        {
+          'id': 'Lose Weight & Burn Stubborn Fat',
+          'title': TranslationService.tr(lang, 'ob_goal_1_title'),
+          'desc': TranslationService.tr(lang, 'ob_goal_1_desc'),
+          'icon': PhosphorIconsBold.scales,
+        },
+        {
+          'id': 'All-Day High Energy & Focus',
+          'title': TranslationService.tr(lang, 'ob_goal_2_title'),
+          'desc': TranslationService.tr(lang, 'ob_goal_2_desc'),
+          'icon': PhosphorIconsBold.lightning,
+        },
+        {
+          'id': 'Detox & Clean Living',
+          'title': TranslationService.tr(lang, 'ob_goal_3_title'),
+          'desc': TranslationService.tr(lang, 'ob_goal_3_desc'),
+          'icon': PhosphorIconsBold.leaf,
+        },
+        {
+          'id': 'Heal Gut & Reduce Bloating',
+          'title': TranslationService.tr(lang, 'ob_goal_4_title'),
+          'desc': TranslationService.tr(lang, 'ob_goal_4_desc'),
+          'icon': PhosphorIconsBold.shieldCheck,
+        },
+      ];
+
+  List<Map<String, dynamic>> _diets(String lang) => [
+        {
+          'id': 'Clean & Whole Foods',
+          'title': TranslationService.tr(lang, 'ob_diet_1_title'),
+          'desc': TranslationService.tr(lang, 'ob_diet_1_desc'),
+          'badge': TranslationService.tr(lang, 'ob_diet_1_badge'),
+          'icon': PhosphorIconsBold.leaf,
+        },
+        {
+          'id': '100% Seed Oil Free',
+          'title': TranslationService.tr(lang, 'ob_diet_2_title'),
+          'desc': TranslationService.tr(lang, 'ob_diet_2_desc'),
+          'badge': TranslationService.tr(lang, 'ob_diet_2_badge'),
+          'icon': PhosphorIconsBold.drop,
+        },
+        {
+          'id': 'Keto / Low-Carb',
+          'title': TranslationService.tr(lang, 'ob_diet_3_title'),
+          'desc': TranslationService.tr(lang, 'ob_diet_3_desc'),
+          'badge': TranslationService.tr(lang, 'ob_diet_3_badge'),
+          'icon': PhosphorIconsBold.flame,
+        },
+        {
+          'id': 'Gluten-Free / Celiac Safe',
+          'title': TranslationService.tr(lang, 'ob_diet_4_title'),
+          'desc': TranslationService.tr(lang, 'ob_diet_4_desc'),
+          'badge': TranslationService.tr(lang, 'ob_diet_4_badge'),
+          'icon': PhosphorIconsBold.grains,
+        },
+        {
+          'id': '100% Plant-Based / Vegan',
+          'title': TranslationService.tr(lang, 'ob_diet_5_title'),
+          'desc': TranslationService.tr(lang, 'ob_diet_5_desc'),
+          'badge': TranslationService.tr(lang, 'ob_diet_5_badge'),
+          'icon': PhosphorIconsBold.plant,
+        },
+        {
+          'id': 'No Restrictions / Clean Standard',
+          'title': TranslationService.tr(lang, 'ob_diet_6_title'),
+          'desc': TranslationService.tr(lang, 'ob_diet_6_desc'),
+          'badge': TranslationService.tr(lang, 'ob_diet_6_badge'),
+          'icon': PhosphorIconsBold.checkCircle,
+        },
+      ];
+
+  List<Map<String, dynamic>> _toxins(String lang) => [
+        {
+          'id': 'Seed Oils & Industrial Fats',
+          'title': TranslationService.tr(lang, 'ob_tox_1_title'),
+          'desc': TranslationService.tr(lang, 'ob_tox_1_desc'),
+          'icon': PhosphorIconsBold.drop,
+        },
+        {
+          'id': 'Synthetic Dyes & Additives',
+          'title': TranslationService.tr(lang, 'ob_tox_2_title'),
+          'desc': TranslationService.tr(lang, 'ob_tox_2_desc'),
+          'icon': PhosphorIconsBold.flask,
+        },
+        {
+          'id': 'Endocrine & Hormone Disruptors',
+          'title': TranslationService.tr(lang, 'ob_tox_3_title'),
+          'desc': TranslationService.tr(lang, 'ob_tox_3_desc'),
+          'icon': PhosphorIconsBold.warning,
+        },
+        {
+          'id': 'Ultra-Processed Emulsifiers (Nova 4)',
+          'title': TranslationService.tr(lang, 'ob_tox_4_title'),
+          'desc': TranslationService.tr(lang, 'ob_tox_4_desc'),
+          'icon': PhosphorIconsBold.factory,
+        },
+        {
+          'id': 'Harmful Cosmetic Toxins',
+          'title': TranslationService.tr(lang, 'ob_tox_5_title'),
+          'desc': TranslationService.tr(lang, 'ob_tox_5_desc'),
+          'icon': PhosphorIconsBold.sparkle,
+        },
+      ];
+
+  String _localizedGoalTitle(String lang) {
+    for (final g in _goals(lang)) {
+      if (g['id'] == _selectedGoal) return g['title'] as String;
+    }
+    return _selectedGoal;
+  }
+
+  String _localizedDietTitle(String lang) {
+    for (final d in _diets(lang)) {
+      if (d['id'] == _selectedDiet) return d['title'] as String;
+    }
+    return _selectedDiet;
   }
 
   void _setLanguageLive(String code) {
@@ -78,72 +185,111 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   void _nextStep() {
     if (_currentPage < _totalSteps - 1) {
       _pageController.nextPage(
-        duration: const Duration(milliseconds: 260),
+        duration: const Duration(milliseconds: 280),
         curve: Curves.easeOutCubic,
       );
     } else {
-      _completeOnboarding(openSample: false);
+      _completeAndShowProShowcase();
     }
   }
 
   void _prevStep() {
     if (_currentPage > 0) {
       _pageController.previousPage(
-        duration: const Duration(milliseconds: 220),
+        duration: const Duration(milliseconds: 240),
         curve: Curves.easeOutCubic,
       );
     }
   }
 
-  Future<void> _completeOnboarding({required bool openSample}) async {
+  Future<void> _completeAndShowProShowcase() async {
     final lang = ref.read(languageProvider);
-    ref.read(userGoalProvider.notifier).state = 'Detox & Clean Living';
-    ref.read(healthProfileProvider.notifier).state = HealthProfile.wellness;
-    ref.read(userDietProvider.notifier).state = 'Clean & Whole Foods';
+    ref.read(userGoalProvider.notifier).state = _selectedGoal;
+    final profile = _selectedGoal.contains('Weight') ? HealthProfile.weight : HealthProfile.wellness;
+    ref.read(healthProfileProvider.notifier).state = profile;
+    ref.read(userDietProvider.notifier).state = _selectedDiet;
     ref.read(languageProvider.notifier).state = lang;
+
+    final List<String> blacklistItems = [];
+    if (_selectedToxins.contains('Seed Oils & Industrial Fats')) {
+      blacklistItems.addAll([
+        'Canola Oil',
+        'Palm Oil',
+        'Soybean Oil',
+        'Corn Oil',
+        'Cottonseed Oil',
+        'Rapeseed Oil',
+        'Sunflower Oil',
+      ]);
+    }
+    if (_selectedToxins.contains('Synthetic Dyes & Additives')) {
+      blacklistItems.addAll([
+        'Red 40',
+        'Yellow 5',
+        'Yellow 6',
+        'Titanium Dioxide',
+        'Blue 1',
+        'BHT',
+        'Aspartame',
+        'High Fructose Corn Syrup',
+      ]);
+    }
+    if (_selectedToxins.contains('Endocrine & Hormone Disruptors')) {
+      blacklistItems.addAll(['BHA', 'BHT', 'Propylparaben', 'Phthalates', 'PFAS']);
+    }
+    if (_selectedToxins.contains('Ultra-Processed Emulsifiers (Nova 4)')) {
+      blacklistItems.addAll([
+        'Carrageenan',
+        'Polysorbate 80',
+        'Mono- and Diglycerides',
+        'Carboxymethylcellulose',
+        'Maltodextrin',
+      ]);
+    }
+    if (_selectedToxins.contains('Harmful Cosmetic Toxins')) {
+      blacklistItems.addAll(['Sodium Lauryl Sulfate', 'Fragrance', 'Parfum', 'Formaldehyde']);
+    }
 
     if (Hive.isBoxOpen('settings')) {
       final box = Hive.box('settings');
       final Map<String, dynamic> updates = {
         'isFirstLaunch': false,
-        'privacyAccepted': true,
-        'userGoal': 'Detox & Clean Living',
-        'healthProfile': HealthProfile.wellness.name,
-        'userDiet': 'Clean & Whole Foods',
+        'userGoal': _selectedGoal,
+        'healthProfile': profile.name,
+        'userDiet': _selectedDiet,
         'language': lang,
         'app_locale': lang,
       };
 
-      final currentList = box.get('blacklist', defaultValue: '') as String;
-      final existing = currentList
-          .split(',')
-          .map((e) => e.trim())
-          .where((e) => e.isNotEmpty)
-          .toSet();
-      existing.addAll(_defaultShieldTokens);
-      final merged = existing.join(', ');
-      updates['blacklist'] = merged;
-      ref.read(blacklistProvider.notifier).state = merged;
-      await box.putAll(updates);
-    } else {
-      ref.read(blacklistProvider.notifier).state = _defaultShieldTokens.join(', ');
+      if (blacklistItems.isNotEmpty) {
+        final currentList = box.get('blacklist', defaultValue: '') as String;
+        final existing = currentList
+            .split(',')
+            .map((e) => e.trim())
+            .where((e) => e.isNotEmpty)
+            .toSet();
+        existing.addAll(blacklistItems);
+        final merged = existing.join(', ');
+        updates['blacklist'] = merged;
+        ref.read(blacklistProvider.notifier).state = merged;
+      }
+
+      box.putAll(updates);
+    } else if (blacklistItems.isNotEmpty) {
+      ref.read(blacklistProvider.notifier).state = blacklistItems.toSet().join(', ');
     }
 
     if (!mounted) return;
     AnalyticsService.logEvent('onboarding_completed', parameters: {
-      'steps': _totalSteps,
-      'sample_scan': openSample,
+      'goal': _selectedGoal,
+      'diet': _selectedDiet,
+      'toxins_count': _selectedToxins.length,
       'language': lang,
     });
 
     Navigator.pushReplacement(
       context,
-      MaterialPageRoute(
-        builder: (_) => AppShell(
-          initialIndex: openSample ? 0 : 2,
-          openSampleOnLaunch: openSample,
-        ),
-      ),
+      MaterialPageRoute(builder: (_) => const PaywallScreen(isOnboarding: true)),
     );
   }
 
@@ -165,7 +311,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
         body: SafeArea(
           child: Column(
             children: [
-              // Top bar: Back + 2-step progress + live language switcher
+              // Top Chrome: Back + 5-Step Progress Segments + Live Language Switcher
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 10, 16, 8),
                 child: Column(
@@ -222,6 +368,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                 ),
               ),
 
+              // Step Content
               Expanded(
                 child: PageView(
                   controller: _pageController,
@@ -229,55 +376,36 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                   onPageChanged: (idx) => setState(() => _currentPage = idx),
                   children: [
                     _buildStep1Preview(lang, surface, divider, textPrimary, textSecondary, isDark),
-                    _buildStep2ReadyCamera(lang, surface, divider, textPrimary, textSecondary, isDark),
+                    _buildStep2Goal(lang, surface, divider, textPrimary, textSecondary, isDark),
+                    _buildStep3Diet(lang, surface, divider, textPrimary, textSecondary, isDark),
+                    _buildStep4ToxinShield(lang, surface, divider, textPrimary, textSecondary, isDark),
+                    _buildStep5Summary(lang, surface, divider, textPrimary, textSecondary, isDark),
                   ],
                 ),
               ),
 
-              // Primary bottom CTA + 1-tap sample scan
+              // Primary Bottom CTA
               Padding(
-                padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    SizedBox(
-                      width: double.infinity,
-                      height: 54,
-                      child: ElevatedButton(
-                        key: const Key('ob_primary_cta'),
-                        onPressed: _nextStep,
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: isDark ? AppTheme.primaryGreen : const Color(0xFF111114),
-                          foregroundColor: isDark ? const Color(0xFF0A140E) : Colors.white,
-                          elevation: 0,
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-                        ),
-                        child: Text(
-                          _currentPage == _totalSteps - 1
-                              ? 'Start Scanning'
-                              : TranslationService.tr(lang, 'ob_v4_btn_next'),
-                          style: GoogleFonts.outfit(fontSize: 16, fontWeight: FontWeight.w700),
-                        ),
-                      ),
+                padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
+                child: SizedBox(
+                  width: double.infinity,
+                  height: 54,
+                  child: ElevatedButton(
+                    key: const Key('ob_primary_cta'),
+                    onPressed: _nextStep,
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: isDark ? AppTheme.primaryGreen : const Color(0xFF111114),
+                      foregroundColor: isDark ? const Color(0xFF0A140E) : Colors.white,
+                      elevation: 0,
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                     ),
-                    const SizedBox(height: 6),
-                    TextButton(
-                      key: const Key('ob_try_sample_btn'),
-                      onPressed: () => _completeOnboarding(openSample: true),
-                      style: TextButton.styleFrom(
-                        minimumSize: const Size(160, 44),
-                        foregroundColor: textSecondary,
-                      ),
-                      child: Text(
-                        'Try a sample scan',
-                        style: GoogleFonts.outfit(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w600,
-                          color: isDark ? AppTheme.mintFresh : AppTheme.scoreExcellentTextLight,
-                        ),
-                      ),
+                    child: Text(
+                      _currentPage == _totalSteps - 1
+                          ? TranslationService.tr(lang, 'ob_v4_btn_finish')
+                          : TranslationService.tr(lang, 'ob_v4_btn_next'),
+                      style: GoogleFonts.outfit(fontSize: 16, fontWeight: FontWeight.w700),
                     ),
-                  ],
+                  ),
                 ),
               ),
             ],
@@ -496,89 +624,6 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     );
   }
 
-  Widget _buildStep2ReadyCamera(
-    String lang,
-    Color surface,
-    Color divider,
-    Color textPrimary,
-    Color textSecondary,
-    bool isDark,
-  ) {
-    final activeGreen = isDark ? AppTheme.mintFresh : AppTheme.scoreExcellentTextLight;
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(20, 20, 20, 16),
-      children: [
-        Center(
-          child: Container(
-            width: 84,
-            height: 84,
-            decoration: BoxDecoration(
-              color: surface,
-              shape: BoxShape.circle,
-              border: Border.all(color: divider, width: 1.2),
-            ),
-            child: Icon(
-              PhosphorIconsBold.barcode,
-              size: 38,
-              color: activeGreen,
-            ),
-          ),
-        ),
-        const SizedBox(height: 20),
-        Text(
-          'Scan your first item in 1 second',
-          textAlign: TextAlign.center,
-          style: AppTheme.editorialDisplayStyle(context, fontSize: 28, color: textPrimary),
-        ),
-        const SizedBox(height: 10),
-        Text(
-          'Point at any food or skincare barcode or nutrition label — 3 free scans included, zero login.',
-          textAlign: TextAlign.center,
-          style: GoogleFonts.outfit(fontSize: 15, color: textSecondary, height: 1.45),
-        ),
-        const SizedBox(height: 24),
-        Container(
-          padding: const EdgeInsets.all(18),
-          decoration: BoxDecoration(
-            color: surface,
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: divider, width: 1.2),
-          ),
-          child: Column(
-            children: [
-              _summaryRow(
-                icon: PhosphorIconsBold.barcode,
-                label: 'Instant Food & Skincare Scores',
-                value: '0-100 ratings backed by nutrition & INCI rules',
-                activeGreen: activeGreen,
-                textPrimary: textPrimary,
-                textSecondary: textSecondary,
-              ),
-              Divider(height: 22, color: divider),
-              _summaryRow(
-                icon: PhosphorIconsBold.shieldCheck,
-                label: 'Seed Oil, Dye & Toxin Shields',
-                value: 'Active automatically — customize anytime in Settings',
-                activeGreen: activeGreen,
-                textPrimary: textPrimary,
-                textSecondary: textSecondary,
-              ),
-              Divider(height: 22, color: divider),
-              _summaryRow(
-                icon: PhosphorIconsBold.camera,
-                label: 'Back-Label OCR Backup',
-                value: '1-tap label scan when a barcode is missing',
-                activeGreen: activeGreen,
-                textPrimary: textPrimary,
-                textSecondary: textSecondary,
-              ),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
-
   Widget _demoTabButton({
     required Key key,
     required String label,
@@ -647,6 +692,241 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     );
   }
 
+  Widget _buildStep2Goal(
+    String lang,
+    Color surface,
+    Color divider,
+    Color textPrimary,
+    Color textSecondary,
+    bool isDark,
+  ) {
+    final goals = _goals(lang);
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(20, 14, 20, 16),
+      children: [
+        Text(
+          TranslationService.tr(lang, 'ob_v4_step2_title'),
+          style: AppTheme.editorialDisplayStyle(context, fontSize: 30, color: textPrimary),
+        ),
+        const SizedBox(height: 8),
+        Text(
+          TranslationService.tr(lang, 'ob_v4_step2_sub'),
+          style: GoogleFonts.outfit(fontSize: 15, color: textSecondary, height: 1.45),
+        ),
+        const SizedBox(height: 20),
+        ...goals.map((item) {
+          final id = item['id'] as String;
+          return Padding(
+            padding: const EdgeInsets.only(bottom: 12),
+            child: _selectionTile(
+              title: item['title'] as String,
+              subtitle: item['desc'] as String,
+              icon: item['icon'] as IconData,
+              selected: _selectedGoal == id,
+              surface: surface,
+              divider: divider,
+              textPrimary: textPrimary,
+              textSecondary: textSecondary,
+              isDark: isDark,
+              onTap: () => setState(() => _selectedGoal = id),
+            ),
+          );
+        }),
+      ],
+    );
+  }
+
+  Widget _buildStep3Diet(
+    String lang,
+    Color surface,
+    Color divider,
+    Color textPrimary,
+    Color textSecondary,
+    bool isDark,
+  ) {
+    final diets = _diets(lang);
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(20, 14, 20, 16),
+      children: [
+        Text(
+          TranslationService.tr(lang, 'ob_v4_step3_title'),
+          style: AppTheme.editorialDisplayStyle(context, fontSize: 30, color: textPrimary),
+        ),
+        const SizedBox(height: 8),
+        Text(
+          TranslationService.tr(lang, 'ob_v4_step3_sub'),
+          style: GoogleFonts.outfit(fontSize: 15, color: textSecondary, height: 1.45),
+        ),
+        const SizedBox(height: 20),
+        ...diets.map((item) {
+          final id = item['id'] as String;
+          return Padding(
+            padding: const EdgeInsets.only(bottom: 12),
+            child: _selectionTile(
+              title: item['title'] as String,
+              subtitle: item['desc'] as String,
+              badge: item['badge'] as String?,
+              icon: item['icon'] as IconData,
+              selected: _selectedDiet == id,
+              surface: surface,
+              divider: divider,
+              textPrimary: textPrimary,
+              textSecondary: textSecondary,
+              isDark: isDark,
+              onTap: () => setState(() => _selectedDiet = id),
+            ),
+          );
+        }),
+      ],
+    );
+  }
+
+  Widget _buildStep4ToxinShield(
+    String lang,
+    Color surface,
+    Color divider,
+    Color textPrimary,
+    Color textSecondary,
+    bool isDark,
+  ) {
+    final toxins = _toxins(lang);
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(20, 14, 20, 16),
+      children: [
+        Text(
+          TranslationService.tr(lang, 'ob_v4_step4_title'),
+          style: AppTheme.editorialDisplayStyle(context, fontSize: 30, color: textPrimary),
+        ),
+        const SizedBox(height: 8),
+        Text(
+          TranslationService.tr(lang, 'ob_v4_step4_sub'),
+          style: GoogleFonts.outfit(fontSize: 15, color: textSecondary, height: 1.45),
+        ),
+        const SizedBox(height: 20),
+        ...toxins.map((item) {
+          final id = item['id'] as String;
+          final selected = _selectedToxins.contains(id);
+          return Padding(
+            padding: const EdgeInsets.only(bottom: 12),
+            child: _selectionTile(
+              title: item['title'] as String,
+              subtitle: item['desc'] as String,
+              icon: item['icon'] as IconData,
+              selected: selected,
+              multiSelect: true,
+              surface: surface,
+              divider: divider,
+              textPrimary: textPrimary,
+              textSecondary: textSecondary,
+              isDark: isDark,
+              onTap: () {
+                setState(() {
+                  if (selected) {
+                    _selectedToxins.remove(id);
+                  } else {
+                    _selectedToxins.add(id);
+                  }
+                });
+              },
+            ),
+          );
+        }),
+      ],
+    );
+  }
+
+  Widget _buildStep5Summary(
+    String lang,
+    Color surface,
+    Color divider,
+    Color textPrimary,
+    Color textSecondary,
+    bool isDark,
+  ) {
+    final activeGreen = isDark ? AppTheme.mintFresh : AppTheme.scoreExcellentTextLight;
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(20, 14, 20, 16),
+      children: [
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+          decoration: BoxDecoration(
+            color: AppTheme.scoreExcellent.withValues(alpha: 0.14),
+            borderRadius: BorderRadius.circular(999),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(PhosphorIconsBold.sealCheck, size: 16, color: activeGreen),
+              const SizedBox(width: 6),
+              Flexible(
+                child: Text(
+                  TranslationService.tr(lang, 'ob_v4_ready_badge'),
+                  style: GoogleFonts.outfit(
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w700,
+                    color: activeGreen,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 16),
+        Text(
+          TranslationService.tr(lang, 'ob_v4_step5_title'),
+          style: AppTheme.editorialDisplayStyle(context, fontSize: 30, color: textPrimary),
+        ),
+        const SizedBox(height: 8),
+        Text(
+          TranslationService.tr(lang, 'ob_v4_step5_sub'),
+          style: GoogleFonts.outfit(fontSize: 15, color: textSecondary, height: 1.45),
+        ),
+        const SizedBox(height: 22),
+
+        Container(
+          padding: const EdgeInsets.all(20),
+          decoration: BoxDecoration(
+            color: surface,
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: divider, width: 1.2),
+          ),
+          child: Column(
+            children: [
+              _summaryRow(
+                icon: PhosphorIconsBold.target,
+                label: TranslationService.tr(lang, 'ob_v4_summary_goal'),
+                value: _localizedGoalTitle(lang),
+                activeGreen: activeGreen,
+                textPrimary: textPrimary,
+                textSecondary: textSecondary,
+              ),
+              Divider(height: 24, color: divider),
+              _summaryRow(
+                icon: PhosphorIconsBold.leaf,
+                label: TranslationService.tr(lang, 'ob_v4_summary_diet'),
+                value: _localizedDietTitle(lang),
+                activeGreen: activeGreen,
+                textPrimary: textPrimary,
+                textSecondary: textSecondary,
+              ),
+              Divider(height: 24, color: divider),
+              _summaryRow(
+                icon: PhosphorIconsBold.shieldCheck,
+                label: TranslationService.tr(lang, 'ob_v4_summary_shields'),
+                value: _selectedToxins.isEmpty
+                    ? TranslationService.tr(lang, 'ob_v4_none_selected')
+                    : '${_selectedToxins.length} ${TranslationService.tr(lang, 'ob_v4_shields_active')}',
+                activeGreen: activeGreen,
+                textPrimary: textPrimary,
+                textSecondary: textSecondary,
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
   Widget _summaryRow({
     required IconData icon,
     required String label,
@@ -671,16 +951,118 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                label,
-                style: GoogleFonts.outfit(fontSize: 14, fontWeight: FontWeight.w700, color: textPrimary),
-              ),
+              Text(label, style: GoogleFonts.outfit(fontSize: 12, color: textSecondary)),
               const SizedBox(height: 2),
-              Text(value, style: GoogleFonts.outfit(fontSize: 12.5, color: textSecondary)),
+              Text(
+                value,
+                style: GoogleFonts.outfit(fontSize: 15, fontWeight: FontWeight.w700, color: textPrimary),
+              ),
             ],
           ),
         ),
       ],
+    );
+  }
+
+  Widget _selectionTile({
+    required String title,
+    required String subtitle,
+    required IconData icon,
+    required bool selected,
+    required Color surface,
+    required Color divider,
+    required Color textPrimary,
+    required Color textSecondary,
+    required bool isDark,
+    required VoidCallback onTap,
+    String? badge,
+    bool multiSelect = false,
+  }) {
+    final activeGreen = isDark ? AppTheme.mintFresh : AppTheme.scoreExcellentTextLight;
+    return Material(
+      color: selected ? activeGreen.withValues(alpha: isDark ? 0.14 : 0.08) : surface,
+      borderRadius: BorderRadius.circular(16),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(16),
+        child: Container(
+          constraints: const BoxConstraints(minHeight: 64),
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(
+              color: selected ? activeGreen : divider,
+              width: selected ? 1.6 : 1.0,
+            ),
+          ),
+          child: Row(
+            children: [
+              Container(
+                width: 42,
+                height: 42,
+                decoration: BoxDecoration(
+                  color: selected ? activeGreen.withValues(alpha: 0.16) : AppTheme.getSurfaceColor(context),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Icon(icon, size: 20, color: selected ? activeGreen : textSecondary),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            title,
+                            style: GoogleFonts.outfit(
+                              fontSize: 15,
+                              fontWeight: FontWeight.w700,
+                              color: textPrimary,
+                            ),
+                          ),
+                        ),
+                        if (badge != null && badge.isNotEmpty) ...[
+                          const SizedBox(width: 6),
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                            decoration: BoxDecoration(
+                              color: AppTheme.getSurfaceColor(context),
+                              borderRadius: BorderRadius.circular(6),
+                            ),
+                            child: Text(
+                              badge,
+                              style: GoogleFonts.outfit(
+                                fontSize: 10.5,
+                                fontWeight: FontWeight.w700,
+                                color: textSecondary,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                    const SizedBox(height: 3),
+                    Text(
+                      subtitle,
+                      style: GoogleFonts.outfit(fontSize: 12.5, color: textSecondary, height: 1.35),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 10),
+              Icon(
+                selected
+                    ? (multiSelect ? PhosphorIconsFill.checkSquare : PhosphorIconsFill.checkCircle)
+                    : (multiSelect ? PhosphorIconsRegular.square : PhosphorIconsRegular.circle),
+                size: 22,
+                color: selected ? activeGreen : divider,
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

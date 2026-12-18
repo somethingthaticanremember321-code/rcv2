@@ -2,12 +2,14 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hive_flutter/hive_flutter.dart';
+import '../services/reviewer_access_service.dart';
 
 enum UserPlan { free, pro, yearly }
 
 final userPlanProvider = StateProvider<UserPlan>((ref) {
   const bool forcePro = bool.fromEnvironment('FORCE_PRO', defaultValue: false);
   if (kDebugMode && forcePro) return UserPlan.pro;
+  if (ReviewerAccessService.isReviewerAccessActive()) return UserPlan.yearly;
   if (!Hive.isBoxOpen('settings')) return UserPlan.free;
 
   final box = Hive.box('settings');
