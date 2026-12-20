@@ -43,10 +43,18 @@ final class AppState {
     var isScannerPresented: Bool = false
     var scannerMode: ScannerMode = .barcode
     var isCompareSheetPresented: Bool = false
-    var isPaywallPresented: Bool = false
+    var isPaywallPresented: Bool = false {
+        didSet { if isPaywallPresented { paywallShownThisSession = true } }
+    }
+    /// True once any paywall has been shown in this app session; the review prompt never fires in such a session.
+    var paywallShownThisSession: Bool = false
+    /// Verdict of the most recently opened verdict sheet, read when that sheet is dismissed.
+    var lastShownVerdictRaw: String? = nil
     var isProOverrideForTesting: Bool? = nil
 
-    var selectedVerdictRecord: ScanRecord? = nil
+    var selectedVerdictRecord: ScanRecord? = nil {
+        didSet { if let rec = selectedVerdictRecord { lastShownVerdictRaw = rec.verdictRaw } }
+    }
     var scannerPeekRecord: ScanRecord? = nil
     var comparePrefillRecord: ScanRecord? = nil
     var pendingVerdictRecord: ScanRecord? = nil
@@ -139,8 +147,16 @@ final class AppState {
             }
             return
         }
-        if quotaService.scansUsed >= 2 {
-            ReviewPromptManager.requestIfDelighted(completedUpgrades: 0, totalScans: quotaService.scansUsed)
+        // Only ask for a review after a positive moment: a clean (good/excellent) verdict,
+        // never after a poor/bad result and never in a session where a paywall appeared.
+        let positiveVerdict = lastShownVerdictRaw == Verdict.excellent.rawValue
+            || lastShownVerdictRaw == Verdict.good.rawValue
+        if quotaService.scansUsed >= 2, positiveVerdict, !paywallShownThisSession {
+            let scans = quotaService.scansUsed
+            Task { @MainActor in
+                try? await Task.sleep(for: .seconds(2))
+                ReviewPromptManager.requestIfDelighted(completedUpgrades: 0, totalScans: scans)
+            }
         }
     }
 

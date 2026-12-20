@@ -276,6 +276,18 @@ struct SettingsView: View {
                             }
                             .buttonStyle(.plain)
 
+                            if let rate = URL(string: "https://apps.apple.com/app/id6840601343?action=write-review") {
+                                Link(destination: rate) {
+                                    YuckListRow(
+                                        icon: .heartSave,
+                                        iconTint: EmeraldPalette.deepForest,
+                                        title: appState.t("rate_yuck")
+                                    ) {
+                                        YuckIconView(icon: .arrowRight, size: 14, color: theme.subtleInk)
+                                    }
+                                }
+                            }
+
                             if let privacy = URL(string: "https://yuck-5e75e.web.app/privacy") {
                                 Link(destination: privacy) {
                                     YuckListRow(

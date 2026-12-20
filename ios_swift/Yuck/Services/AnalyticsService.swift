@@ -30,18 +30,20 @@ final class AnalyticsService {
 
 /// Delight-gated App Store review requester:
 /// Triggers native StoreKit review prompt ONLY after authentic positive user value
-/// (e.g. checking off their first Better-Scans Upgrade OR completing 2+ clean scans), max once per 60 days.
+/// (e.g. checking off their first Better-Scans Upgrade OR a clean verdict after 2+ scans), max once per app version.
 @MainActor
 enum ReviewPromptManager {
     private static let lastPromptKey = "yuck_last_review_prompt_ts"
+    private static let lastPromptVersionKey = "yuck_last_review_prompt_version"
 
     static func requestIfDelighted(completedUpgrades: Int, totalScans: Int) {
         let qualified = completedUpgrades >= 1 || totalScans >= 2
         guard qualified else { return }
 
+        // At most once per app version (Apple also caps the system prompt at 3 per year).
+        let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0"
+        guard UserDefaults.standard.string(forKey: lastPromptVersionKey) != version else { return }
         let now = Date().timeIntervalSince1970
-        let last = UserDefaults.standard.double(forKey: lastPromptKey)
-        guard now - last > 60 * 60 * 24 * 60 else { return }
 
         if let scene = UIApplication.shared.connectedScenes
             .first(where: { $0.activationState == .foregroundActive }) as? UIWindowScene {
@@ -51,6 +53,7 @@ enum ReviewPromptManager {
                 SKStoreReviewController.requestReview(in: scene)
             }
             UserDefaults.standard.set(now, forKey: lastPromptKey)
+            UserDefaults.standard.set(version, forKey: lastPromptVersionKey)
             AnalyticsService.shared.track("app_review_prompted")
         }
     }

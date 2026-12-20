@@ -33,6 +33,9 @@ final class PurchaseService: NSObject, PurchasesDelegate {
 
         Purchases.configure(withAPIKey: trimmed)
         Purchases.shared.delegate = self
+        // Send the Apple Ads (AdServices) attribution token so RevenueCat can tie
+        // revenue back to the Apple Ads campaign and keyword that drove the install.
+        Purchases.shared.attribution.enableAdServicesAttributionTokenCollection()
         isConfigured = true
 
         Task {
