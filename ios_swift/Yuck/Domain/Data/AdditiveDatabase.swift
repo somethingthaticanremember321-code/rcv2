@@ -28,6 +28,7 @@ enum AdditiveDatabase {
     ]
 
     static let nameMap: [String: String] = [
+        "e120": "Carmine (cochineal)",
         "e250": "Sodium nitrite", "e251": "Sodium nitrate", "e252": "Potassium nitrate",
         "e320": "BHA", "e321": "BHT", "e171": "Titanium dioxide",
         "e102": "Yellow 5 (Tartrazine)", "e110": "Yellow 6 (Sunset Yellow)", "e129": "Red 40 (Allura Red)",
@@ -40,6 +41,7 @@ enum AdditiveDatabase {
     ]
 
     static let metadataMap: [String: AdditiveMetadata] = [
+        "e120": AdditiveMetadata(purpose: "Red color made from insects", concern: "Can cause allergic reactions in some people. Not suitable for vegans.", regulatoryStatus: "EU Permitted"),
         "e171": AdditiveMetadata(purpose: "Synthetic white colorant", concern: "May accumulate in tissues and damage DNA (banned as food additive in the EU).", regulatoryStatus: "EU Banned"),
         "e250": AdditiveMetadata(purpose: "Cured meat preservative & color fixer", concern: "May form carcinogenic nitrosamines during digestion or high-heat cooking.", regulatoryStatus: "EU Restricted"),
         "e251": AdditiveMetadata(purpose: "Cured meat preservative", concern: "Converts to nitrite in the body; high intake linked to colorectal concerns.", regulatoryStatus: "EU Restricted"),

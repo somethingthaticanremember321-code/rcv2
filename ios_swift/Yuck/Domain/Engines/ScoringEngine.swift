@@ -26,8 +26,14 @@ enum ScoringThresholds {
 enum ScoringEngine {
     private static let seedOilPattern = #"\b(canola|soybean|cottonseed|corn oil|rapeseed|safflower|sunflower|palm oil|palm kernel|vegetable oil|hydrogenated|partially hydrogenated)\b"#
 
+    /// The same oils as they are written on labels outside English-speaking countries.
+    private static let localSeedOilPattern = #"\b(?:zonnebloemolie|raapzaadolie|koolzaadolie|palmolie|sojaolie|solrosolja|rapsolja|palmolja|solsikkeolje|rapsolje|palmeolje|solsikkeolie|rapsolie|palmeolie|auringonkukkaöljy|rypsiöljy|palmuöljy|olej (?:palmowy|rzepakowy|słonecznikowy|sojowy)|ayçiçek yağı|palm yağı|kanola yağı|φοινικέλαιο|ηλιέλαιο|σογιέλαιο|minyak (?:sawit|kedelai|jagung|nabati)|(?:пальмова|соняшникова|ріпакова|соєва) олія|huile de (?:palme|tournesol|colza|soja))\b|زيت (?:النخيل|نخيل|دوار الشمس|الصويا|الذرة)|팜유|대두유|카놀라유|해바라기유|パーム油|植物油脂|大豆油|なたね油|ひまわり油"#
+
     static func detectSeedOils(ingredients: String, productName: String) -> Bool {
         if !ingredients.isEmpty && ingredients.range(of: seedOilPattern, options: [.regularExpression, .caseInsensitive]) != nil {
+            return true
+        }
+        if ingredients.range(of: localSeedOilPattern, options: [.regularExpression, .caseInsensitive]) != nil {
             return true
         }
         return productName.range(of: seedOilPattern, options: [.regularExpression, .caseInsensitive]) != nil
@@ -56,6 +62,10 @@ enum ScoringEngine {
             verdict = scoreCosmetic(facts, skinType: profile.skinProfile.rawValue, shields: profile.activeShields)
         } else {
             verdict = scoreFood(facts, goal: profile.primaryGoalString, diet: profile.diet.rawValue, shields: profile.activeShields)
+        }
+
+        if profile.diet == .halal {
+            verdict = addingHalalRows(to: verdict, facts: facts)
         }
 
         let blacklistHits = detectBlacklistMatches(facts: facts, blacklist: profile.personalBlacklist)
@@ -100,6 +110,34 @@ enum ScoringEngine {
                 .map { $0.toAlternative() }
         }
         return verdict
+    }
+
+    /// Adds rows only. The health score stays the same, because halal is not a health measure.
+    private static func addingHalalRows(to verdict: ProductVerdict, facts: ProductFacts) -> ProductVerdict {
+        let halal = HalalChecker.evaluate(facts)
+        guard !halal.isEmpty else { return verdict }
+        var rows: [FactRowData] = []
+        if !halal.avoid.isEmpty {
+            rows.append(FactRowData(id: "diet_conflict", labelKey: "row_halal_avoid", descKey: "desc_halal_avoid", valueText: "!", level: .bad, detailItems: halal.avoid))
+        }
+        if !halal.check.isEmpty {
+            rows.append(FactRowData(id: "halal_check", labelKey: "row_halal_check", descKey: "desc_halal_check", valueText: "?", level: .moderate, detailItems: halal.check))
+        }
+        return ProductVerdict(
+            score: verdict.score,
+            verdict: verdict.verdict,
+            negatives: rows + verdict.negatives,
+            positives: verdict.positives,
+            overview: verdict.overview,
+            roast: verdict.roast,
+            alternatives: verdict.alternatives,
+            hasEstimates: verdict.hasEstimates,
+            cappedBy: verdict.cappedBy,
+            servingSizeText: verdict.servingSizeText,
+            isCosmetic: verdict.isCosmetic,
+            breakdown: verdict.breakdown,
+            keyTakeaways: verdict.keyTakeaways
+        )
     }
 
     static func scoreFood(

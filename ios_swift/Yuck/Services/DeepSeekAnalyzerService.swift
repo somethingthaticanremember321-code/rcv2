@@ -312,7 +312,8 @@ enum DeepSeekAnalyzerService {
         4. Write "roast" as ONE sharp witty sentence (<=20 words) in persona: \(profile.aiPersonality.rawValue).
         5. Provide 2-3 crisp "key_takeaways" (<=10 words each) in \(lang).
         6. Provide 2 real commercially available cleaner "alternatives" (never invent brands/products) with scores 82-98.
-        7. Output RAW JSON ONLY:
+        7. If USER DIET is "Halal", name any pork, gelatin, carmine, E471 or alcohol in the overview and say what to check. Never state that a product is halal or certified.
+        8. Output RAW JSON ONLY:
         {
           "product_type": "food",
           "brand": "\(brand)",
