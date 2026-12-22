@@ -1,0 +1,89 @@
+name: iOS UI snapshots
+
+on:
+  push:
+    branches: [ios-halal-check]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  snapshots:
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Generate Xcode project
+        run: |
+          set -e
+          xcodebuild -version
+          brew list xcodegen >/dev/null 2>&1 || brew install xcodegen
+          cd ios_swift
+          xcodegen generate
+
+      - name: Pick an iPhone simulator
+        run: |
+          set -e
+          SIM_ID=$(xcrun simctl list devices available | grep "iPhone" | grep -oE "[A-F0-9]{8}(-[A-F0-9]{4}){3}-[A-F0-9]{12}" | sed -n 1p)
+          if [ -z "$SIM_ID" ]; then
+            echo "::error::No available iPhone simulator"
+            xcrun simctl list devices
+            exit 1
+          fi
+          xcrun simctl list devices available | grep "$SIM_ID"
+          echo "SIM_ID=$SIM_ID" >> "$GITHUB_ENV"
+
+      - name: Run tests
+        run: |
+          set -o pipefail
+          cd ios_swift
+          xcodebuild test \
+            -project Yuck.xcodeproj \
+            -scheme Yuck \
+            -destination "platform=iOS Simulator,id=$SIM_ID" \
+            -resultBundlePath "$RUNNER_TEMP/YuckSnapshots.xcresult" \
+            CODE_SIGNING_ALLOWED=NO \
+            REVENUECAT_IOS_KEY="appl_simulator_test_placeholder" \
+            2>&1 | tee "$RUNNER_TEMP/xcodebuild.log"
+
+      - name: Errors and test results
+        if: always()
+        run: |
+          LOG="$RUNNER_TEMP/xcodebuild.log"
+          if [ ! -f "$LOG" ]; then echo "No xcodebuild log"; exit 0; fi
+          {
+            echo "### Errors and failed tests"
+            echo '```'
+            grep -E "error:|Test Case .* failed|\*\* .* FAILED \*\*|Fatal error|Testing failed" "$LOG" | sort -u | head -n 100 || true
+            echo '```'
+            echo "### Test results"
+            echo '```'
+            grep -E "Test Case .* (passed|failed)|Executed [0-9]+ test|\*\* TEST .* \*\*" "$LOG" || true
+            echo '```'
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+          # Annotations also show on the run page.
+          grep -E "error:|Test Case .* failed|Fatal error" "$LOG" | sort -u | head -n 9 | sed "s/^/::error::/" || true
+          grep -E "Executed [0-9]+ test" "$LOG" | tail -n 1 | sed "s/^[[:space:]]*/::notice::/" || true
+
+      - name: Collect screenshots
+        if: always()
+        run: |
+          OUT="$RUNNER_TEMP/ui_screenshots"
+          mkdir -p "$OUT"
+          if [ -n "${SIM_ID:-}" ]; then
+            find "$HOME/Library/Developer/CoreSimulator/Devices/$SIM_ID/data" -path "*ui_screenshots/*.png" -exec cp {} "$OUT/" \; || true
+          fi
+          ls -la "$OUT"
+
+      - name: Upload screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ui-screenshots
+          path: ${{ runner.temp }}/ui_screenshots/*.png
+          retention-days: 7
+          if-no-files-found: warn
