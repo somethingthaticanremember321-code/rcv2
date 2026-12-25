@@ -4,7 +4,8 @@ import SwiftData
 @testable import Yuck
 
 /// Captures the six real app screens used in the App Store screenshots, with made-up products and no brands.
-/// Output: Documents/ui_screenshots/store_1.png to store_6.png at 3x.
+/// Output: Documents/ui_screenshots at 3x. English is store_1.png to store_6.png, other languages are
+/// store_ar_1.png and so on. The "nohalal" files show the verdict with the default diet.
 @MainActor
 final class StoreScreenshotTests: XCTestCase {
     private let gummies = ProductFacts(
@@ -46,13 +47,20 @@ final class StoreScreenshotTests: XCTestCase {
     }()
 
     func testCaptureStoreScreens() throws {
+        for language in [AppLanguage.en, .ar, .tr, .es] {
+            try captureScreens(in: language)
+        }
+    }
+
+    private func captureScreens(in language: AppLanguage) throws {
+        let prefix = language == .en ? "store_" : "store_\(language.rawValue)_"
         var profile = UserProfile.default
+        profile.languageCode = language.rawValue
         profile.hasCompletedOnboarding = true
         profile.diet = .halal
         profile.skinProfile = .oilyAcne
 
-        let schema = Schema([ScanRecord.self, UpgradeChecklistItem.self, ShoppingListItem.self, ChatMessageRecord.self])
-        let container = try ModelContainer(for: schema, configurations: [ModelConfiguration(schema: schema, isStoredInMemoryOnly: true)])
+        let container = try makeContainer()
         let context = container.mainContext
 
         let food = record(gummies, bucket: "Snacks", profile: profile)
@@ -72,19 +80,59 @@ final class StoreScreenshotTests: XCTestCase {
         ))
         try context.save()
 
+        // Setting the profile saves it to UserDefaults, so put the old one back for the next language and other tests.
         let appState = AppState()
+        let savedProfile = appState.profile
         appState.profile = profile
         appState.isProOverrideForTesting = true
-        defer { appState.isProOverrideForTesting = nil }
+        defer {
+            appState.isProOverrideForTesting = nil
+            appState.profile = savedProfile
+        }
 
-        try capture(ProductVerdictView(record: food), "store_1.png", appState, container)
-        try capture(NotFoundSheet(barcode: "0000000000017"), "store_2.png", appState, container)
-        try capture(ProductVerdictView(record: food, initialExpandedRowID: "additives"), "store_3.png", appState, container)
-        try capture(ProductVerdictView(record: skin), "store_4.png", appState, container)
-        appState.activeTab = .activity
-        try capture(RootTabView(initialActivitySegment: .swaps), "store_5.png", appState, container)
+        try capture(ProductVerdictView(record: food), "\(prefix)1.png", appState, container)
+        try capture(NotFoundSheet(barcode: "0000000000017"), "\(prefix)2.png", appState, container)
+        try capture(ProductVerdictView(record: food, initialExpandedRowID: "additives"), "\(prefix)3.png", appState, container)
+        try capture(ProductVerdictView(record: skin), "\(prefix)4.png", appState, container)
+
+        // The compare sheet as RootTabView presents it, holding only the two sample foods.
+        let compareContainer = try makeContainer()
+        let compareFood = record(gummies, bucket: "Snacks", profile: profile)
+        compareContainer.mainContext.insert(compareFood)
+        compareContainer.mainContext.insert(record(crisps, bucket: "Snacks", profile: profile))
+        try compareContainer.mainContext.save()
+        appState.comparePrefillRecord = compareFood
+        let compare = NavigationStack {
+            ShelfCompareView()
+                .navigationTitle("Compare Products")
+                .navigationBarTitleDisplayMode(.inline)
+                .toolbar {
+                    ToolbarItem(placement: .topBarTrailing) {
+                        Button("Close") {}
+                            .foregroundStyle(EmeraldPalette.vibrant)
+                    }
+                }
+        }
+        try capture(compare, "\(prefix)5.png", appState, compareContainer)
+        appState.comparePrefillRecord = nil
+
         appState.activeTab = .home
-        try capture(RootTabView(), "store_6.png", appState, container)
+        try capture(RootTabView(), "\(prefix)6.png", appState, container)
+
+        if language == .en || language == .ar {
+            profile.diet = UserProfile.default.diet
+            appState.profile = profile
+            let plain = record(gummies, bucket: "Snacks", profile: profile)
+            context.insert(plain)
+            try context.save()
+            try capture(ProductVerdictView(record: plain), "\(prefix)nohalal_1.png", appState, container)
+            try capture(ProductVerdictView(record: plain, initialExpandedRowID: "additives"), "\(prefix)nohalal_3.png", appState, container)
+        }
+    }
+
+    private func makeContainer() throws -> ModelContainer {
+        let schema = Schema([ScanRecord.self, UpgradeChecklistItem.self, ShoppingListItem.self, ChatMessageRecord.self])
+        return try ModelContainer(for: schema, configurations: [ModelConfiguration(schema: schema, isStoredInMemoryOnly: true)])
     }
 
     private func record(_ facts: ProductFacts, bucket: String, profile: UserProfile) -> ScanRecord {
@@ -109,6 +157,7 @@ final class StoreScreenshotTests: XCTestCase {
         let root = view
             .environment(appState)
             .environment(\.emeraldTheme, EmeraldThemeValues(isDark: false))
+            .environment(\.layoutDirection, appState.appLanguage.layoutDirection)
             .environment(\.yuckAnimationsEnabled, false)
             .preferredColorScheme(.light)
             .modelContainer(container)

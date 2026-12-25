@@ -90,7 +90,7 @@ jobs:
           retention-days: 7
           if-no-files-found: warn
 
-      # Runs only when the tests passed. The branch holds nothing but the six images.
+      # Runs only when the tests passed. The branch holds nothing but the store_*.png images.
       - name: Push store screens to the store-screens branch
         env:
           GH_TOKEN: ${{ github.token }}
@@ -99,12 +99,13 @@ jobs:
           SRC="$RUNNER_TEMP/ui_screenshots"
           DST="$RUNNER_TEMP/store_screens"
           mkdir -p "$DST"
-          for i in 1 2 3 4 5 6; do cp "$SRC/store_$i.png" "$DST/"; done
+          cp "$SRC"/store_*.png "$DST/"
+          ls "$DST"
           cd "$DST"
           git init -q -b store-screens
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add store_?.png
+          git add store_*.png
           git commit -q -m "Store screens from $GITHUB_SHA [skip ci]"
           AUTH=$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 | tr -d '\n')
           echo "::add-mask::$AUTH"

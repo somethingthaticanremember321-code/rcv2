@@ -113,27 +113,19 @@ enum AdditiveDatabase {
         var seenCodes: Set<String> = []
         var seenNames: Set<String> = []
 
-        if let regex = try? NSRegularExpression(pattern: #"\b[eE][\s\-]*(?:[1-9]\d{2,3}[a-zA-Z]?)\b"#) {
-            let range = NSRange(raw.startIndex..<raw.endIndex, in: raw)
-            for match in regex.matches(in: raw, range: range) {
-                if let swiftRange = Range(match.range, in: raw) {
-                    let token = String(raw[swiftRange])
-                    let digits = token.filter { $0.isLetter || $0.isNumber }.dropFirst().uppercased()
-                    let code = "E\(digits)"
-                    if seenCodes.insert(code).inserted {
-                        let risk = riskForCode(code)
-                        let name = nameForCode(code)
-                        let explanation = getMetadata(for: code)?.concern
-                        results.append(AdditiveFact(code: code, name: name, risk: risk, explanation: explanation))
-                    }
-                }
-            }
+        for code in eCodes(in: raw) where seenCodes.insert(code).inserted {
+            let risk = riskForCode(code)
+            let name = nameForCode(code)
+            let explanation = getMetadata(for: code)?.concern
+            results.append(AdditiveFact(code: code, name: name, risk: risk, explanation: explanation))
         }
 
         let parts = raw.components(separatedBy: CharacterSet(charactersIn: ",;•()[]\n"))
         for rawPart in parts {
             let part = rawPart.trimmingCharacters(in: .whitespacesAndNewlines)
             guard !part.isEmpty else { continue }
+            // Already listed by its E-code, so "emulsifier E471" must not count a second time.
+            guard !eCodes(in: part).contains(where: seenCodes.contains) else { continue }
             let risk = evaluate(part)
             guard risk != .none else { continue }
             let lower = part.lowercased()
@@ -148,6 +140,16 @@ enum AdditiveDatabase {
             }
         }
         return results
+    }
+
+    /// E-codes in the order they appear, written as "E330" whether the label says E330, E 330 or e-330.
+    private static func eCodes(in text: String) -> [String] {
+        guard let regex = try? NSRegularExpression(pattern: #"\b[eE][\s\-]*(?:[1-9]\d{2,3}[a-zA-Z]?)\b"#) else { return [] }
+        return regex.matches(in: text, range: NSRange(text.startIndex..<text.endIndex, in: text)).compactMap { match in
+            guard let range = Range(match.range, in: text) else { return nil }
+            let digits = text[range].filter { $0.isLetter || $0.isNumber }.dropFirst().uppercased()
+            return "E\(digits)"
+        }
     }
 
     private static func alphanumericLower(_ input: String) -> String {
